@@ -64,7 +64,10 @@ void begin() {
 }
 
 void draw() {
-    if (!mailbox::take(state)) {
+    // take() always copies the state. It returns false if nothing changed.
+    // The first draw() still draws: without a master nothing ever changes.
+    const bool changed = mailbox::take(state);
+    if (!changed && shown != SCREEN_NONE) {
         delayMicroseconds(200);              // nothing new: let core 0 have the lock
         return;
     }

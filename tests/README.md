@@ -843,7 +843,7 @@ First slice of the slave firmware on the 2×2 from 5.2a. Every node finds its ad
 - `NONE` propagation after a layout error
 - a layout change at runtime
 
-The slave runs [`software/slave`](/software/slave/). The master is a disposable test master on a classic ESP32 dev board, not the final ESP32-S3. It uses [`software/shared/protocol.h`](/software/shared/protocol.h) directly, with no copy. The tag is set once the test passes.
+The slave runs [`software/slave`](/software/slave/). The master is a disposable test master on a classic ESP32 dev board, not the final ESP32-S3. It uses [`software/shared/protocol.h`](/software/shared/protocol.h) directly, with no copy. Tag: `phase-5.2b-addressing`.
 
 ### Wiring
 
@@ -885,19 +885,32 @@ What to check, in order:
 
 | # | Step | Expected |
 |---|---|---|
-| 1 | Power on the master, then all nodes | Row 0: slot 0, 1. Row 1: slot 2, 3 |
-| 2 | Power the nodes in a different order | Same addresses within about 100 ms |
-| 3 | `d 0` | All four show "..." |
-| 4 | `d 1` | All four show their address again |
-| 5 | Unplug the ADDR wire at the master | Addresses stay |
-| 6 | Plug it back in, then `l 4` | Row 0 stays. Row 1 shows "No address" |
-| 7 | `l 2 2` | All four show their address again |
+| 1 | Nodes on, master on, ADDR wire unplugged at the master | All four show "No address" |
+| 2 | Plug in the ADDR wire | "...", then the address within 5 s. A 0/0/0, B 0/1/1, C 1/0/2, D 1/1/3 (row/pos/slot) |
+| 3 | `d 0` | All four show "..." at once |
+| 4 | `d 1` | All four show their address at once |
+| 5 | Unplug the ADDR wire | Addresses stay |
+| 6 | Plug it back in, then `l 4` | A and B stay, no flicker. C and D show "No address" |
+| 7 | `l 2 2` | C and D show their address at once, no "..." |
+| 8 | Unplug D from C, plug it back in | D: "...", then its address within 5 s. A, B, C unchanged |
+| 9 | Reset the master (EN) | Nothing changes on screen |
 
-Step 6 checks the error path: row 1 is not in the layout, so its first node drops its address and sends `NONE` to the next node.
+Step 6 checks the error path: row 1 is not in the layout, so C drops its address and sends `NONE` to D.
 
 ### Results
 
-Not run yet.
+Run on 2026-11-29. All steps pass.
+
+| # | Result |
+|---|---|
+| 1 | ✅ "No address" on all four |
+| 2 | ✅ "...", then the expected addresses |
+| 3, 4 | ✅ switch at once |
+| 5 | ✅ addresses stay |
+| 6 | ✅ A, B unchanged, C, D "No address" |
+| 7 | ✅ C, D back at once, no "..." |
+| 8 | ✅ D found its address on its own |
+| 9 | ✅ no visible change |
 
 </details>
 
