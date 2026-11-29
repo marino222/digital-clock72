@@ -95,10 +95,10 @@ void test_cobs_worst_case_round_trip(void) {
 // confirm the receiver recovers exactly the used length AND the right bytes.
 void test_widget_update_variable_length(void) {
     WidgetUpdateData w{};
-    w.fieldId = MAX_WIDGET_FIELDS - 1;
+    w.elementId = MAX_WIDGET_ELEMENTS - 1;
     w.data[0] = 0xAB;
     w.data[1] = 0xCD;
-    size_t used = 1 + 2;   // fieldId + two data bytes
+    size_t used = 1 + 2;   // elementId + two data bytes
 
     size_t n = buildFrame(CMD_WIDGET_UPDATE, 3, 9, &w, used,
                           encoded, sizeof(encoded));
@@ -108,28 +108,27 @@ void test_widget_update_variable_length(void) {
     TEST_ASSERT_EQUAL(PARSE_OK,
         parseFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
     TEST_ASSERT_EQUAL_UINT32(used, f.payloadLen);   // recovered, not the full struct size
-    TEST_ASSERT_EQUAL_UINT8(MAX_WIDGET_FIELDS - 1, f.payload[0]);    // fieldId
+    TEST_ASSERT_EQUAL_UINT8(MAX_WIDGET_ELEMENTS - 1, f.payload[0]);  // elementId
     TEST_ASSERT_EQUAL_UINT8(0xAB, f.payload[1]);
     TEST_ASSERT_EQUAL_UINT8(0xCD, f.payload[2]);
 }
 
-// CMD_WIDGET_UPDATE is the only command with a variable payload, so it is the
-// only one with a length RANGE to get wrong. Walk both edges of that range.
+// CMD_WIDGET_UPDATE has a length RANGE to get wrong. Walk both edges of it.
 void test_widget_update_length_bounds(void) {
     uint8_t buf[2 + MAX_WIDGET_DATA] = {};   // room to deliberately overshoot
     for (size_t i = 0; i < sizeof(buf); i++) buf[i] = uint8_t(i + 1);
-    buf[0] = 0;   // fieldId must stay in range
+    buf[0] = 0;   // elementId must stay in range
 
     Frame f{};
     size_t n;
 
-    // Zero bytes: not even a fieldId.
+    // Zero bytes: not even an elementId.
     n = buildFrame(CMD_WIDGET_UPDATE, 0, 0, buf, 0, encoded, sizeof(encoded));
     TEST_ASSERT_NOT_EQUAL(0, n);
     TEST_ASSERT_EQUAL(PARSE_ERR_LENGTH,
         parseFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
 
-    // fieldId plus a completely full data block: the largest legal payload.
+    // elementId plus a completely full data block: the largest legal payload.
     n = buildFrame(CMD_WIDGET_UPDATE, 0, 0, buf, 1 + MAX_WIDGET_DATA,
                    encoded, sizeof(encoded));
     TEST_ASSERT_NOT_EQUAL(0, n);
@@ -143,6 +142,33 @@ void test_widget_update_length_bounds(void) {
     TEST_ASSERT_NOT_EQUAL(0, n);
     TEST_ASSERT_EQUAL(PARSE_ERR_LENGTH,
         parseFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+}
+
+// CMD_WIDGET_INIT sends only the used elements. Its length must match
+// elementCount exactly: one element more or less is rejected.
+void test_widget_init_variable_length(void) {
+    WidgetInitData wi{};
+    wi.bgColor      = 0x1234;
+    wi.elementCount = 2;
+    wi.elements[0]  = {ELEMENT_TEXT, 120, 100, 0xFFFF, {FONT_HUGE, ALIGN_MIDDLE_CENTER}};
+    wi.elements[1]  = {ELEMENT_TEXT, 120, 150, 0x07E0, {FONT_SMALL, ALIGN_TOP_CENTER}};
+
+    Frame f{};
+    size_t n = buildFrame(CMD_WIDGET_INIT, 5, 0, &wi, widgetInitLen(2), encoded, sizeof(encoded));
+    TEST_ASSERT_NOT_EQUAL(0, n);
+    TEST_ASSERT_EQUAL(PARSE_OK, parseFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+    TEST_ASSERT_EQUAL_UINT32(23, f.payloadLen);                       // 3 + 2 x 10
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(&wi, f.payload, widgetInitLen(2));
+
+    // One element too many or too few for elementCount.
+    n = buildFrame(CMD_WIDGET_INIT, 5, 0, &wi, widgetInitLen(3), encoded, sizeof(encoded));
+    TEST_ASSERT_EQUAL(PARSE_ERR_LENGTH, parseFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+    n = buildFrame(CMD_WIDGET_INIT, 5, 0, &wi, widgetInitLen(1), encoded, sizeof(encoded));
+    TEST_ASSERT_EQUAL(PARSE_ERR_LENGTH, parseFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+
+    // Shorter than bgColor + elementCount.
+    n = buildFrame(CMD_WIDGET_INIT, 5, 0, &wi, 2, encoded, sizeof(encoded));
+    TEST_ASSERT_EQUAL(PARSE_ERR_LENGTH, parseFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
 }
 
 // ---------------------------------------------------------------------------
@@ -236,7 +262,7 @@ void test_valid_targets_accepted(void) {
     }
 }
 
-// Every command except CMD_WIDGET_UPDATE has exactly one legal payload size.
+// Every command except the two widget commands has exactly one legal payload size.
 // A frame carrying the right command but the wrong amount of data would other-
 // wise be memcpy'd into a struct of a different size on the slave.
 void test_payload_length_mismatch_rejected(void) {
@@ -487,20 +513,20 @@ void test_addr_trunk_bad_row_count_refused(void) {
     TEST_ASSERT_EQUAL(0, buildAddrTrunk(t, addrEncoded, sizeof(addrEncoded)));
 }
 
-// fieldId and fieldCount above MAX_WIDGET_FIELDS must be rejected.
-void test_widget_field_out_of_range_rejected(void) {
+// elementId at MAX_WIDGET_ELEMENTS and elementCount above it must be rejected.
+void test_widget_element_out_of_range_rejected(void) {
     Frame f{};
 
     WidgetUpdateData w{};
-    w.fieldId = MAX_WIDGET_FIELDS;
+    w.elementId = MAX_WIDGET_ELEMENTS;
     size_t n = buildFrame(CMD_WIDGET_UPDATE, 0, 0, &w, 2, encoded, sizeof(encoded));
-    TEST_ASSERT_EQUAL(PARSE_ERR_FIELD,
+    TEST_ASSERT_EQUAL(PARSE_ERR_ELEMENT,
         parseFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
 
     WidgetInitData wi{};
-    wi.fieldCount = MAX_WIDGET_FIELDS + 1;
+    wi.elementCount = MAX_WIDGET_ELEMENTS + 1;
     n = buildFrame(CMD_WIDGET_INIT, 0, 0, &wi, sizeof(wi), encoded, sizeof(encoded));
-    TEST_ASSERT_EQUAL(PARSE_ERR_FIELD,
+    TEST_ASSERT_EQUAL(PARSE_ERR_ELEMENT,
         parseFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
 }
 
@@ -513,7 +539,8 @@ int main(int, char**) {
     RUN_TEST(test_cobs_worst_case_round_trip);
     RUN_TEST(test_widget_update_variable_length);
     RUN_TEST(test_widget_update_length_bounds);
-    RUN_TEST(test_widget_field_out_of_range_rejected);
+    RUN_TEST(test_widget_init_variable_length);
+    RUN_TEST(test_widget_element_out_of_range_rejected);
 
     // Rejection paths
     RUN_TEST(test_corrupted_payload_fails_checksum);

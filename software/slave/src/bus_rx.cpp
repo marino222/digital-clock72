@@ -67,8 +67,10 @@ void apply(const protocol::Frame& f, uint8_t slot) {
             break;
         }
         case protocol::CMD_WIDGET_INIT: {
-            protocol::WidgetInitData d;
-            memcpy(&d, f.payload, sizeof(d));
+            // Only the used elements arrive. The rest stays 0, so the
+            // compare in the mailbox sees a repeat as unchanged.
+            protocol::WidgetInitData d{};
+            memcpy(&d, f.payload, f.payloadLen);
             mailbox::setWidgetInit(d);
             break;
         }
@@ -80,7 +82,7 @@ void apply(const protocol::Frame& f, uint8_t slot) {
             break;
         }
         case protocol::CMD_WIDGET_UPDATE:
-            // Payload: fieldId, then only the used data bytes.
+            // Payload: elementId, then only the used data bytes.
             mailbox::setWidgetField(f.payload[0], f.payload + 1, uint8_t(f.payloadLen - 1));
             break;
         case protocol::CMD_DIAGNOSTIC:

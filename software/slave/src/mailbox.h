@@ -52,7 +52,7 @@ struct State {
     protocol::ClockInitData  clockInit;
     protocol::WidgetInitData widgetInit;
     protocol::DisplayData    display;      // rotation and brightness. {0, 0} until the first CMD_DISPLAY
-    WidgetField              fields[protocol::MAX_WIDGET_FIELDS];   // cleared by every new WIDGET_INIT
+    WidgetField              fields[protocol::MAX_WIDGET_ELEMENTS];   // cleared by every new WIDGET_INIT
     Mode                     mode;         // set by the last init
     uint8_t                  diagMode;     // protocol::DiagnosticMode
     NodeAddress              address;
@@ -72,7 +72,7 @@ void init();
 bool setAngles(const protocol::ClockNodeData& angles);
 void setClockInit(const protocol::ClockInitData& init);     // also sets mode = clock
 void setWidgetInit(const protocol::WidgetInitData& init);   // also sets mode = widget, clears fields
-void setWidgetField(uint8_t fieldId, const uint8_t* data, uint8_t len);
+void setWidgetField(uint8_t elementId, const uint8_t* data, uint8_t len);
 bool setDiagMode(uint8_t mode);                     // true if the mode changed
 void setDisplay(const protocol::DisplayData& display);
 void setAddress(const NodeAddress& address);

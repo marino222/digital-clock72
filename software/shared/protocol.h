@@ -45,7 +45,7 @@ namespace protocol {
 
 // Bump on every change to this file that changes bytes on the wire
 // (see software/README.md).
-constexpr uint8_t PROTOCOL_VERSION    = 5;
+constexpr uint8_t PROTOCOL_VERSION    = 6;
 
 constexpr uint8_t FRAME_DELIMITER     = 0x00;
 constexpr uint8_t GLOBAL_BROADCAST_ID = 0xFF; // targetNode value for all nodes
@@ -56,11 +56,11 @@ constexpr uint32_t RS485_BAUD     = 1'000'000;
 constexpr uint32_t ADDR_BAUD      = 9600;
 constexpr uint32_t ADDR_REPEAT_MS = 100;   // every ADDR sender repeats its frame this often
 
-// Ceiling for one widget update. Only the used bytes are sent (see WidgetUpdateData).
+// Ceiling for the content of one element, per update. Only the used bytes are sent.
 constexpr size_t  MAX_WIDGET_DATA     = 32;
 
-// Fields per widget. The slave keeps the latest value of every field.
-constexpr uint8_t MAX_WIDGET_FIELDS   = 8;
+// Elements per widget. The slave keeps the latest content of every element.
+constexpr uint8_t MAX_WIDGET_ELEMENTS = 8;
 
 // Ceiling for the row table in a TRUNK frame. One node per row is the worst case.
 constexpr uint8_t MAX_ADDR_ROWS       = TOTAL_MATRIX_NODES;
@@ -92,7 +92,7 @@ enum AddrType : uint8_t {
 // Payload value of CMD_DIAGNOSTIC.
 enum DiagnosticMode : uint8_t {
     DIAG_NORMAL       = 0,
-    DIAG_SHOW_ADDRESS = 1   // screen shows "Row r · Pos p · Slot s"
+    DIAG_SHOW_ADDRESS = 1   // diagnostic screen: node, row, pos, counters
 };
 
 /*
@@ -146,27 +146,71 @@ struct ClockInitData {
 static_assert(sizeof(ClockInitData) == 10, "ClockInitData must be 10 bytes");
 
 // --- WIDGET PAYLOADS ---
-
-// Payload of CMD_WIDGET_INIT.
-struct WidgetInitData {
-    uint8_t  widgetType;
-    uint16_t bgColor;        // RGB565
-    uint8_t  fieldCount;     // number of fields an update can address, 0..MAX_WIDGET_FIELDS
-    uint8_t  reserved[2];    // must be 0
-};
-static_assert(sizeof(WidgetInitData) == 6, "WidgetInitData must be 6 bytes");
-
-// Payload of CMD_WIDGET_UPDATE.
 //
-// A storage type, not a fixed wire size. Only the used prefix is sent:
-// the sender passes payloadLen = 1 + usedBytes to buildFrame(), and the
-// receiver gets usedBytes = frame.payloadLen - 1.
+// A widget is a list of elements on one node. CMD_WIDGET_INIT sets the list
+// (the form), CMD_WIDGET_UPDATE sets the content of one element.
+// The slave does not know what a widget means. The master's widget engine does.
+
+// What an element is. New types are added at the end. A slave skips types
+// it does not know, so an older slave still draws the rest of the widget.
+enum ElementType : uint8_t {
+    ELEMENT_NONE = 0,       // empty slot, draws nothing
+    ELEMENT_TEXT = 1        // params: [0] TextFont, [1] TextAlign. Content: characters
+};
+
+// Fonts for ELEMENT_TEXT, by size. The slave maps each one to a font it has,
+// so the look can change in the slave alone. Unknown values: FONT_SMALL.
+enum TextFont : uint8_t {
+    FONT_SMALL  = 0,        // ~16 px
+    FONT_MEDIUM = 1,        // ~26 px
+    FONT_LARGE  = 2,        // ~36 px
+    FONT_HUGE   = 3,        // ~48 px
+    FONT_DIGITS = 4         // 7-segment, ~48 px. Only 0-9 . : -
+};
+
+// Which point of the text sits on (x, y). Unknown values: ALIGN_MIDDLE_CENTER.
+enum TextAlign : uint8_t {
+    ALIGN_TOP_LEFT    = 0, ALIGN_TOP_CENTER    = 1, ALIGN_TOP_RIGHT    = 2,
+    ALIGN_MIDDLE_LEFT = 3, ALIGN_MIDDLE_CENTER = 4, ALIGN_MIDDLE_RIGHT = 5,
+    ALIGN_BOTTOM_LEFT = 6, ALIGN_BOTTOM_CENTER = 7, ALIGN_BOTTOM_RIGHT = 8
+};
+
+// Text content: ASCII 0x20..0x7E, no 0 at the end.
+constexpr uint8_t CHAR_DEGREE = 0x7F;   // drawn as the degree sign
+
+// One element of a widget. The same 10 bytes for every type.
+struct WidgetElement {
+    uint8_t  type;          // ElementType
+    uint8_t  x;             // anchor in screen pixels, after rotation
+    uint8_t  y;
+    uint16_t color;         // RGB565
+    uint8_t  params[5];     // meaning depends on type (see ElementType). Unused bytes must be 0
+};
+static_assert(sizeof(WidgetElement) == 10, "WidgetElement must be 10 bytes");
+
+// Payload of CMD_WIDGET_INIT. A storage type like AddrTrunkData:
+// only the first elementCount elements are sent.
+struct WidgetInitData {
+    uint16_t      bgColor;                        // RGB565
+    uint8_t       elementCount;                   // 0..MAX_WIDGET_ELEMENTS
+    WidgetElement elements[MAX_WIDGET_ELEMENTS];
+};
+static_assert(sizeof(WidgetInitData) == 3 + sizeof(WidgetElement) * MAX_WIDGET_ELEMENTS,
+              "WidgetInitData must be bgColor + elementCount + MAX_WIDGET_ELEMENTS elements");
+
+// Bytes on the wire for a WIDGET_INIT with n elements.
+constexpr size_t widgetInitLen(uint8_t n) { return 3 + sizeof(WidgetElement) * n; }
+
+// Payload of CMD_WIDGET_UPDATE. A storage type, not a fixed wire size.
+// Only the used prefix is sent: the sender passes payloadLen = 1 + usedBytes
+// to buildFrame(), and the receiver gets usedBytes = frame.payloadLen - 1.
+// 0 used bytes = an empty element.
 struct WidgetUpdateData {
-    uint8_t fieldId;                // which field of the widget, 0..MAX_WIDGET_FIELDS-1
-    uint8_t data[MAX_WIDGET_DATA];  // only the first (payloadLen - 1) bytes are sent
+    uint8_t elementId;              // index into WidgetInitData::elements
+    uint8_t data[MAX_WIDGET_DATA];  // content. Only the first (payloadLen - 1) bytes are sent
 };
 static_assert(sizeof(WidgetUpdateData) == 1 + MAX_WIDGET_DATA,
-              "WidgetUpdateData must be fieldId + MAX_WIDGET_DATA bytes");
+              "WidgetUpdateData must be elementId + MAX_WIDGET_DATA bytes");
 
 // --- DISPLAY PAYLOAD ---
 
@@ -369,7 +413,7 @@ enum ParseResult : uint8_t {
     PARSE_ERR_COMMAND,   // unknown CommandType or AddrType
     PARSE_ERR_LENGTH,    // payload size does not fit the command
     PARSE_ERR_TARGET,    // targetNode neither 0..71 nor GLOBAL_BROADCAST_ID
-    PARSE_ERR_FIELD,     // fieldCount or fieldId above MAX_WIDGET_FIELDS
+    PARSE_ERR_ELEMENT,   // elementCount above or elementId at MAX_WIDGET_ELEMENTS
     PARSE_ERR_LAYOUT     // ADDR only: row, pos or slot outside the layout
 };
 
@@ -399,7 +443,7 @@ inline size_t sealAndEncode(uint8_t* raw, size_t bodyLen, uint8_t* out, size_t o
 struct Frame {
     ProtocolHeader header;
     const uint8_t* payload;     // points into the scratch buffer given to parseFrame
-    size_t         payloadLen;  // CMD_WIDGET_UPDATE: 1 + used data bytes
+    size_t         payloadLen;  // CMD_WIDGET_INIT, CMD_WIDGET_UPDATE: only the used bytes
 };
 
 /**
@@ -410,7 +454,7 @@ struct Frame {
  * @param targetNode  0..71 or GLOBAL_BROADCAST_ID.
  * @param sequence    Rolling counter, 0..255.
  * @param payload     Payload bytes. May be nullptr if payloadLen is 0.
- * @param payloadLen  Bytes to send. For WidgetUpdateData only the used prefix.
+ * @param payloadLen  Bytes to send. For WidgetInitData and WidgetUpdateData only the used prefix.
  * @param out         Output buffer. MAX_ENCODED_FRAME always fits.
  * @param outCap      Capacity of `out`.
  *
@@ -474,17 +518,21 @@ inline ParseResult parseFrame(const uint8_t* encoded, size_t encodedLen,
         case CMD_CLOCK_INIT:
             if (payloadLen != sizeof(ClockInitData))     return PARSE_ERR_LENGTH;
             break;
-        case CMD_WIDGET_INIT:
-            if (payloadLen != sizeof(WidgetInitData))    return PARSE_ERR_LENGTH;
-            if (scratch[sizeof(ProtocolHeader) + offsetof(WidgetInitData, fieldCount)] > MAX_WIDGET_FIELDS) return PARSE_ERR_FIELD;
+        case CMD_WIDGET_INIT: {
+            // Only the used elements are sent, so the length follows elementCount.
+            if (payloadLen < widgetInitLen(0))           return PARSE_ERR_LENGTH;
+            const uint8_t count = scratch[sizeof(ProtocolHeader) + offsetof(WidgetInitData, elementCount)];
+            if (count > MAX_WIDGET_ELEMENTS)             return PARSE_ERR_ELEMENT;
+            if (payloadLen != widgetInitLen(count))      return PARSE_ERR_LENGTH;
             break;
+        }
         case CMD_CLOCK_UPDATE:
             if (payloadLen != sizeof(GlobalClockUpdate)) return PARSE_ERR_LENGTH;
             break;
         case CMD_WIDGET_UPDATE:
-            // At least a fieldId, at most a fieldId plus a full data block.
+            // At least an elementId, at most an elementId plus a full data block.
             if (payloadLen < 1 || payloadLen > 1 + MAX_WIDGET_DATA) return PARSE_ERR_LENGTH;
-            if (scratch[sizeof(ProtocolHeader)] >= MAX_WIDGET_FIELDS) return PARSE_ERR_FIELD;    // fieldId
+            if (scratch[sizeof(ProtocolHeader)] >= MAX_WIDGET_ELEMENTS) return PARSE_ERR_ELEMENT;   // elementId
             break;
         case CMD_DIAGNOSTIC:
             if (payloadLen != sizeof(DiagnosticData))    return PARSE_ERR_LENGTH;
@@ -668,7 +716,7 @@ inline const char* parseResultName(ParseResult r) {
         case PARSE_ERR_COMMAND:  return "unknown command";
         case PARSE_ERR_LENGTH:   return "payload length mismatch";
         case PARSE_ERR_TARGET:   return "invalid target node";
-        case PARSE_ERR_FIELD:    return "widget field out of range";
+        case PARSE_ERR_ELEMENT:  return "widget element out of range";
         case PARSE_ERR_LAYOUT:   return "address outside layout";
     }
     return "unknown";

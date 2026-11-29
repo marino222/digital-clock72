@@ -71,8 +71,8 @@ void setWidgetInit(const protocol::WidgetInitData& init) {
     setMode(MODE_WIDGET);
 }
 
-void setWidgetField(uint8_t fieldId, const uint8_t* data, uint8_t len) {
-    if (fieldId >= protocol::MAX_WIDGET_FIELDS) return;   // parseFrame already rejects this
+void setWidgetField(uint8_t elementId, const uint8_t* data, uint8_t len) {
+    if (elementId >= protocol::MAX_WIDGET_ELEMENTS) return;   // parseFrame already rejects this
     if (len > protocol::MAX_WIDGET_DATA) len = protocol::MAX_WIDGET_DATA;
 
     // Built in full, with zeros after `len`, so the compare in store() is exact.
@@ -81,7 +81,7 @@ void setWidgetField(uint8_t fieldId, const uint8_t* data, uint8_t len) {
     memcpy(field.data, data, len);
 
     Guard g;
-    store(shared.fields[fieldId], field, CHANGED_FIELDS);
+    store(shared.fields[elementId], field, CHANGED_FIELDS);
 }
 
 bool setDiagMode(uint8_t mode) {
