@@ -39,8 +39,8 @@ void loop() {
 void setup1() {
     while (!coreZeroReady) {}  // see the startup handshake above
 
-    backlight::begin();
-    renderer::begin();
+    renderer::begin();         // panel black first: after a short power cut it still
+    backlight::begin();        // holds the old picture, and the light would show it
 }
 
 void loop1() {

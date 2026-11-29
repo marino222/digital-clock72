@@ -98,7 +98,7 @@ If no new data arrives, the screen keeps the last state.
 | `lost` | Gaps in the sequence counter | The bus: cable, connector, termination |
 | `skipped` | Angles never drawn | The node: drawing too slow |
 
-Both count from the moment `CMD_DIAGNOSTIC` changes from 1 to 0. So the diagnostic screen shows what happened while the clock or widget was on. A counter is redrawn at most once per second, and only if it changed. A switch of screen can count 1 skip: the full redraw takes longer than one frame.
+Both count from the moment `CMD_DIAGNOSTIC` changes from 1 to 0. So the diagnostic screen shows what happened while the clock or widget was on. A counter is redrawn at most once per second, and only if it changed. A switch of screen can count 1 skip: the full redraw takes longer than one frame. So after a reboot, `skipped` already shows a few. Switching `CMD_DIAGNOSTIC` to 1 and back to 0 starts a clean count.
 
 ## Addressing
 
