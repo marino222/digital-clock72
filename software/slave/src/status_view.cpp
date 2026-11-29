@@ -24,6 +24,28 @@ void drawTextScreen(const char* const lines[], int count, uint16_t fg, uint16_t 
     }
 }
 
+// Line positions of the diagnostic screen, in px from the centre.
+// The display is round: lines far from the centre must stay short.
+constexpr int NODE_Y        = -34;
+constexpr int ROW_POS_Y     =  -6;
+constexpr int LOST_Y        =  20;
+constexpr int SKIPPED_Y     =  40;
+constexpr int COUNTER_WIDTH = 150;   // px. Pads the line with background, so a shorter number
+                                     // overwrites a longer one without clearing the screen
+
+// One counter line, drawn over the old one. Yellow if above 0, so a bad node stands out.
+void drawCounter(const char* label, uint32_t value, int y) {
+    char line[24];
+    snprintf(line, sizeof(line), "%s %lu", label, (unsigned long)value);
+
+    screen->setFont(&fonts::Font2);
+    screen->setTextDatum(middle_center);
+    screen->setTextColor(value == 0 ? TFT_LIGHTGREY : TFT_YELLOW, TFT_BLACK);
+    screen->setTextPadding(COUNTER_WIDTH);
+    screen->drawString(line, screen->width() / 2, screen->height() / 2 + y);
+    screen->setTextPadding(0);               // the other screens draw without padding
+}
+
 }  // namespace
 
 void begin(LGFX& display) {
@@ -43,15 +65,32 @@ void drawNoAddress() {
     drawTextScreen(lines, 1, TFT_RED, TFT_BLACK);
 }
 
-void drawAddress(const mailbox::NodeAddress& address) {
-    // Three lines: the "·" of "Row r · Pos p · Slot s" is not in the built-in
-    // fonts, and one line would be too wide for the round display.
-    char a[20], b[20], c[20];
-    snprintf(a, sizeof(a), "Row %u",  address.row);
-    snprintf(b, sizeof(b), "Pos %u",  address.pos);
-    snprintf(c, sizeof(c), "Slot %u", address.slot);
-    const char* lines[] = {a, b, c};
-    drawTextScreen(lines, 3, TFT_WHITE, TFT_BLACK);
+void drawDiagnostics(const mailbox::NodeAddress& address, uint32_t lost, uint32_t skipped) {
+    // No "·" between row and pos: it is not in the built-in fonts.
+    char node[20], rowPos[24];
+    snprintf(node,   sizeof(node),   "Node #%u",       address.slot);
+    snprintf(rowPos, sizeof(rowPos), "Row %u  Pos %u", address.row, address.pos);
+
+    const int cx = screen->width()  / 2;
+    const int cy = screen->height() / 2;
+
+    screen->fillScreen(TFT_BLACK);
+    screen->setTextDatum(middle_center);
+
+    screen->setFont(&fonts::Font4);             // 26 px: the number you look for
+    screen->setTextColor(TFT_WHITE, TFT_BLACK);
+    screen->drawString(node, cx, cy + NODE_Y);
+
+    screen->setFont(&fonts::Font2);             // 16 px: the rest
+    screen->setTextColor(TFT_LIGHTGREY, TFT_BLACK);
+    screen->drawString(rowPos, cx, cy + ROW_POS_Y);
+
+    updateCounters(lost, skipped);
+}
+
+void updateCounters(uint32_t lost, uint32_t skipped) {
+    drawCounter("lost",    lost,    LOST_Y);
+    drawCounter("skipped", skipped, SKIPPED_Y);
 }
 
 void drawWaiting() {

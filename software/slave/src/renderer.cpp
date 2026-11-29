@@ -1,56 +1,102 @@
 #include "renderer.h"       // own interface
 
-#include <Arduino.h>        // delayMicroseconds
+#include <Arduino.h>        // delayMicroseconds, millis
 #include "LGFX_Config.hpp"  // LGFX, the display class
 #include "board.h"          // DEFAULT_ROTATION
 #include "mailbox.h"        // mailbox::take(), mailbox::State
 #include "backlight.h"      // backlight::set()
+#include "diagnostics.h"    // diagnostics::lost(), skipped()
 #include "status_view.h"    // status_view::draw...()
+#include "clock_face.h"     // clock_face::configure(), invalidate(), draw()
 
 namespace renderer {
 
 namespace {
 
-// The five screens, in priority order (README, data flow).
+// The screens, in priority order (README, data flow).
 enum Screen : uint8_t {
     SCREEN_VERSION,       // 1: "Protocol vX, expected vY"
     SCREEN_NO_ADDRESS,    // 2: "No address"
-    SCREEN_ADDRESS,       // 3: row, pos, slot
-    SCREEN_CONTENT,       // 4: clock or widget (next slice)
+    SCREEN_DIAGNOSTICS,   // 3: node, row, pos, counters
+    SCREEN_CLOCK,         // 4: clock hands
+    SCREEN_WIDGET,        // 4: widget (next slice)
     SCREEN_WAITING,       // 5: "..."
     SCREEN_NONE           // nothing drawn yet, so the first draw() always draws
 };
 
-LGFX            display;                 // owned here. clock_face and widget_view get it later
+constexpr uint32_t COUNTER_INTERVAL_MS = 1000;   // diagnostic screen: counters at most once per second
+
+LGFX            display;                 // owned here, lent to the views
 mailbox::State  state;                   // our copy of the mailbox, filled by take()
 Screen          shown = SCREEN_NONE;     // what is on the glass right now
+
+uint32_t shownLost        = 0;           // counter values on the glass, so an
+uint32_t shownSkipped     = 0;           // unchanged value is not redrawn
+uint32_t lastCounterCheck = 0;           // millis() of the last check
 
 // The priority table: the first condition that is true wins.
 Screen pickScreen(const mailbox::State& s) {
     if (s.badVersion != 0)                            return SCREEN_VERSION;
     if (!s.address.valid)                             return SCREEN_NO_ADDRESS;
-    if (s.diagMode == protocol::DIAG_SHOW_ADDRESS)    return SCREEN_ADDRESS;
-    if (s.mode != mailbox::MODE_NONE)                 return SCREEN_CONTENT;
+    if (s.diagMode == protocol::DIAG_SHOW_ADDRESS)    return SCREEN_DIAGNOSTICS;
+    if (s.mode == mailbox::MODE_CLOCK && s.haveAngles) return SCREEN_CLOCK;
+    if (s.mode == mailbox::MODE_WIDGET)               return SCREEN_WIDGET;
     return SCREEN_WAITING;
 }
 
-// Does the screen that is already shown need a redraw because its content changed?
-bool contentChanged(Screen screen, uint16_t changed) {
+// Draws the diagnostic screen in full and remembers the counters on it.
+void drawDiagnostics() {
+    shownLost        = diagnostics::lost();
+    shownSkipped     = diagnostics::skipped();
+    lastCounterCheck = millis();
+    status_view::drawDiagnostics(state.address, shownLost, shownSkipped);
+}
+
+// Once per second on the diagnostic screen: redraws the counters if one changed.
+void refreshCounters() {
+    if (millis() - lastCounterCheck < COUNTER_INTERVAL_MS) return;
+    lastCounterCheck = millis();
+
+    const uint32_t lost    = diagnostics::lost();
+    const uint32_t skipped = diagnostics::skipped();
+    if (lost == shownLost && skipped == shownSkipped) return;   // nothing new: the glass stays still
+
+    shownLost    = lost;
+    shownSkipped = skipped;
+    status_view::updateCounters(lost, skipped);
+}
+
+// Switches to `screen`: the glass shows something else, so draw it in full.
+void enter(Screen screen) {
     switch (screen) {
-        case SCREEN_VERSION: return changed & mailbox::CHANGED_VERSION;   // a different wrong version
-        case SCREEN_ADDRESS: return changed & mailbox::CHANGED_ADDRESS;   // a new address
-        default:             return false;   // "No address" and "..." never change
+        case SCREEN_VERSION:     status_view::drawVersionError(state.badVersion); break;
+        case SCREEN_NO_ADDRESS:  status_view::drawNoAddress();                    break;
+        case SCREEN_DIAGNOSTICS: drawDiagnostics();                               break;
+        case SCREEN_CLOCK:
+            clock_face::invalidate();            // the glass shows another screen: send all of it
+            clock_face::draw(state.angles);
+            break;
+        case SCREEN_WIDGET:      display.fillScreen(TFT_BLACK);                   break;   // widget_view: next slice
+        default:                 status_view::drawWaiting();                      break;
     }
 }
 
-// Calls the view that draws `screen`. The views do the drawing, renderer only decides.
-void drawScreen(Screen screen, const mailbox::State& s) {
+// The screen stays the same, but its content may have changed.
+void update(Screen screen, uint16_t changed) {
     switch (screen) {
-        case SCREEN_VERSION:    status_view::drawVersionError(s.badVersion); break;
-        case SCREEN_NO_ADDRESS: status_view::drawNoAddress();                break;
-        case SCREEN_ADDRESS:    status_view::drawAddress(s.address);         break;
-        case SCREEN_WAITING:    status_view::drawWaiting();                  break;
-        default:                display.fillScreen(TFT_BLACK);               break;   // SCREEN_CONTENT: clock_face / widget_view, next slice
+        case SCREEN_VERSION:
+            if (changed & mailbox::CHANGED_VERSION) status_view::drawVersionError(state.badVersion);
+            break;
+        case SCREEN_DIAGNOSTICS:
+            if (changed & mailbox::CHANGED_ADDRESS) drawDiagnostics();
+            break;
+        case SCREEN_CLOCK:
+            if (changed & (mailbox::CHANGED_ANGLES | mailbox::CHANGED_CLOCK_INIT)) {
+                clock_face::draw(state.angles);
+            }
+            break;
+        default:
+            break;                               // "No address" and "..." never change
     }
 }
 
@@ -61,30 +107,43 @@ void begin() {
     display.setRotation(DEFAULT_ROTATION);   // until the first CMD_DISPLAY
     display.fillScreen(TFT_BLACK);
     status_view::begin(display);
+    clock_face::begin(display);
 }
 
 void draw() {
     // take() always copies the state. It returns false if nothing changed.
-    // The first draw() still draws: without a master nothing ever changes.
     const bool changed = mailbox::take(state);
-    if (!changed && shown != SCREEN_NONE) {
-        delayMicroseconds(200);              // nothing new: let core 0 have the lock
-        return;
+
+    if (changed) {
+        // state.display is {0, 0} until the first CMD_DISPLAY. It is only applied
+        // when CHANGED_DISPLAY is set, so the boot defaults stay until then.
+        if (state.changed & mailbox::CHANGED_DISPLAY) {
+            backlight::set(state.display.brightness);
+            display.setRotation(state.display.rotation & 3);   // & 3: only 0..3, 4..7 would mirror
+            shown = SCREEN_NONE;             // rotated: everything has to be redrawn
+        }
+
+        // New hand images, also when the mode just switched to the clock: an
+        // all-zero CLOCK_INIT equals the boot state, so store() never flags it.
+        const bool switchedToClock = (state.changed & mailbox::CHANGED_MODE) &&
+                                     state.mode == mailbox::MODE_CLOCK;
+        if ((state.changed & mailbox::CHANGED_CLOCK_INIT) || switchedToClock) {
+            clock_face::configure(state.clockInit);
+        }
     }
 
-    // state.display is {0, 0} until the first CMD_DISPLAY. It is only applied
-    // when CHANGED_DISPLAY is set, so the boot defaults stay until then.
-    if (state.changed & mailbox::CHANGED_DISPLAY) {
-        backlight::set(state.display.brightness);
-        display.setRotation(state.display.rotation & 3);   // & 3: only 0..3, 4..7 would mirror
-        shown = SCREEN_NONE;                 // rotated: everything has to be redrawn
-    }
-
+    // The first draw() always draws: without a master nothing ever changes.
     const Screen next = pickScreen(state);
-    if (next != shown || contentChanged(next, state.changed)) {
-        drawScreen(next, state);
+    if (next != shown) {
+        enter(next);
         shown = next;
+    } else if (changed) {
+        update(shown, state.changed);
     }
+
+    if (shown == SCREEN_DIAGNOSTICS) refreshCounters();
+
+    if (!changed) delayMicroseconds(200);    // nothing new: let core 0 have the lock
 }
 
 }  // namespace renderer

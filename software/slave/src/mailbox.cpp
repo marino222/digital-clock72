@@ -43,6 +43,14 @@ void init() {
 
 bool setAngles(const protocol::ClockNodeData& angles) {
     Guard g;
+    // The first angles always count as new. store() alone would drop 0/0,
+    // because that equals the zeros the mailbox starts with.
+    if (!shared.haveAngles) {
+        shared.haveAngles = true;
+        shared.angles     = angles;
+        shared.changed   |= CHANGED_ANGLES;
+        return false;                 // nothing was there to be skipped
+    }
     const bool notTaken = shared.changed & CHANGED_ANGLES;
     return store(shared.angles, angles, CHANGED_ANGLES) && notTaken;
 }
@@ -76,9 +84,9 @@ void setWidgetField(uint8_t fieldId, const uint8_t* data, uint8_t len) {
     store(shared.fields[fieldId], field, CHANGED_FIELDS);
 }
 
-void setDiagMode(uint8_t mode) {
+bool setDiagMode(uint8_t mode) {
     Guard g;
-    store(shared.diagMode, mode, CHANGED_DIAG);
+    return store(shared.diagMode, mode, CHANGED_DIAG);
 }
 
 void setDisplay(const protocol::DisplayData& display) {

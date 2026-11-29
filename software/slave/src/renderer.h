@@ -7,8 +7,8 @@
 //
 //   1. Version error    "Protocol vX, expected vY"
 //   2. No address       "No address"
-//   3. Diagnostic mode  "Row r" / "Pos p" / "Slot s"
-//   4. Mode             clock or widget, whichever init came last
+//   3. Diagnostic mode  "Node #s", row, pos, lost, skipped
+//   4. Mode             clock (once angles arrived) or widget, whichever init came last
 //   5. Nothing yet      "..."
 
 namespace renderer {

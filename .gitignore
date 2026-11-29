@@ -40,6 +40,7 @@ artifacts/
 # ---- KiCad (Node_PCB) ----
 # Keep source: .kicad_pro, .kicad_sch, .kicad_pcb, symbol/footprint libs.
 # Ignore backups, caches, and generated outputs.
+.history/
 *-backups/
 *.kicad_pcb-bak
 *.kicad_sch-bak

@@ -48,6 +48,7 @@ struct WidgetField {
 
 struct State {
     protocol::ClockNodeData  angles;       // own slot of the last CLOCK_UPDATE
+    bool                     haveAngles;   // false until the first CLOCK_UPDATE. Never cleared
     protocol::ClockInitData  clockInit;
     protocol::WidgetInitData widgetInit;
     protocol::DisplayData    display;      // rotation and brightness. {0, 0} until the first CMD_DISPLAY
@@ -66,12 +67,13 @@ void init();
 
 // --- Core 0 ---
 
+// Also sets haveAngles. The first call always sets CHANGED_ANGLES, even for 0/0.
 // Returns true if the previous angles were never taken (core 1 fell behind).
 bool setAngles(const protocol::ClockNodeData& angles);
 void setClockInit(const protocol::ClockInitData& init);     // also sets mode = clock
 void setWidgetInit(const protocol::WidgetInitData& init);   // also sets mode = widget, clears fields
 void setWidgetField(uint8_t fieldId, const uint8_t* data, uint8_t len);
-void setDiagMode(uint8_t mode);
+bool setDiagMode(uint8_t mode);                     // true if the mode changed
 void setDisplay(const protocol::DisplayData& display);
 void setAddress(const NodeAddress& address);
 void setBadVersion(uint8_t version);                // 0 clears it, on the next valid frame

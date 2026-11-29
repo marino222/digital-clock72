@@ -44,7 +44,7 @@ flowchart LR
   renderer --> widget_view
   renderer --> backlight
   bus_rx -. counters .-> diagnostics
-  renderer -. render time .-> diagnostics
+  diagnostics -. counters .-> renderer
 ```
 
 Dotted: counters without a lock, each written by one core only.
@@ -62,11 +62,11 @@ Each module is a `.h`/`.cpp` pair. The header is its interface.
 | `bus_rx` | RS485 bytes → frame, version check, picks its own slot | 0 |
 | `mailbox` | Hand-over between the cores, holds the current state | both |
 | `renderer` | Decides what is on screen and calls the matching view | 1 |
-| `status_view` | Draws the text screens: version error, no address, address, waiting | 1 |
+| `status_view` | Draws the text screens: version error, no address, diagnostics, waiting | 1 |
 | `clock_face` | Draws the clock hands | 1 |
 | `widget_view` | Draws a simple widget | 1 |
 | `backlight` | PWM on GPIO21, brightness from `CMD_DISPLAY` | 1 |
-| `diagnostics` | Counters (frames, errors, gaps, render time), optional USB report | 0 |
+| `diagnostics` | Counters `lost` and `skipped` for the diagnostic screen. Written on core 0, read on core 1 | 0 |
 
 The protocol comes from [`shared/protocol.h`](../shared/protocol.h).
 
@@ -74,10 +74,10 @@ The protocol comes from [`shared/protocol.h`](../shared/protocol.h).
 
 From a byte on the bus to a pixel on the screen:
 
-1. `bus_rx` collects bytes until `0x00` and decodes the frame. Bad frames are counted and dropped.
+1. `bus_rx` collects bytes until `0x00` and decodes the frame. Bad frames are dropped.
 2. A frame with an unknown protocol version is not used. The screen shows the version error.
-3. `bus_rx` drops every frame while the node has no address, and frames for other nodes. From `CLOCK_UPDATE` it copies only this node's slot.
-4. `bus_rx` applies the frame to the state in the mailbox. A newer value replaces an older one that was not drawn yet. Nothing is lost, because every value is complete.
+3. `bus_rx` drops every frame while the node has no address, and frames for other nodes. From `CLOCK_UPDATE` it copies only this node's slot. A gap in the sequence counter counts as `lost`.
+4. `bus_rx` applies the frame to the state in the mailbox. A newer value replaces an older one that was not drawn yet. Nothing is lost, because every value is complete. Angles replaced before core 1 drew them count as `skipped`.
 5. Core 1 copies the mailbox once per loop and hands it to the renderer.
 6. The renderer draws what has the highest priority:
 
@@ -85,11 +85,20 @@ From a byte on the bus to a pixel on the screen:
 | --- | --- | --- |
 | 1 | Unknown protocol version | "Protocol vX, expected vY" |
 | 2 | No valid address | "No address" |
-| 3 | `CMD_DIAGNOSTIC` = 1 | "Row r", "Pos p", "Slot s" on three lines |
-| 4 | Last init was `CLOCK_INIT` or `WIDGET_INIT` | Clock or widget |
-| 5 | Address known, no init yet | "..." |
+| 3 | `CMD_DIAGNOSTIC` = 1 | `Node #slot`, then row, pos, `lost` and `skipped` |
+| 4 | Last init was `CLOCK_INIT` and angles have arrived, or last init was `WIDGET_INIT` | Clock or widget |
+| 5 | Address known, nothing to draw yet | "..." |
 
 If no new data arrives, the screen keeps the last state.
+
+**Diagnostic screen.** The master can turn it on for one node (target = slot) or for all (broadcast). It answers one question: when the hands stutter, is it the bus or the node?
+
+| Counter | Counts | Points to |
+| --- | --- | --- |
+| `lost` | Gaps in the sequence counter | The bus: cable, connector, termination |
+| `skipped` | Angles never drawn | The node: drawing too slow |
+
+Both count from the moment `CMD_DIAGNOSTIC` changes from 1 to 0. So the diagnostic screen shows what happened while the clock or widget was on. A counter is redrawn at most once per second, and only if it changed. A switch of screen can count 1 skip: the full redraw takes longer than one frame.
 
 ## Addressing
 
@@ -153,13 +162,11 @@ The address is not stored in flash. It is found again at every boot. A newer val
 
 ```
 pio run -d software/slave -e pico_swd -t upload     # build and flash
-pio device monitor -d software/slave                # USB report
 pio test -d software/slave -e native                # unit tests on the PC
 ```
 
-All nodes get the same binary. The address comes from the ADDR chain, not from the build.
+All nodes get the same binary. The address comes from the ADDR chain, not from the build. The slave has no USB output.
 
 ## Open points
 
-- Test the trunk on the 2×2 with a hand-soldered T-connector, before PCB v2.
-- Display TE sync against the flicker from test H2, if it shows up on the 2×2.
+- Tearing: the panel has no TE pin. A hand bends briefly once per turn, always at about 270° on every node (rotation 1, 60 Hz). The panel's scan line sits at almost the same place at every write. Test in one test project: software rotation (panel at rotation 0, angle offset), and a panel refresh rate far from 60 Hz.

@@ -16,7 +16,7 @@ All tests carried out are described in this directory. The tests are split into 
 | [`phase-5.1-rs485-sender/`](phase-5.1-rs485-sender/) | Sends a byte counter over RS485 and toggles ADDR/SPARE, for tests I and J |
 | [`phase-5.1-rs485-receiver/`](phase-5.1-rs485-receiver/) | Checks the byte counter for errors and shows ADDR/SPARE levels, for tests I and J |
 | [`phase-5.1-power-chain/`](phase-5.1-power-chain/) | Steps through backlight, CPU and screen scenarios for the power test in L |
-| [`phase-5.2b-addr-test-master/`](phase-5.2b-addr-test-master/) | Disposable ESP32 master for the auto-addressing test on the 2×2 |
+| [`phase-5.2b-addr-test-master/`](phase-5.2b-addr-test-master/) | Disposable ESP32 master for the slave slices on the 2×2: auto-addressing, clock |
 
 
 <details>
@@ -913,4 +913,78 @@ Run on 2026-11-29. All steps pass.
 | 9 | ✅ no visible change |
 
 </details>
+
+<details id="clock">
+<summary><strong>5.2b Clock</strong></summary>
+
+### Objective
+
+Second slice of the slave firmware on the 2×2. Every node draws its two hands from `CLOCK_INIT` and `CLOCK_UPDATE` at 60 FPS. This tests:
+
+- `clock_face`: hand images, partial push, full push after another screen
+- `CLOCK_INIT` with other colours, sizes and out-of-range values
+- the counters `lost` and `skipped` on the diagnostic screen
+- drawing speed with large boxes
+
+Same slave, test master and wiring as in [auto-addressing](#auto-addressing). Tag: `phase-5.2b-clock`.
+
+### What the test master sends
+
+| Link | Frame | Content | Repeat |
+|---|---|---|---|
+| ADDR | `TRUNK(0)` | layout, default `[2, 2]` | every 100 ms |
+| RS485 | `CLOCK_UPDATE` | all 72 slots. Hand 1 at 90 °/s, hand 2 back at half speed, 45° between slots | every 16.7 ms (60 Hz) |
+| RS485 | `CMD_DISPLAY` | 90°, brightness 179 (70 %) | every 5 s |
+| RS485 | `CMD_DIAGNOSTIC` | mode, default 0 (normal) | every 5 s |
+| RS485 | `CLOCK_INIT` | preset, default 0 | every 5 s, while the clock is on |
+
+| Command | Effect | Reply |
+|---|---|---|
+| `l 2 2` | layout: nodes per row, one number per row | `layout: 2 2` |
+| `d 1` / `d 0` | diagnostic mode: diagnostic screen / normal | `diag: 1` |
+| `c 1` / `c 0` | clock on / off | `clock: 1` |
+| `i` | next preset | `preset: 1` |
+| `s 90` | speed of hand 1 in °/s | `speed: 90` |
+| `x` | one bad `CLOCK_INIT`: length 150 %, thickness 0. The next repeat undoes it | `bad init sent` |
+
+| Preset | Hands | Background |
+|---|---|---|
+| 0 | white 90 % 6 px, orange 60 % 10 px | black |
+| 1 | black, red, same sizes | white |
+| 2 | yellow 95 % 14 px, cyan 75 % 20 px | navy |
+
+Opening the serial port resets the master.
+
+### How to test
+
+Build and flash as in [auto-addressing](#auto-addressing). What to check, in order:
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Nodes on, master on | Clock on all four. Smooth, no trails, 45° between nodes |
+| 2 | `i` | Preset 1. No black left, no fringe around the hands |
+| 3 | `i` | Preset 2. Tips not cut off, no trails |
+| 4 | Watch a few turns | Note where the tearing shows |
+| 5 | `d 1`, then `d 0` | Clock back clean, no old text or hands |
+| 6 | `d 0`, 60 s, `d 1` | `lost` 0, `skipped` 0 |
+| 7 | `x` | Hands clamped to 100 % and 1 px, then back within 5 s. No reboot |
+| 8 | `s 720`, `d 1`, `d 0`, 60 s, `d 1` | No trails. `lost` 0, `skipped` 0 |
+
+### Results
+
+Run on 2026-11-29. All steps pass.
+
+| # | Result |
+|---|---|
+| 1 | ✅ as expected |
+| 2 | ✅ after a fix. First run: a light fringe where the hands cross. The hand image was smoothed against the background colour. Now the image has hard edges and only the turning smooths |
+| 3 | ✅ |
+| 4 | Faster hand bends briefly once per turn, at about 270° on every node. Tearing: the panel has no TE pin. Open point in the [slave README](/software/slave/README.md) |
+| 5 | ✅ clean |
+| 6 | ✅ 0 / 0 |
+| 7 | ✅ clamped, no reboot |
+| 8 | ✅ 0 / 0 for the run. The diagnostic screen itself added `skipped` 1 on two nodes: its full redraw takes longer than one frame |
+
+</details>
+
 

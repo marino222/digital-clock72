@@ -5,6 +5,7 @@
 #include "board.h"      // PIN_RS485_*
 #include "address.h"    // address::current()
 #include "mailbox.h"    // mailbox::set...()
+#include "diagnostics.h" // diagnostics::countLost(), countSkipped(), reset()
 
 namespace bus_rx {
 
@@ -14,12 +15,6 @@ namespace {
 uint8_t rxBuf[protocol::MAX_ENCODED_FRAME];
 size_t  rxLen      = 0;
 bool    rxOverflow = false;             // frame too long: drop it up to the next 0x00
-
-// Counters. Private for now. They go to diagnostics once it exists.
-uint32_t framesOk   = 0;   // valid frames
-uint32_t framesBad  = 0;   // noise: checksum, COBS, ...
-uint32_t seqGaps    = 0;   // gaps in the sequence counter = frames lost on the bus
-uint32_t superseded = 0;   // angles that core 1 never drew
 
 uint8_t lastSequence     = 0;
 bool    haveLastSequence = false;   // no frame yet, so nothing to compare against
@@ -50,10 +45,11 @@ void receive() {
 }
 
 // The master numbers every frame 0, 1, 2 ... 255, 0, 1 ...
-// A jump means frames were lost on the bus.
+// A jump means frames were lost on the bus. 7 -> 10: frames 8 and 9 are lost.
+// A bad frame is lost too, so this also counts noise.
 void countSequence(uint8_t seq) {
     if (haveLastSequence && seq != uint8_t(lastSequence + 1)) {   // uint8_t(): 255 + 1 wraps to 0
-        seqGaps++;
+        diagnostics::countLost(uint8_t(seq - lastSequence - 1));  // wraps the same way
     }
     lastSequence     = seq;
     haveLastSequence = true;
@@ -80,7 +76,7 @@ void apply(const protocol::Frame& f, uint8_t slot) {
             // All 72 nodes in one frame, 4 bytes each. Ours starts at slot × 4.
             protocol::ClockNodeData d;
             memcpy(&d, f.payload + slot * sizeof(d), sizeof(d));
-            if (mailbox::setAngles(d)) superseded++;   // true: core 1 missed the previous angles
+            if (mailbox::setAngles(d)) diagnostics::countSkipped();   // true: core 1 missed the previous angles
             break;
         }
         case protocol::CMD_WIDGET_UPDATE:
@@ -88,7 +84,12 @@ void apply(const protocol::Frame& f, uint8_t slot) {
             mailbox::setWidgetField(f.payload[0], f.payload + 1, uint8_t(f.payloadLen - 1));
             break;
         case protocol::CMD_DIAGNOSTIC:
-            mailbox::setDiagMode(f.payload[0]);
+            // Turning the diagnostic screen off starts a clean count, so the
+            // next diagnostic screen shows what happened while the clock ran.
+            if (mailbox::setDiagMode(f.payload[0]) &&
+                f.payload[0] == protocol::DIAG_NORMAL) {
+                diagnostics::reset();
+            }
             break;
         case protocol::CMD_DISPLAY: {
             protocol::DisplayData d;
@@ -113,13 +114,9 @@ void handleFrame(const uint8_t* frame, size_t len) {
         return;
     }
 
-    // Check 1: intact. Every other error is noise.
-    if (r != protocol::PARSE_OK) {
-        framesBad++;
-        return;
-    }
+    // Check 1: intact. Every other error is noise. The sequence gap counts it.
+    if (r != protocol::PARSE_OK) return;
 
-    framesOk++;
     mailbox::setBadVersion(0);                      // valid frame: clear a version error
     countSequence(f.header.sequence);               // before the filters: all frames share the counter
 
