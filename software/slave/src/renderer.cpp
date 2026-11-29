@@ -7,7 +7,7 @@
 #include "backlight.h"      // backlight::set()
 #include "diagnostics.h"    // diagnostics::lost(), skipped()
 #include "status_view.h"    // status_view::draw...()
-#include "clock_face.h"     // clock_face::configure(), invalidate(), draw()
+#include "clock_face.h"     // clock_face::configure(), forceFullRedraw(), draw()
 
 namespace renderer {
 
@@ -73,7 +73,7 @@ void enter(Screen screen) {
         case SCREEN_NO_ADDRESS:  status_view::drawNoAddress();                    break;
         case SCREEN_DIAGNOSTICS: drawDiagnostics();                               break;
         case SCREEN_CLOCK:
-            clock_face::invalidate();            // the glass shows another screen: send all of it
+            clock_face::forceFullRedraw();       // the glass shows another screen: send all of it
             clock_face::draw(state.angles);
             break;
         case SCREEN_WIDGET:      display.fillScreen(TFT_BLACK);                   break;   // widget_view: next slice

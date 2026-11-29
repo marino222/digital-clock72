@@ -20,7 +20,7 @@ void configure(const protocol::ClockInitData& init);
 
 // The glass shows something else (another screen, a rotation). The next
 // draw() sends the full screen instead of only the boxes around the hands.
-void invalidate();
+void forceFullRedraw();
 
 // Turns both hands to `angles` and sends what changed.
 // Angles in 0.1 degree, clockwise from 12 o'clock.

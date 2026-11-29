@@ -24,7 +24,7 @@ struct Hand {
 Hand     hand1;
 Hand     hand2;
 uint16_t bgColor  = TFT_BLACK;  // from CLOCK_INIT. Also the "transparent" colour of the hand images
-bool     fullPush = true;       // next draw() sends the full screen (invalidate())
+bool     fullPush = true;       // next draw() sends the full screen (forceFullRedraw())
 
 constexpr uint8_t MAX_LENGTH_PCT = 100;   // a hand never reaches past the face
 constexpr uint8_t MAX_THICKNESS  = 40;    // px. Keeps a hand image under ~14 KB
@@ -164,10 +164,10 @@ void configure(const protocol::ClockInitData& init) {
     bgColor = init.bgColor;                // first: createHand() uses it
     createHand(hand1, init.hand1LengthPct, init.hand1Thickness, init.hand1Color);
     createHand(hand2, init.hand2LengthPct, init.hand2Thickness, init.hand2Color);
-    invalidate();                          // the background may have changed everywhere
+    forceFullRedraw();                     // the background may have changed everywhere
 }
 
-void invalidate() {
+void forceFullRedraw() {
     fullPush = true;
 }
 
@@ -176,7 +176,7 @@ void draw(const protocol::ClockNodeData& angles) {
     const Bounds new2 = boundsFor(hand2, angles.angle2DeciDeg);
 
     // 1. Erase the old hands, in the buffer only. The glass does not see it.
-    //    Full push: the buffer may still hold hands from before invalidate(),
+    //    Full push: the buffer may still hold hands from before forceFullRedraw(),
     //    so all of it is cleared.
     if (fullPush) {
         frame.fillScreen(bgColor);
