@@ -24,7 +24,7 @@ enum Changed : uint16_t {
     CHANGED_ANGLES      = 1 << 0,
     CHANGED_CLOCK_INIT  = 1 << 1,
     CHANGED_WIDGET_INIT = 1 << 2,
-    CHANGED_FIELDS      = 1 << 3,
+    CHANGED_CONTENT     = 1 << 3,   // which element: State::contentChanged
     CHANGED_MODE        = 1 << 4,
     CHANGED_DIAG        = 1 << 5,
     CHANGED_ADDRESS     = 1 << 6,
@@ -40,9 +40,9 @@ struct NodeAddress {
     uint8_t slot;
 };
 
-// Latest value of one widget field.
-struct WidgetField {
-    uint8_t len;                    // 0 = not received yet
+// Latest content of one widget element.
+struct ElementContent {
+    uint8_t len;                               // 0 = not received yet, or empty
     uint8_t data[protocol::MAX_WIDGET_DATA];
 };
 
@@ -52,7 +52,8 @@ struct State {
     protocol::ClockInitData  clockInit;
     protocol::WidgetInitData widgetInit;
     protocol::DisplayData    display;      // rotation and brightness. {0, 0} until the first CMD_DISPLAY
-    WidgetField              fields[protocol::MAX_WIDGET_ELEMENTS];   // cleared by every new WIDGET_INIT
+    ElementContent           content[protocol::MAX_WIDGET_ELEMENTS];  // cleared by every new WIDGET_INIT
+    uint8_t                  contentChanged;  // bit n = element n changed since the last take()
     Mode                     mode;         // set by the last init
     uint8_t                  diagMode;     // protocol::DiagnosticMode
     NodeAddress              address;
@@ -71,8 +72,9 @@ void init();
 // Returns true if the previous angles were never taken (core 1 fell behind).
 bool setAngles(const protocol::ClockNodeData& angles);
 void setClockInit(const protocol::ClockInitData& init);     // also sets mode = clock
-void setWidgetInit(const protocol::WidgetInitData& init);   // also sets mode = widget, clears fields
-void setWidgetField(uint8_t elementId, const uint8_t* data, uint8_t len);
+void setWidgetInit(const protocol::WidgetInitData& init);   // also sets mode = widget, clears content
+// Ignored if elementId >= elementCount of the current init.
+void setElementContent(uint8_t elementId, const uint8_t* data, uint8_t len);
 bool setDiagMode(uint8_t mode);                     // true if the mode changed
 void setDisplay(const protocol::DisplayData& display);
 void setAddress(const NodeAddress& address);
@@ -80,7 +82,7 @@ void setBadVersion(uint8_t version);                // 0 clears it, on the next 
 
 // --- Core 1 ---
 
-// Copies the whole state into `out` and clears `changed`.
+// Copies the whole state into `out` and clears `changed` and `contentChanged`.
 // Returns false if nothing changed since the last take().
 bool take(State& out);
 

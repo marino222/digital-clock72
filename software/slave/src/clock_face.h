@@ -1,7 +1,11 @@
 #pragma once
 #include "protocol.h"   // protocol::ClockInitData, protocol::ClockNodeData
 
-class LGFX;   // the display class from LGFX_Config.hpp. Only its name is needed here
+// Only the names of the display and sprite classes are needed here.
+// LGFX_Sprite is an alias in LovyanGFX, so its real class is named.
+class LGFX;
+namespace lgfx { inline namespace v1 { class LGFX_Sprite; } }
+using LGFX_Sprite = lgfx::v1::LGFX_Sprite;
 
 // Draws the two clock hands (core 1). Called by renderer only.
 //
@@ -11,8 +15,9 @@ class LGFX;   // the display class from LGFX_Config.hpp. Only its name is needed
 
 namespace clock_face {
 
-// Once, from renderer::begin(). Allocates the frame buffer (115 KB) for good.
-void begin(LGFX& display);
+// Once, from renderer::begin(). Borrows the display and the frame buffer.
+// The buffer is shared with widget_view: a full push clears all of it first.
+void begin(LGFX& display, LGFX_Sprite& frame);
 
 // New look from CLOCK_INIT: redraws the hand images. Lengths are clamped to
 // at most 100 %, thicknesses to 1..40 px. The next draw() sends the full screen.

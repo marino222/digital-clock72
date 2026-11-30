@@ -16,7 +16,7 @@ All tests carried out are described in this directory. The tests are split into 
 | [`phase-5.1-rs485-sender/`](phase-5.1-rs485-sender/) | Sends a byte counter over RS485 and toggles ADDR/SPARE, for tests I and J |
 | [`phase-5.1-rs485-receiver/`](phase-5.1-rs485-receiver/) | Checks the byte counter for errors and shows ADDR/SPARE levels, for tests I and J |
 | [`phase-5.1-power-chain/`](phase-5.1-power-chain/) | Steps through backlight, CPU and screen scenarios for the power test in L |
-| [`phase-5.2b-addr-test-master/`](phase-5.2b-addr-test-master/) | Disposable ESP32 master for the slave slices on the 2×2: auto-addressing, clock |
+| [`phase-5.2b-addr-test-master/`](phase-5.2b-addr-test-master/) | Disposable ESP32 master for the slave slices on the 2×2: auto-addressing, clock, widget |
 
 
 <details>
@@ -986,5 +986,78 @@ Run on 2026-11-29. All steps pass.
 | 8 | ✅ 0 / 0 for the run. The diagnostic screen itself added `skipped` 1 on two nodes: its full redraw takes longer than one frame |
 
 </details>
+
+<details id="widget">
+<summary><strong>5.2b Widget</strong></summary>
+
+### Objective
+
+Third slice of the slave firmware on the 2×2. A widget is a list of up to 8 elements from `WIDGET_INIT`, with content from `WIDGET_UPDATE`. So far only `ELEMENT_TEXT`. This tests:
+
+- protocol v6: elements, UTF-8 text, the version check against v5
+- the generated fonts: `°`, umlauts, `€`
+- the partial redraw: only the box of a changed element, no holes where elements overlap
+- the shared frame buffer: clock and widget switch without leftovers
+
+Same slave, test master and wiring as in [auto-addressing](#auto-addressing). Tag: `phase-5.2b-widget`.
+
+### What the test master sends
+
+As in [clock](#clock), plus:
+
+| Link | Frame | Content | Repeat |
+|---|---|---|---|
+| RS485 | `WIDGET_INIT` | widget preset | every 5 s and on change, in widget mode |
+| RS485 | `WIDGET_UPDATE` | the content of every element | with every `WIDGET_INIT`, and on change |
+
+`CLOCK_UPDATE` keeps running in widget mode, as for an array that mixes clock and widgets.
+
+| Command | Effect | Reply |
+|---|---|---|
+| `w` | widget mode, next preset. Content starts from the preset | `widget: 0` |
+| `t 1 22°C` | element 1 gets the text. UTF-8, at most 32 bytes | `text 1: 22°C` |
+| `c 1` | back to clock mode | `clock: 1` |
+
+| Preset | Elements | Checks |
+|---|---|---|
+| 0 | weather: date, `21°C` huge, `Zürich`, `rain 40 %` on navy | fonts, UTF-8 |
+| 1 | `88888` white and `1234` red, both huge, red on top | overlap |
+| 2 | 8 labels at the centre, each with its own alignment | the 3 × 3 alignment |
+
+### How to test
+
+Build and flash as in [auto-addressing](#auto-addressing). Slaves and test master always on the same protocol version. What to check, in order:
+
+| # | Step | Expected |
+|---|---|---|
+| 0 | v6 test master, v5 slaves. Then flash the slaves in chain order A–D | Red "Protocol v6, expected v5". Each flashed node comes back on its own |
+| 1 | `w` | Weather widget. `°` and `ü` drawn, nothing cut off, no flicker from `CLOCK_UPDATE` |
+| 2 | `t 1 8°C` | Narrower text, no remains of the old one. The other lines stay still |
+| 3 | `w`, then `t 0 8` | Overlap. After the change the red text has no holes |
+| 4 | `w` | Each label on the matching side of the centre: `TL` lower right, `BR` upper left, ... |
+| 5 | `c 1` | Clock, no text left |
+| 6 | `w` | Weather widget again with `21°C`, no hands left |
+| 7 | `d 1` | Diagnostic screen |
+| 8 | `d 0`, 60 s, `d 1` | Widget back in full. `lost` 0, `skipped` 0 |
+
+### Results
+
+Run on 2026-11-30. All steps pass.
+
+| # | Result |
+|---|---|
+| 0 | ✅ |
+| 1 | ✅ The small font looks a bit pixelated up close: 1 bit per pixel |
+| 2 | ✅ |
+| 3 | ✅ both the overlap and the red text after the change |
+| 4 | ✅ |
+| 5, 6 | ✅ no leftovers either way |
+| 7 | ✅ `lost` 250 on every node: the test master was reflashed after the slaves booted, so its sequence counter jumped once |
+| 8 | ✅ 0 / 0 |
+
+**Fonts.** The built-in fonts only cover ASCII. The fonts in [`software/slave/include/fonts`](/software/slave/include/fonts/) are generated from Noto Sans Bold by [`tools/gen_font.py`](/software/slave/tools/gen_font.py): ASCII, Latin-1 and `€`, 1 bit per pixel, about 56 KB of flash for 4 sizes. Smoothed fonts (8 bit) would remove the visible pixels at about 500 KB. That only changes the slave.
+
+</details>
+
 
 

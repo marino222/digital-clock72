@@ -58,13 +58,15 @@ Each module is a `.h`/`.cpp` pair. The header is its interface.
 | `main.cpp` | Startup and the two loops. Only connects the modules | both |
 | `board.h` | Pins and constants | – |
 | `LGFX_Config.hpp` | Display config for LovyanGFX | – |
+| `include/fonts/` | Fonts for widget text: Noto Sans Bold, 4 sizes. ASCII, Latin-1, `€`. Generated, do not edit | – |
+| `tools/gen_font.py` | Generates the fonts from a TTF: `python3 gen_font.py <ttf> <px> <name> <out.h>` | – |
 | `address` | ADDR chain: receive, check, forward, repeat | 0 |
 | `bus_rx` | RS485 bytes → frame, version check, picks its own slot | 0 |
 | `mailbox` | Hand-over between the cores, holds the current state | both |
-| `renderer` | Decides what is on screen and calls the matching view | 1 |
+| `renderer` | Decides what is on screen and calls the matching view. Owns the display and the frame buffer, and lends both to the views | 1 |
 | `status_view` | Draws the text screens: version error, no address, diagnostics, waiting | 1 |
 | `clock_face` | Draws the clock hands | 1 |
-| `widget_view` | Draws a simple widget | 1 |
+| `widget_view` | Draws a widget: the elements from `WIDGET_INIT`, their content from `WIDGET_UPDATE`. So far only `ELEMENT_TEXT` | 1 |
 | `backlight` | PWM on GPIO21, brightness from `CMD_DISPLAY` | 1 |
 | `diagnostics` | Counters `lost` and `skipped` for the diagnostic screen. Written on core 0, read on core 1 | 0 |
 
@@ -77,7 +79,7 @@ From a byte on the bus to a pixel on the screen:
 1. `bus_rx` collects bytes until `0x00` and decodes the frame. Bad frames are dropped.
 2. A frame with an unknown protocol version is not used. The screen shows the version error.
 3. `bus_rx` drops every frame while the node has no address, and frames for other nodes. From `CLOCK_UPDATE` it copies only this node's slot. A gap in the sequence counter counts as `lost`.
-4. `bus_rx` applies the frame to the state in the mailbox. A newer value replaces an older one that was not drawn yet. Nothing is lost, because every value is complete. Angles replaced before core 1 drew them count as `skipped`.
+4. `bus_rx` applies the frame to the state in the mailbox. A newer value replaces an older one that was not drawn yet. Nothing is lost, because every value is complete. Angles replaced before core 1 drew them count as `skipped`. A new `WIDGET_INIT` clears the content of every element. The same init repeated keeps it.
 5. Core 1 copies the mailbox once per loop and hands it to the renderer.
 6. The renderer draws what has the highest priority:
 
@@ -99,6 +101,19 @@ If no new data arrives, the screen keeps the last state.
 | `skipped` | Angles never drawn | The node: drawing too slow |
 
 Both count from the moment `CMD_DIAGNOSTIC` changes from 1 to 0. So the diagnostic screen shows what happened while the clock or widget was on. A counter is redrawn at most once per second, and only if it changed. A switch of screen can count 1 skip: the full redraw takes longer than one frame. So after a reboot, `skipped` already shows a few. Switching `CMD_DIAGNOSTIC` to 1 and back to 0 starts a clean count.
+
+**Widget.** The slave does not know what a widget means. It draws a list of up to 8 elements on `bgColor`. The init sets each element's type, place and look. An update sets its content. The master's widget engine composes the widgets.
+
+| Case | What the slave does |
+| --- | --- |
+| Unknown element type | Skips the element and draws the rest |
+| Unknown font or alignment | `FONT_SMALL`, `ALIGN_MIDDLE_CENTER` |
+| `elementId` ≥ `elementCount` | Ignores the update |
+| Content not received yet, or length 0 | Draws nothing for this element |
+| Character the font lacks | A gap. The fonts cover ASCII, Latin-1 (`°`, umlauts, …) and `€` |
+| Text past the screen edge | Cut off. The layout is the master's job |
+
+Only the box of a changed element is redrawn, so the rest of the screen does not blink. The box is drawn in the frame buffer, with every element that touches it, and then pushed. The clock and the widget share the one frame buffer, because only one of them is on screen.
 
 ## Addressing
 

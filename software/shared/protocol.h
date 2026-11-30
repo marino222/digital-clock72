@@ -155,7 +155,7 @@ static_assert(sizeof(ClockInitData) == 10, "ClockInitData must be 10 bytes");
 // it does not know, so an older slave still draws the rest of the widget.
 enum ElementType : uint8_t {
     ELEMENT_NONE = 0,       // empty slot, draws nothing
-    ELEMENT_TEXT = 1        // params: [0] TextFont, [1] TextAlign. Content: characters
+    ELEMENT_TEXT = 1        // params: [0] TextFont, [1] TextAlign. Content: UTF-8 text
 };
 
 // Fonts for ELEMENT_TEXT, by size. The slave maps each one to a font it has,
@@ -175,8 +175,9 @@ enum TextAlign : uint8_t {
     ALIGN_BOTTOM_LEFT = 6, ALIGN_BOTTOM_CENTER = 7, ALIGN_BOTTOM_RIGHT = 8
 };
 
-// Text content: ASCII 0x20..0x7E, no 0 at the end.
-constexpr uint8_t CHAR_DEGREE = 0x7F;   // drawn as the degree sign
+// Text content: UTF-8, no 0 at the end. The slave's fonts cover ASCII,
+// Latin-1 (degree sign, umlauts, ...) and the euro sign. MAX_WIDGET_DATA
+// counts bytes: an umlaut or the degree sign takes 2, the euro sign 3.
 
 // One element of a widget. The same 10 bytes for every type.
 struct WidgetElement {

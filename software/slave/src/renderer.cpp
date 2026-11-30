@@ -8,6 +8,7 @@
 #include "diagnostics.h"    // diagnostics::lost(), skipped()
 #include "status_view.h"    // status_view::draw...()
 #include "clock_face.h"     // clock_face::configure(), forceFullRedraw(), draw()
+#include "widget_view.h"    // widget_view::configure(), forceFullRedraw(), draw()
 
 namespace renderer {
 
@@ -19,7 +20,7 @@ enum Screen : uint8_t {
     SCREEN_NO_ADDRESS,    // 2: "No address"
     SCREEN_DIAGNOSTICS,   // 3: node, row, pos, counters
     SCREEN_CLOCK,         // 4: clock hands
-    SCREEN_WIDGET,        // 4: widget (next slice)
+    SCREEN_WIDGET,        // 4: widget
     SCREEN_WAITING,       // 5: "..."
     SCREEN_NONE           // nothing drawn yet, so the first draw() always draws
 };
@@ -27,6 +28,7 @@ enum Screen : uint8_t {
 constexpr uint32_t COUNTER_INTERVAL_MS = 1000;   // diagnostic screen: counters at most once per second
 
 LGFX            display;                 // owned here, lent to the views
+LGFX_Sprite     frame;                   // full-screen buffer, lent to clock_face and widget_view
 mailbox::State  state;                   // our copy of the mailbox, filled by take()
 Screen          shown = SCREEN_NONE;     // what is on the glass right now
 
@@ -76,7 +78,10 @@ void enter(Screen screen) {
             clock_face::forceFullRedraw();       // the glass shows another screen: send all of it
             clock_face::draw(state.angles);
             break;
-        case SCREEN_WIDGET:      display.fillScreen(TFT_BLACK);                   break;   // widget_view: next slice
+        case SCREEN_WIDGET:
+            widget_view::forceFullRedraw();      // the glass shows another screen: send all of it
+            widget_view::draw(state.content, 0xFF);
+            break;
         default:                 status_view::drawWaiting();                      break;
     }
 }
@@ -95,6 +100,13 @@ void update(Screen screen, uint16_t changed) {
                 clock_face::draw(state.angles);
             }
             break;
+        case SCREEN_WIDGET:
+            // A new init has set a full redraw in configure(). Otherwise only
+            // the elements whose content changed.
+            if (changed & (mailbox::CHANGED_CONTENT | mailbox::CHANGED_WIDGET_INIT)) {
+                widget_view::draw(state.content, state.contentChanged);
+            }
+            break;
         default:
             break;                               // "No address" and "..." never change
     }
@@ -106,8 +118,14 @@ void begin() {
     display.init();
     display.setRotation(DEFAULT_ROTATION);   // until the first CMD_DISPLAY
     display.fillScreen(TFT_BLACK);
+    // Allocated once and kept: allocating 115 KB again on every mode switch
+    // could split the RAM into pieces too small for it.
+    frame.setColorDepth(16);                 // RGB565, the same as the display
+    frame.createSprite(display.width(), display.height());
+
     status_view::begin(display);
-    clock_face::begin(display);
+    clock_face::begin(display, frame);
+    widget_view::begin(display, frame);
 }
 
 void draw() {
@@ -129,6 +147,14 @@ void draw() {
                                      state.mode == mailbox::MODE_CLOCK;
         if ((state.changed & mailbox::CHANGED_CLOCK_INIT) || switchedToClock) {
             clock_face::configure(state.clockInit);
+        }
+
+        // The same for the widget. A widget after the clock may have the same init
+        // as before, so store() does not flag it, but the glass shows the clock.
+        const bool switchedToWidget = (state.changed & mailbox::CHANGED_MODE) &&
+                                      state.mode == mailbox::MODE_WIDGET;
+        if ((state.changed & mailbox::CHANGED_WIDGET_INIT) || switchedToWidget) {
+            widget_view::configure(state.widgetInit);
         }
     }
 

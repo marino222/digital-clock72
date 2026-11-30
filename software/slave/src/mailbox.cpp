@@ -63,25 +63,28 @@ void setClockInit(const protocol::ClockInitData& init) {
 
 void setWidgetInit(const protocol::WidgetInitData& init) {
     Guard g;
-    // Only a new widget clears the fields. A repeat keeps them.
+    // Only a new widget clears the content. A repeat keeps it.
     if (store(shared.widgetInit, init, CHANGED_WIDGET_INIT)) {
-        memset(shared.fields, 0, sizeof(shared.fields));
-        shared.changed |= CHANGED_FIELDS;
+        memset(shared.content, 0, sizeof(shared.content));
+        shared.contentChanged = 0xFF;             // every element: a full redraw follows anyway
+        shared.changed       |= CHANGED_CONTENT;
     }
     setMode(MODE_WIDGET);
 }
 
-void setWidgetField(uint8_t elementId, const uint8_t* data, uint8_t len) {
-    if (elementId >= protocol::MAX_WIDGET_ELEMENTS) return;   // parseFrame already rejects this
+void setElementContent(uint8_t elementId, const uint8_t* data, uint8_t len) {
     if (len > protocol::MAX_WIDGET_DATA) len = protocol::MAX_WIDGET_DATA;
 
     // Built in full, with zeros after `len`, so the compare in store() is exact.
-    WidgetField field{};
-    field.len = len;
-    memcpy(field.data, data, len);
+    ElementContent c{};
+    c.len = len;
+    memcpy(c.data, data, len);
 
     Guard g;
-    store(shared.fields[elementId], field, CHANGED_FIELDS);
+    if (elementId >= shared.widgetInit.elementCount) return;   // not part of this widget
+    if (store(shared.content[elementId], c, CHANGED_CONTENT)) {
+        shared.contentChanged |= uint8_t(1u << elementId);
+    }
 }
 
 bool setDiagMode(uint8_t mode) {
@@ -107,7 +110,8 @@ void setBadVersion(uint8_t version) {
 bool take(State& out) {
     Guard g;
     out = shared;
-    shared.changed = 0;
+    shared.changed        = 0;
+    shared.contentChanged = 0;
     return out.changed != 0;
 }
 

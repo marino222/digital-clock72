@@ -83,7 +83,7 @@ void apply(const protocol::Frame& f, uint8_t slot) {
         }
         case protocol::CMD_WIDGET_UPDATE:
             // Payload: elementId, then only the used data bytes.
-            mailbox::setWidgetField(f.payload[0], f.payload + 1, uint8_t(f.payloadLen - 1));
+            mailbox::setElementContent(f.payload[0], f.payload + 1, uint8_t(f.payloadLen - 1));
             break;
         case protocol::CMD_DIAGNOSTIC:
             // Turning the diagnostic screen off starts a clean count, so the

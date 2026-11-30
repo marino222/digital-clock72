@@ -9,7 +9,7 @@ namespace clock_face {
 namespace {
 
 LGFX*       screen = nullptr;   // the display, set by begin()
-LGFX_Sprite frame;              // full-screen buffer: drawn into, then sent in parts
+LGFX_Sprite* frame = nullptr;   // full-screen buffer, borrowed from renderer: drawn into, then sent in parts
 int16_t     cx     = 0;         // centre of the face
 int16_t     cy     = 0;
 int16_t     radius = 0;         // 120 on the 240 x 240 panel
@@ -126,38 +126,33 @@ Bounds boundsFor(const Hand& h, uint16_t angle) {
 // Turns the hand image to `angle` and draws it into the frame buffer.
 // Pixels in bgColor are skipped, so the hand does not paint a box around itself.
 void blitHand(Hand& h, uint16_t angle) {
-    h.image.pushRotateZoomWithAA(&frame, cx, cy, angle * DEG_PER_DECIDEG, 1.0f, 1.0f, bgColor);
+    h.image.pushRotateZoomWithAA(frame, cx, cy, angle * DEG_PER_DECIDEG, 1.0f, 1.0f, bgColor);
 }
 
 // Erases one box of the frame buffer back to the background.
 void restoreRegion(Bounds b) {
-    b.clampTo(frame.width(), frame.height());
+    b.clampTo(frame->width(), frame->height());
     if (!b.valid()) return;
-    frame.fillRect(b.minX, b.minY, b.width(), b.height(), bgColor);
+    frame->fillRect(b.minX, b.minY, b.width(), b.height(), bgColor);
 }
 
 // Sends one box of the frame buffer to the display.
 void pushRegion(Bounds b) {
-    b.clampTo(frame.width(), frame.height());
+    b.clampTo(frame->width(), frame->height());
     if (!b.valid()) return;
     screen->setClipRect(b.minX, b.minY, b.width(), b.height());   // only this box is sent
-    frame.pushSprite(screen, 0, 0);
+    frame->pushSprite(screen, 0, 0);
     screen->clearClipRect();
 }
 
 }  // namespace
 
-void begin(LGFX& display) {
+void begin(LGFX& display, LGFX_Sprite& buffer) {
     screen = &display;
+    frame  = &buffer;
     cx     = display.width()  / 2;
     cy     = display.height() / 2;
     radius = display.width()  / 2;
-
-    // Allocated once and kept: allocating 115 KB again on every mode switch
-    // could split the RAM into pieces too small for it.
-    frame.setColorDepth(16);    // RGB565, the same as the display
-    frame.createSprite(display.width(), display.height());
-    frame.fillScreen(TFT_BLACK);
 }
 
 void configure(const protocol::ClockInitData& init) {
@@ -179,7 +174,7 @@ void draw(const protocol::ClockNodeData& angles) {
     //    Full push: the buffer may still hold hands from before forceFullRedraw(),
     //    so all of it is cleared.
     if (fullPush) {
-        frame.fillScreen(bgColor);
+        frame->fillScreen(bgColor);
     } else {
         restoreRegion(last1);
         restoreRegion(last2);
@@ -194,7 +189,7 @@ void draw(const protocol::ClockNodeData& angles) {
     //    position is missed.
     screen->startWrite();                  // one SPI transaction for everything
     if (fullPush) {
-        frame.pushSprite(screen, 0, 0);
+        frame->pushSprite(screen, 0, 0);
     } else {
         Bounds push1 = new1;  push1.unite(last1);
         Bounds push2 = new2;  push2.unite(last2);
