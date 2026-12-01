@@ -333,6 +333,7 @@ Everything still to do on the PCB, collected until the next order. Test numbers 
 | --- | --- |
 | R11 → 56 Ω, so the backlight stays below 40 mA up to 5.25 V. Or a constant-current LED driver, which also makes the brightness independent of the supply voltage | H4, M3, [power](/power/README.md#brightness) |
 | Silkscreen border of the test-point table on the bottom is clipped | A3 |
+| Flash → W25Q16 (16 Mbit = 2 MB), as in the reference design. The W25Q32JVS in the part list is 32 Mbit = 4 MB, twice the reference, not less. The note under the part list mixes up bits and bytes. The slave binary is 175 KB today, about 300 KB with more fonts and elements, and needs roughly double that for a firmware update over the bus. 2 MB covers all of it. 1 MB only works without smoothed fonts | [slave](/software/slave/README.md) binary size |
 
 **Limitations**
 
