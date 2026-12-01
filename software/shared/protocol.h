@@ -17,8 +17,9 @@
  *   [version][ ...header... ][ ...payload... ][xor]
  *       0                                       N
  *
- * - Byte 0 is always PROTOCOL_VERSION. It must never move, so an old slave can
+ * - Byte 0 is PROTOCOL_VERSION. It must never move, so an old slave can
  *   still read the version of a newer master and report the mismatch.
+ *   Exception: an RS485 update frame has UPDATE_MARKER there (see FIRMWARE UPDATE).
  * - The last byte is the XOR of all bytes before it.
  * - The frame is COBS-encoded and ends with one 0x00 delimiter.
  * - There is no length field. COBS marks the end of the frame, so the payload
@@ -45,7 +46,7 @@ namespace protocol {
 
 // Bump on every change to this file that changes bytes on the wire
 // (see software/README.md).
-constexpr uint8_t PROTOCOL_VERSION    = 6;
+constexpr uint8_t PROTOCOL_VERSION    = 7;
 
 constexpr uint8_t FRAME_DELIMITER     = 0x00;
 constexpr uint8_t GLOBAL_BROADCAST_ID = 0xFF; // targetNode value for all nodes
@@ -415,7 +416,8 @@ enum ParseResult : uint8_t {
     PARSE_ERR_LENGTH,    // payload size does not fit the command
     PARSE_ERR_TARGET,    // targetNode neither 0..71 nor GLOBAL_BROADCAST_ID
     PARSE_ERR_ELEMENT,   // elementCount above or elementId at MAX_WIDGET_ELEMENTS
-    PARSE_ERR_LAYOUT     // ADDR only: row, pos or slot outside the layout
+    PARSE_ERR_LAYOUT,    // ADDR only: row, pos or slot outside the layout
+    PARSE_NOT_UPDATE     // parseUpdateFrame only: a valid frame, but not an update frame
 };
 
 // Internal. Decodes, then checks length and checksum.
@@ -706,6 +708,261 @@ inline ParseResult parseAddrFrame(const uint8_t* encoded, size_t encodedLen,
     }
 }
 
+/*
+ * ---------------------------------------------------------
+ * FIRMWARE UPDATE (FROZEN)
+ * ---------------------------------------------------------
+ * The master broadcasts a new slave image over RS485:
+ *
+ *   UPDATE_CHUNK    [UPDATE_MARKER][0x01][index u16][imageSize u32][crc32 u32][data <=256][xor]
+ *   UPDATE_INSTALL  [UPDATE_MARKER][0x02][crc32 u32][xor]
+ *
+ * A slave of any version must read these frames from a master of any later
+ * version. Therefore everything in this section is frozen: the marker, the
+ * types, the layout, COBS and the XOR. Never change it. PROTOCOL_VERSION does
+ * not apply here.
+ *
+ * - Chunks are UPDATE_CHUNK_SIZE bytes. Only the last one is shorter.
+ * - crc32 covers the whole image. It identifies the image: a chunk with a
+ *   different crc32 means a new image. UPDATE_INSTALL installs only the image
+ *   with this crc32.
+ * - Always broadcast. No target, no sequence: `index` does that job.
+ */
+
+constexpr uint8_t  UPDATE_MARKER     = 0xFE;  // byte 0 of every update frame
+constexpr uint16_t UPDATE_CHUNK_SIZE = 256;   // image bytes per UPDATE_CHUNK
+
+// PROTOCOL_VERSION counts up by one per change. It must never reach the marker,
+// or a normal frame would look like an update frame.
+static_assert(PROTOCOL_VERSION < UPDATE_MARKER, "PROTOCOL_VERSION must stay below UPDATE_MARKER");
+
+enum UpdateType : uint8_t {
+    UPDATE_CHUNK   = 0x01,
+    UPDATE_INSTALL = 0x02
+};
+
+#pragma pack(push, 1)
+
+// Starts every update frame. 2 bytes.
+struct UpdateHeader {
+    uint8_t marker;          // UPDATE_MARKER
+    uint8_t type;            // UpdateType
+};
+static_assert(sizeof(UpdateHeader) == 2, "UpdateHeader must be 2 bytes");
+
+// Payload of UPDATE_CHUNK. A storage type like WidgetUpdateData:
+// only the used bytes of `data` are sent.
+struct UpdateChunkData {
+    uint16_t index;                     // chunk number, 0 = first
+    uint32_t imageSize;                 // bytes in the whole image
+    uint32_t crc32;                     // CRC32 (zlib) of the whole image
+    uint8_t  data[UPDATE_CHUNK_SIZE];   // image bytes from index * UPDATE_CHUNK_SIZE
+};
+static_assert(sizeof(UpdateChunkData) == 10 + UPDATE_CHUNK_SIZE,
+              "UpdateChunkData must be index + imageSize + crc32 + UPDATE_CHUNK_SIZE bytes");
+
+// Payload of UPDATE_INSTALL.
+struct UpdateInstallData {
+    uint32_t crc32;          // install only the image with this CRC32
+};
+static_assert(sizeof(UpdateInstallData) == 4, "UpdateInstallData must be 4 bytes");
+
+#pragma pack(pop)
+
+// Buffer sizes. An update frame must fit the normal RS485 buffers, because
+// bus_rx receives both kinds into the same buffer.
+constexpr size_t UPDATE_OVERHEAD          = sizeof(UpdateHeader) + 1;                      // header + checksum
+constexpr size_t MAX_UPDATE_DECODED_FRAME = UPDATE_OVERHEAD + sizeof(UpdateChunkData);     // 269
+constexpr size_t MAX_UPDATE_ENCODED_FRAME = cobsMaxEncoded(MAX_UPDATE_DECODED_FRAME);      // 272
+static_assert(MAX_UPDATE_DECODED_FRAME <= MAX_DECODED_FRAME,
+              "an update frame must fit the RS485 buffers");
+
+/**
+ * CRC32 as in zlib and Python's zlib.crc32(), so the PC can compute the same value.
+ *
+ * Works in pieces: start with crc = 0, then pass each result into the next
+ * call. The slave reads the image back from flash in pieces, because 1 MB
+ * does not fit in RAM.
+ *
+ *   uint32_t crc = 0;
+ *   crc = crc32(crc, part1, len1);
+ *   crc = crc32(crc, part2, len2);   // same result as one call over both parts
+ *
+ * Bit by bit, without a table: 1 KB less flash, and fast enough for once per update.
+ *
+ * @param crc     0 for the first piece, else the result of the previous call.
+ * @param data    Bytes of this piece. May be nullptr if length is 0.
+ * @param length  Number of bytes in `data`.
+ *
+ * @return CRC32 of all bytes so far.
+ */
+inline uint32_t crc32(uint32_t crc, const uint8_t* data, size_t length) {
+    crc = ~crc;                                // zlib inverts at the start ...
+    for (size_t i = 0; i < length; i++) {
+        crc ^= data[i];
+        for (int bit = 0; bit < 8; bit++) {
+            if (crc & 1) crc = (crc >> 1) ^ 0xEDB88320u;   // the zlib polynomial, bit-reversed
+            else         crc =  crc >> 1;
+        }
+    }
+    return ~crc;                               // ... and at the end, which makes pieces chain
+}
+
+// Largest image a u16 index can address: 65536 chunks. The slave's own limit
+// (its LittleFS) is far lower and is checked by the slave.
+constexpr uint32_t MAX_UPDATE_IMAGE = uint32_t(UPDATE_CHUNK_SIZE) * 65536;   // 16 MB
+
+/**
+ * Data bytes in chunk `index` of an image of `imageSize` bytes.
+ * The one rule for the chunk length. Builder and parser both use it.
+ *
+ * @return UPDATE_CHUNK_SIZE, less for the last chunk. 0 if `index` lies past
+ *         the image, or `imageSize` is 0 or above MAX_UPDATE_IMAGE.
+ */
+inline size_t updateChunkLen(uint16_t index, uint32_t imageSize) {
+    if (imageSize == 0 || imageSize > MAX_UPDATE_IMAGE) return 0;
+    const uint32_t offset = uint32_t(index) * UPDATE_CHUNK_SIZE;
+    if (offset >= imageSize) return 0;
+    const uint32_t left = imageSize - offset;
+    return left < UPDATE_CHUNK_SIZE ? left : UPDATE_CHUNK_SIZE;
+}
+
+/**
+ * Builds one UPDATE_CHUNK frame. The data length follows from index and
+ * imageSize (updateChunkLen), so the caller cannot send a wrong length.
+ *
+ * @param index      Chunk number, 0 = first.
+ * @param imageSize  Bytes in the whole image.
+ * @param imageCrc   crc32() of the whole image.
+ * @param data       Image bytes from index * UPDATE_CHUNK_SIZE on.
+ *                   updateChunkLen(index, imageSize) bytes are read.
+ * @param out        Output buffer. MAX_UPDATE_ENCODED_FRAME always fits.
+ * @param outCap     Capacity of `out`.
+ *
+ * @return Bytes written, ready to send. 0 if `index` lies past the image,
+ *         `imageSize` is out of range, `data` is nullptr, or `out` is too small.
+ */
+inline size_t buildUpdateChunk(uint16_t index, uint32_t imageSize, uint32_t imageCrc,
+                               const uint8_t* data, uint8_t* out, size_t outCap)
+{
+    const size_t dataLen = updateChunkLen(index, imageSize);
+    if (dataLen == 0 || data == nullptr) return 0;
+
+    uint8_t raw[MAX_UPDATE_DECODED_FRAME];
+    raw[0] = UPDATE_MARKER;
+    raw[1] = UPDATE_CHUNK;
+    uint8_t* p = raw + sizeof(UpdateHeader);
+    memcpy(p + offsetof(UpdateChunkData, index),     &index,     sizeof(index));
+    memcpy(p + offsetof(UpdateChunkData, imageSize), &imageSize, sizeof(imageSize));
+    memcpy(p + offsetof(UpdateChunkData, crc32),     &imageCrc,  sizeof(imageCrc));
+    memcpy(p + offsetof(UpdateChunkData, data),      data,       dataLen);
+
+    const size_t bodyLen = sizeof(UpdateHeader) + offsetof(UpdateChunkData, data) + dataLen;
+    return sealAndEncode(raw, bodyLen, out, outCap);
+}
+
+/**
+ * Builds one UPDATE_INSTALL frame.
+ *
+ * @param imageCrc  crc32() of the image to install.
+ * @param out       Output buffer. MAX_UPDATE_ENCODED_FRAME always fits.
+ * @param outCap    Capacity of `out`.
+ *
+ * @return Bytes written, ready to send. 0 if `out` is too small.
+ */
+inline size_t buildUpdateInstall(uint32_t imageCrc, uint8_t* out, size_t outCap) {
+    uint8_t raw[UPDATE_OVERHEAD + sizeof(UpdateInstallData)];
+    raw[0] = UPDATE_MARKER;
+    raw[1] = UPDATE_INSTALL;
+    memcpy(raw + sizeof(UpdateHeader), &imageCrc, sizeof(imageCrc));
+    return sealAndEncode(raw, sizeof(UpdateHeader) + sizeof(UpdateInstallData), out, outCap);
+}
+
+// A checked update frame.
+struct UpdateFrame {
+    uint8_t        type;        // UpdateType
+    uint32_t       crc32;       // both types
+    uint16_t       index;       // UPDATE_CHUNK only, else 0
+    uint32_t       imageSize;   // UPDATE_CHUNK only, else 0
+    const uint8_t* data;        // UPDATE_CHUNK only, points into scratch. Else nullptr
+    size_t         dataLen;     // UPDATE_CHUNK only: updateChunkLen(index, imageSize). Else 0
+};
+
+/**
+ * Checks one received RS485 frame for an update frame. bus_rx calls this
+ * first, for every frame:
+ *
+ *   PARSE_OK          an update frame, `out` is filled
+ *   PARSE_NOT_UPDATE  a valid frame without UPDATE_MARKER: pass it to parseFrame()
+ *   any other         a broken frame: drop it. parseFrame() would drop it too
+ *
+ * Order: COBS -> length -> checksum -> marker -> type and payload size.
+ * The marker is checked after the checksum, so a corrupt byte 0 never turns a
+ * normal frame into an update frame or the other way round.
+ * PARSE_ERR_LENGTH also covers a chunk whose index lies past the image.
+ *
+ * @param encoded     Received bytes, without the 0x00 delimiter.
+ * @param encodedLen  Number of bytes in `encoded`.
+ * @param scratch     Decode buffer. `out->data` points into it, so keep it
+ *                    unchanged while the frame is in use.
+ * @param scratchCap  Capacity of `scratch`. MAX_DECODED_FRAME always fits.
+ * @param out         Filled on PARSE_OK. Untouched on any other result.
+ *
+ * @return PARSE_OK, PARSE_NOT_UPDATE, or the first check that failed.
+ */
+inline ParseResult parseUpdateFrame(const uint8_t* encoded, size_t encodedLen,
+                                    uint8_t* scratch, size_t scratchCap,
+                                    UpdateFrame* out)
+{
+    size_t bodyLen;
+    const ParseResult r = decodeAndVerify(encoded, encodedLen, scratch, scratchCap,
+                                          UPDATE_OVERHEAD, &bodyLen);
+    if (r != PARSE_OK) return r;
+
+    if (scratch[0] != UPDATE_MARKER) return PARSE_NOT_UPDATE;
+
+    const size_t   payloadLen = bodyLen - sizeof(UpdateHeader);
+    const uint8_t* p          = scratch + sizeof(UpdateHeader);
+
+    switch (scratch[1]) {
+        case UPDATE_CHUNK: {
+            constexpr size_t fieldsLen = offsetof(UpdateChunkData, data);   // index + imageSize + crc32
+            if (payloadLen < fieldsLen) return PARSE_ERR_LENGTH;
+
+            uint16_t index;
+            uint32_t imageSize, crc;
+            memcpy(&index,     p + offsetof(UpdateChunkData, index),     sizeof(index));
+            memcpy(&imageSize, p + offsetof(UpdateChunkData, imageSize), sizeof(imageSize));
+            memcpy(&crc,       p + offsetof(UpdateChunkData, crc32),     sizeof(crc));
+
+            // The same rule as the builder. 0 = index past the image.
+            const size_t dataLen = updateChunkLen(index, imageSize);
+            if (dataLen == 0 || payloadLen != fieldsLen + dataLen) return PARSE_ERR_LENGTH;
+
+            out->type      = UPDATE_CHUNK;
+            out->crc32     = crc;
+            out->index     = index;
+            out->imageSize = imageSize;
+            out->data      = p + fieldsLen;
+            out->dataLen   = dataLen;
+            return PARSE_OK;
+        }
+        case UPDATE_INSTALL: {
+            if (payloadLen != sizeof(UpdateInstallData)) return PARSE_ERR_LENGTH;
+
+            uint32_t crc;
+            memcpy(&crc, p + offsetof(UpdateInstallData, crc32), sizeof(crc));
+
+            *out = UpdateFrame{};
+            out->type  = UPDATE_INSTALL;
+            out->crc32 = crc;
+            return PARSE_OK;
+        }
+        default:
+            return PARSE_ERR_COMMAND;
+    }
+}
+
 /** Readable name of a ParseResult, for the USB report. */
 inline const char* parseResultName(ParseResult r) {
     switch (r) {
@@ -719,6 +976,7 @@ inline const char* parseResultName(ParseResult r) {
         case PARSE_ERR_TARGET:   return "invalid target node";
         case PARSE_ERR_ELEMENT:  return "widget element out of range";
         case PARSE_ERR_LAYOUT:   return "address outside layout";
+        case PARSE_NOT_UPDATE:   return "not an update frame";
     }
     return "unknown";
 }

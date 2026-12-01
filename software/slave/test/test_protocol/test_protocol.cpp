@@ -530,6 +530,204 @@ void test_widget_element_out_of_range_rejected(void) {
         parseFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
 }
 
+// ---------------------------------------------------------------------------
+// Firmware update
+// ---------------------------------------------------------------------------
+
+// "123456789" -> 0xCBF43926 is the published check value of CRC32 (zlib).
+// Python: hex(zlib.crc32(b"123456789")) == '0xcbf43926'
+void test_crc32_check_value(void) {
+    const uint8_t text[] = { '1','2','3','4','5','6','7','8','9' };
+    TEST_ASSERT_EQUAL_HEX32(0xCBF43926u, crc32(0, text, sizeof(text)));
+}
+
+// No bytes: the CRC stays 0, as in zlib.
+void test_crc32_empty(void) {
+    TEST_ASSERT_EQUAL_HEX32(0u, crc32(0, nullptr, 0));
+}
+
+// The slave computes the CRC in pieces. Every split must give the same result
+// as one call over all bytes.
+void test_crc32_in_pieces(void) {
+    uint8_t image[600];
+    for (size_t i = 0; i < sizeof(image); i++) image[i] = uint8_t(i * 7);   // includes 0x00
+
+    const uint32_t whole = crc32(0, image, sizeof(image));
+    for (size_t split = 0; split <= sizeof(image); split += 37) {
+        uint32_t crc = crc32(0, image, split);
+        crc = crc32(crc, image + split, sizeof(image) - split);
+        TEST_ASSERT_EQUAL_HEX32(whole, crc);
+    }
+}
+
+// The chunk length rule: full chunks, a shorter last one, nothing past the end.
+void test_update_chunk_len(void) {
+    TEST_ASSERT_EQUAL(256, updateChunkLen(0, 600));
+    TEST_ASSERT_EQUAL(256, updateChunkLen(1, 600));
+    TEST_ASSERT_EQUAL(88,  updateChunkLen(2, 600));   // 600 - 512
+    TEST_ASSERT_EQUAL(0,   updateChunkLen(3, 600));   // past the end
+    TEST_ASSERT_EQUAL(256, updateChunkLen(0, 256));   // exact fit: one full chunk ...
+    TEST_ASSERT_EQUAL(0,   updateChunkLen(1, 256));   // ... and no empty one after it
+    TEST_ASSERT_EQUAL(0,   updateChunkLen(0, 0));     // empty image
+    TEST_ASSERT_EQUAL(256, updateChunkLen(65535, MAX_UPDATE_IMAGE));       // last index
+    TEST_ASSERT_EQUAL(0,   updateChunkLen(0, MAX_UPDATE_IMAGE + 1));      // too big
+}
+
+// The update frames are frozen. This test pins every byte of both layouts,
+// so an accidental change fails here.
+void test_update_frames_frozen_layout(void) {
+    uint8_t data[UPDATE_CHUNK_SIZE];
+    for (size_t i = 0; i < sizeof(data); i++) data[i] = uint8_t(i);   // includes 0x00
+
+    // index 0x0102, imageSize 0x00012345, crc 0xA1B2C3D4: every byte different,
+    // so a swapped field or wrong byte order shows.
+    size_t n = buildUpdateChunk(0x0102, 0x00012345, 0xA1B2C3D4, data, encoded, sizeof(encoded));
+    TEST_ASSERT_TRUE(n > 0);
+    size_t raw = cobsDecode(encoded, n - 1, scratch, sizeof(scratch));
+    TEST_ASSERT_EQUAL(2 + 10 + UPDATE_CHUNK_SIZE + 1, raw);
+    const uint8_t chunkHead[] = { 0xFE, 0x01,                 // marker, UPDATE_CHUNK
+                                  0x02, 0x01,                 // index, little-endian
+                                  0x45, 0x23, 0x01, 0x00,     // imageSize
+                                  0xD4, 0xC3, 0xB2, 0xA1 };   // crc32
+    TEST_ASSERT_EQUAL_HEX8_ARRAY(chunkHead, scratch, sizeof(chunkHead));
+    TEST_ASSERT_EQUAL_HEX8_ARRAY(data, scratch + 12, UPDATE_CHUNK_SIZE);
+    TEST_ASSERT_EQUAL_HEX8(calculateChecksum(scratch, raw - 1), scratch[raw - 1]);
+
+    n = buildUpdateInstall(0xA1B2C3D4, encoded, sizeof(encoded));
+    TEST_ASSERT_TRUE(n > 0);
+    raw = cobsDecode(encoded, n - 1, scratch, sizeof(scratch));
+    const uint8_t install[] = { 0xFE, 0x02,                   // marker, UPDATE_INSTALL
+                                0xD4, 0xC3, 0xB2, 0xA1,       // crc32
+                                0xFE ^ 0x02 ^ 0xD4 ^ 0xC3 ^ 0xB2 ^ 0xA1 };   // xor
+    TEST_ASSERT_EQUAL(sizeof(install), raw);
+    TEST_ASSERT_EQUAL_HEX8_ARRAY(install, scratch, sizeof(install));
+}
+
+// The last chunk carries only the bytes that are left.
+void test_update_last_chunk_shorter(void) {
+    uint8_t data[UPDATE_CHUNK_SIZE] = { 1, 2, 3 };
+    const size_t n = buildUpdateChunk(2, 600, 0, data, encoded, sizeof(encoded));
+    TEST_ASSERT_TRUE(n > 0);
+    TEST_ASSERT_EQUAL(2 + 10 + 88 + 1, cobsDecode(encoded, n - 1, scratch, sizeof(scratch)));
+}
+
+// A full chunk with as few zero bytes as possible is the COBS worst case.
+// It must fit MAX_UPDATE_ENCODED_FRAME. (imageSize <= 16 MB always has a zero
+// top byte, so the real worst case stays one byte below the ceiling.)
+void test_update_chunk_worst_case_size(void) {
+    uint8_t data[UPDATE_CHUNK_SIZE];
+    memset(data, 0xAA, sizeof(data));
+    uint8_t out[MAX_UPDATE_ENCODED_FRAME];
+    TEST_ASSERT_TRUE(buildUpdateChunk(0x0101, 0x00FFFFFF, 0xFFFFFFFF, data, out, sizeof(out)) > 0);
+}
+
+// The builder refuses what the slave would refuse.
+void test_update_chunk_refused(void) {
+    uint8_t data[UPDATE_CHUNK_SIZE] = {};
+    TEST_ASSERT_EQUAL(0, buildUpdateChunk(3, 600, 0, data,    encoded, sizeof(encoded)));   // past the end
+    TEST_ASSERT_EQUAL(0, buildUpdateChunk(0, 0,   0, data,    encoded, sizeof(encoded)));   // empty image
+    TEST_ASSERT_EQUAL(0, buildUpdateChunk(0, 600, 0, nullptr, encoded, sizeof(encoded)));   // no data
+}
+
+// Round trip: a full chunk and the shorter last chunk come back unchanged.
+void test_update_chunk_round_trip(void) {
+    uint8_t image[600];
+    for (size_t i = 0; i < sizeof(image); i++) image[i] = uint8_t(i * 7);   // includes 0x00
+    const uint32_t crc = crc32(0, image, sizeof(image));
+
+    for (uint16_t index = 0; index < 3; index++) {
+        const size_t n = buildUpdateChunk(index, sizeof(image), crc,
+                                          image + index * UPDATE_CHUNK_SIZE, encoded, sizeof(encoded));
+        UpdateFrame f{};
+        TEST_ASSERT_EQUAL(PARSE_OK, parseUpdateFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+        TEST_ASSERT_EQUAL_UINT8(UPDATE_CHUNK, f.type);
+        TEST_ASSERT_EQUAL_UINT16(index, f.index);
+        TEST_ASSERT_EQUAL_UINT32(sizeof(image), f.imageSize);
+        TEST_ASSERT_EQUAL_HEX32(crc, f.crc32);
+        TEST_ASSERT_EQUAL(updateChunkLen(index, sizeof(image)), f.dataLen);   // 256, 256, 88
+        TEST_ASSERT_EQUAL_HEX8_ARRAY(image + index * UPDATE_CHUNK_SIZE, f.data, f.dataLen);
+    }
+}
+
+void test_update_install_round_trip(void) {
+    const size_t n = buildUpdateInstall(0xA1B2C3D4, encoded, sizeof(encoded));
+    UpdateFrame f{};
+    TEST_ASSERT_EQUAL(PARSE_OK, parseUpdateFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+    TEST_ASSERT_EQUAL_UINT8(UPDATE_INSTALL, f.type);
+    TEST_ASSERT_EQUAL_HEX32(0xA1B2C3D4, f.crc32);
+    TEST_ASSERT_NULL(f.data);
+    TEST_ASSERT_EQUAL(0, f.dataLen);
+}
+
+// A normal frame is not an update frame. bus_rx then passes it to parseFrame().
+void test_normal_frame_is_not_update(void) {
+    DiagnosticData d{ DIAG_NORMAL };
+    const size_t n = buildFrame(CMD_DIAGNOSTIC, GLOBAL_BROADCAST_ID, 0, &d, sizeof(d),
+                                encoded, sizeof(encoded));
+    UpdateFrame f{};
+    TEST_ASSERT_EQUAL(PARSE_NOT_UPDATE, parseUpdateFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+
+    Frame nf{};
+    TEST_ASSERT_EQUAL(PARSE_OK, parseFrame(encoded, n - 1, scratch, sizeof(scratch), &nf));
+}
+
+// A slave without update support reads an update frame as protocol version 254.
+// It shows the version error and draws nothing wrong.
+void test_update_frame_is_version_error_for_parseFrame(void) {
+    const size_t n = buildUpdateInstall(0, encoded, sizeof(encoded));
+    Frame f{};
+    TEST_ASSERT_EQUAL(PARSE_ERR_VERSION, parseFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+    TEST_ASSERT_EQUAL_UINT8(UPDATE_MARKER, f.header.version);
+}
+
+// A corrupted update frame fails the checksum before the marker is looked at.
+void test_update_corrupted_fails_checksum(void) {
+    uint8_t data[UPDATE_CHUNK_SIZE];
+    memset(data, 0x11, sizeof(data));
+    const size_t n = buildUpdateChunk(0, 600, 0, data, encoded, sizeof(encoded));
+    encoded[20] ^= 0x01;                       // one bit inside the data
+    UpdateFrame f{};
+    TEST_ASSERT_EQUAL(PARSE_ERR_CHECKSUM, parseUpdateFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+}
+
+// Hand-built update frames the builder would never make. Each is sealed with a
+// correct checksum, so only the update checks can catch it.
+static size_t sealUpdate(const uint8_t* body, size_t bodyLen) {
+    uint8_t raw[MAX_UPDATE_DECODED_FRAME + 16];
+    memcpy(raw, body, bodyLen);
+    return sealAndEncode(raw, bodyLen, encoded, sizeof(encoded));
+}
+
+void test_update_bad_frames_rejected(void) {
+    UpdateFrame f{};
+    size_t n;
+
+    // UPDATE_CHUNK with only 9 of the 10 field bytes.
+    const uint8_t shortFields[] = { 0xFE, 0x01, 0,0, 0x58,0x02,0,0, 0,0,0 };
+    n = sealUpdate(shortFields, sizeof(shortFields));
+    TEST_ASSERT_EQUAL(PARSE_ERR_LENGTH, parseUpdateFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+
+    // Index 3 of a 600 B image lies past the end, even with no data at all.
+    const uint8_t pastEnd[] = { 0xFE, 0x01, 3,0, 0x58,0x02,0,0, 0,0,0,0 };
+    n = sealUpdate(pastEnd, sizeof(pastEnd));
+    TEST_ASSERT_EQUAL(PARSE_ERR_LENGTH, parseUpdateFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+
+    // Last chunk (index 2 of 600 B) must carry 88 bytes. 89 is refused.
+    uint8_t tooLong[12 + 89] = { 0xFE, 0x01, 2,0, 0x58,0x02,0,0, 0,0,0,0 };
+    n = sealUpdate(tooLong, sizeof(tooLong));
+    TEST_ASSERT_EQUAL(PARSE_ERR_LENGTH, parseUpdateFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+
+    // UPDATE_INSTALL with 3 instead of 4 CRC bytes.
+    const uint8_t shortInstall[] = { 0xFE, 0x02, 0,0,0 };
+    n = sealUpdate(shortInstall, sizeof(shortInstall));
+    TEST_ASSERT_EQUAL(PARSE_ERR_LENGTH, parseUpdateFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+
+    // Unknown update type.
+    const uint8_t unknownType[] = { 0xFE, 0x03, 0,0,0,0 };
+    n = sealUpdate(unknownType, sizeof(unknownType));
+    TEST_ASSERT_EQUAL(PARSE_ERR_COMMAND, parseUpdateFrame(encoded, n - 1, scratch, sizeof(scratch), &f));
+}
+
 int main(int, char**) {
     UNITY_BEGIN();
 
@@ -570,6 +768,22 @@ int main(int, char**) {
     RUN_TEST(test_addr_layout_errors);
     RUN_TEST(test_addr_none_round_trip);
     RUN_TEST(test_addr_trunk_bad_row_count_refused);
+
+    // Firmware update
+    RUN_TEST(test_crc32_check_value);
+    RUN_TEST(test_crc32_empty);
+    RUN_TEST(test_crc32_in_pieces);
+    RUN_TEST(test_update_chunk_len);
+    RUN_TEST(test_update_frames_frozen_layout);
+    RUN_TEST(test_update_last_chunk_shorter);
+    RUN_TEST(test_update_chunk_worst_case_size);
+    RUN_TEST(test_update_chunk_refused);
+    RUN_TEST(test_update_chunk_round_trip);
+    RUN_TEST(test_update_install_round_trip);
+    RUN_TEST(test_normal_frame_is_not_update);
+    RUN_TEST(test_update_frame_is_version_error_for_parseFrame);
+    RUN_TEST(test_update_corrupted_fails_checksum);
+    RUN_TEST(test_update_bad_frames_rejected);
 
     return UNITY_END();
 }
