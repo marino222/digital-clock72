@@ -102,6 +102,8 @@ If no new data arrives, the screen keeps the last state.
 
 Both count from the moment `CMD_DIAGNOSTIC` changes from 1 to 0. So the diagnostic screen shows what happened while the clock or widget was on. A counter is redrawn at most once per second, and only if it changed. A switch of screen can count 1 skip: the full redraw takes longer than one frame. So after a reboot, `skipped` already shows a few. Switching `CMD_DIAGNOSTIC` to 1 and back to 0 starts a clean count.
 
+**Clock.** Each `CLOCK_INIT` draws both hands once into a small image, pointing up. Every frame, `clock_face` turns the images to their angles in the frame buffer and pushes only two boxes: old and new position of each hand. That keeps 60 FPS. A new `CLOCK_INIT` or a switch from another screen pushes the full screen once (~25 ms), so it can count 1 skip. The frame buffer (115 KB) is allocated once at boot and shared with the widget, because a new allocation per mode switch could fail on split-up RAM.
+
 **Widget.** The slave does not know what a widget means. It draws a list of up to 8 elements on `bgColor`. The init sets each element's type, place and look. An update sets its content. The master's widget engine composes the widgets.
 
 | Case | What the slave does |
@@ -184,4 +186,6 @@ All nodes get the same binary. The address comes from the ADDR chain, not from t
 
 ## Open points
 
+- Fonts: 1 bit per pixel, the pixels are visible up close. Define a few nicer standard fonts later. Smoothed fonts (8 bit) would only change the slave, at about 500 KB of flash.
+- Firmware update: each node is flashed over SWD or USB, which is impractical on the finished wall. An update over the bus would touch the slave, the protocol and the master. It is an open point of the master architecture.
 - Tearing: the panel has no TE pin. A hand bends briefly once per turn, always at about 270° on every node (rotation 1, 60 Hz). The panel's scan line sits at almost the same place at every write. Test in one test project: software rotation (panel at rotation 0, angle offset), and a panel refresh rate far from 60 Hz.
