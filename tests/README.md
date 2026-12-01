@@ -1203,6 +1203,9 @@ pio run -d software/slave -e bus -t upload               # the test: all nodes o
 | 2 | `-e bus` | Update screen with progress bar on all 4, 3 rounds, "ready" |
 | 3 | After the install | "..." with the new, later build time |
 | 4 | After 10 s | Clock on all 4 |
+| 5 | Catch-up: one node at the end of a row, powered over USB-C as well. Unplug its bus cable ~3 s into round 1, plug it back in before round 2 | Its bar stops and stays still until round 2 brings the missing chunk, then moves on. "ready" during round 2, new version after the install |
+
+The bus cable also carries power. USB-C keeps the node on while its bus cable is out, so it misses chunks instead of rebooting.
 
 ### Results
 
@@ -1214,6 +1217,7 @@ Run on 2026-12-01. Passed.
 | 2 | ✅ "ready" on all 4 |
 | 3 | ✅ new version on all 4 |
 | 4 | ✅ |
+| 5 | ✅ as expected |
 
 | Measurement | Value |
 |---|---|
@@ -1221,8 +1225,6 @@ Run on 2026-12-01. Passed.
 | Upload over USB | 11 s, CRC32 ok |
 | One round | 8.7 s |
 | Whole update, `u` to `done` | 49 s |
-
-Not tested yet: a node that misses chunks (bus cable unplugged during round 1) and catches up in a later round.
 
 </details>
 
