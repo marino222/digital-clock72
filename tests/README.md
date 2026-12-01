@@ -16,7 +16,7 @@ All tests carried out are described in this directory. The tests are split into 
 | [`phase-5.1-rs485-sender/`](phase-5.1-rs485-sender/) | Sends a byte counter over RS485 and toggles ADDR/SPARE, for tests I and J |
 | [`phase-5.1-rs485-receiver/`](phase-5.1-rs485-receiver/) | Checks the byte counter for errors and shows ADDR/SPARE levels, for tests I and J |
 | [`phase-5.1-power-chain/`](phase-5.1-power-chain/) | Steps through backlight, CPU and screen scenarios for the power test in L |
-| [`phase-5.2b-addr-test-master/`](phase-5.2b-addr-test-master/) | Disposable ESP32 master for the slave slices on the 2×2: auto-addressing, clock, widget |
+| [`phase-5.2b-addr-test-master/`](phase-5.2b-addr-test-master/) | Disposable ESP32 master for the slave slices on the 2×2: auto-addressing, clock, widget, unicast |
 
 
 <details>
@@ -1058,6 +1058,55 @@ Run on 2026-11-30. All steps pass.
 **Fonts.** The built-in fonts only cover ASCII. The fonts in [`software/slave/include/fonts`](/software/slave/include/fonts/) are generated from Noto Sans Bold by [`tools/gen_font.py`](/software/slave/tools/gen_font.py): ASCII, Latin-1 and `€`, 1 bit per pixel, about 56 KB of flash for 4 sizes. Smoothed fonts (8 bit) would remove the visible pixels at about 500 KB. That only changes the slave.
 
 </details>
+
+<details id="unicast">
+<summary><strong>5.2b Unicast</strong></summary>
+
+### Objective
+
+The tests so far sent every frame as broadcast. A widget lives on one node, and the diagnostic screen can be turned on for one node. Both rely on `target` = slot. This tests on the 2×2:
+
+- a widget on one node, the clock on the others, on the same bus
+- the diagnostic screen on one node
+- that frames for another node never count as `lost`, since all frames share one sequence counter (the bug found in 3.2)
+
+Same slave, test master and wiring as in [auto-addressing](#auto-addressing). Tag: `phase-5.2b-unicast`.
+
+### What the test master sends
+
+As in [widget](#widget). One new command:
+
+| Command | Effect | Reply |
+|---|---|---|
+| `n 2` | `WIDGET_INIT`, `WIDGET_UPDATE` and `CMD_DIAGNOSTIC` go to slot 2 only, repeats included | `target: slot 2` |
+| `n a` | back to broadcast | `target: all` |
+
+`CLOCK_UPDATE`, `CLOCK_INIT` and `CMD_DISPLAY` stay broadcast.
+
+### How to test
+
+Start in clock mode. `d 1`, `d 0` first: a reflashed test master restarts its sequence counter, which counts as `lost` once.
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | `n 2`, `w` | Only C (slot 2) shows the widget, also after the 5 s repeat. A, B, D keep the clock |
+| 2 | `t 1 -5°C`, `d 1` | Only C shows the diagnostic screen: `Node #2`, `lost` 0 |
+| 3 | `d 0` | C shows the widget with `-5°C`. A, B, D unchanged |
+| 4 | `n a`, `d 1` | All show the diagnostic screen. `lost` 0 on A, B, D: they dropped C's frames without counting a gap |
+
+### Results
+
+Run on 2026-12-01. All steps pass.
+
+| # | Result |
+|---|---|
+| 1 | ✅ only C |
+| 2 | ✅ `Node #2`, `lost` 0 |
+| 3 | ✅ update kept while the diagnostic screen was up |
+| 4 | ✅ `lost` 0 on all four |
+
+</details>
+
 
 
 

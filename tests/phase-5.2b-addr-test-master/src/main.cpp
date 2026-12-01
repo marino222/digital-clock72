@@ -17,6 +17,7 @@
 //   i        next CLOCK_INIT preset
 //   w        widget mode, next widget preset (weather, overlap, alignments)
 //   t 0 22°C element 0 of the widget gets the text "22°C" (UTF-8, at most 32 bytes)
+//   n 2      widget and diagnostic frames to slot 2 only. n a = to all (broadcast)
 //   s 90     speed of hand 1 in degrees per second
 //   x        one bad CLOCK_INIT (length 150 %, thickness 0). The next repeat undoes it
 //
@@ -102,6 +103,7 @@ float    base1 = 0;            // hand angles of slot 0, in 0.1 degree. Each slo
 float    base2 = 0;            // SLOT_OFFSET. Hand 2 turns back at half the speed
 constexpr float SLOT_OFFSET = 450;   // 45 degrees between neighbours
 
+uint8_t  target       = protocol::GLOBAL_BROADCAST_ID;   // for widget and diagnostic frames
 uint8_t  sequence     = 0;     // RS485 frame counter, rolls over at 255
 uint32_t lastAddrMs   = 0;
 uint32_t lastBusMs    = 0;
@@ -115,9 +117,11 @@ void sendTrunk() {
     Serial1.write(buf, len);
 }
 
-void sendBus(protocol::CommandType cmd, const void* payload, size_t payloadLen) {
+// to = slot, or GLOBAL_BROADCAST_ID for all nodes.
+void sendBus(protocol::CommandType cmd, const void* payload, size_t payloadLen,
+             uint8_t to = protocol::GLOBAL_BROADCAST_ID) {
     uint8_t buf[protocol::MAX_ENCODED_FRAME];
-    const size_t len = protocol::buildFrame(cmd, protocol::GLOBAL_BROADCAST_ID, sequence++,
+    const size_t len = protocol::buildFrame(cmd, to, sequence++,
                                             payload, payloadLen, buf, sizeof(buf));
     Serial2.write(buf, len);
 }
@@ -132,20 +136,20 @@ void sendContent(uint8_t id) {
     u.elementId = id;
     const size_t len = strlen(content[id]);
     memcpy(u.data, content[id], len);
-    sendBus(protocol::CMD_WIDGET_UPDATE, &u, 1 + len);
+    sendBus(protocol::CMD_WIDGET_UPDATE, &u, 1 + len, target);
 }
 
 // The widget in full: the form, then the content of every element.
 void sendWidget() {
     const protocol::WidgetInitData& init = WIDGETS[widget].init;
-    sendBus(protocol::CMD_WIDGET_INIT, &init, protocol::widgetInitLen(init.elementCount));
+    sendBus(protocol::CMD_WIDGET_INIT, &init, protocol::widgetInitLen(init.elementCount), target);
     for (uint8_t i = 0; i < init.elementCount; i++) sendContent(i);
 }
 
 // Everything that is repeated every 5 s. Only the active mode's init.
 void sendBusState() {
     sendBus(protocol::CMD_DISPLAY,    &display,  sizeof(display));
-    sendBus(protocol::CMD_DIAGNOSTIC, &diagMode, sizeof(diagMode));
+    sendBus(protocol::CMD_DIAGNOSTIC, &diagMode, sizeof(diagMode), target);
     if (mode == MODE_CLOCK)  sendClockInit(PRESETS[preset]);
     if (mode == MODE_WIDGET) sendWidget();
 }
@@ -200,7 +204,7 @@ void setLayout(char* args) {
 // "d 1": sets the diagnostic mode.
 void setDiag(char* args) {
     diagMode = uint8_t(atoi(args));
-    sendBus(protocol::CMD_DIAGNOSTIC, &diagMode, sizeof(diagMode));   // on change: at once
+    sendBus(protocol::CMD_DIAGNOSTIC, &diagMode, sizeof(diagMode), target);   // on change: at once
     Serial.printf("diag: %u\n", diagMode);
 }
 
@@ -260,6 +264,14 @@ void sendBadInit() {
     Serial.println("bad init sent");
 }
 
+// "n 2": widget and diagnostic frames to one slot. "n a": to all.
+void setTarget(char* args) {
+    while (*args == ' ') args++;
+    target = (*args == 'a') ? protocol::GLOBAL_BROADCAST_ID : uint8_t(atoi(args));
+    if (target == protocol::GLOBAL_BROADCAST_ID) Serial.println("target: all");
+    else                                          Serial.printf("target: slot %u\n", target);
+}
+
 void handleLine(char* line) {
     switch (line[0]) {
         case 'l': setLayout(line + 1); break;
@@ -270,7 +282,8 @@ void handleLine(char* line) {
         case 'x': sendBadInit();       break;
         case 'w': nextWidget();        break;
         case 't': setText(line + 1);   break;
-        default:  Serial.println("commands: l <nodes per row> ..., d <0|1>, c <0|1>, i, s <deg/s>, x, w, t <n> <text>"); break;
+        case 'n': setTarget(line + 1); break;
+        default:  Serial.println("commands: l <nodes per row> ..., d <0|1>, c <0|1>, i, s <deg/s>, x, w, t <n> <text>, n <slot|a>"); break;
     }
 }
 
