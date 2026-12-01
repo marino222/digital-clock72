@@ -112,8 +112,9 @@ The approach is to test cheap, risky parts first before committing to PCB produc
 | 4 | Confirm the display hardware | ✅ Completed |
 | 5 | Build the 2×2 prototype | ⚙ In progress |
 | 5.1 | Design the node PCB, order 5 boards, bring up and measure one | ✅ Completed |
-| 5.2a | Mechanical assembly: brackets, cover rings, front plate | ⚙ In progress |
-| 5.2b | Firmware on the 2×2: auto-addressing, master v1 on ESP32-S3, sync, voltage drop along the chain | ⬜ Not started |
+| 5.2a | Mechanical assembly: brackets, cover rings, front plate. The clip mechanism moves to PCB revision 2 | ✅ Completed |
+| 5.2b | Firmware on the 2×2: slave firmware (auto-addressing, clock, widgets), master v1 on ESP32-S3 with firmware updates over the bus, sync | ⚙ In progress |
+| 5.3 | PCB revision 2: node PCB (single or cluster of 3, decided by price) and connector PCB, ordered together and tested on a small array | ⬜ Not started |
 | 6 | Scale to the 24-node desktop version, then the 72-node wall version | ⬜ Not started |
 | 7 | Add applications and the web UI: patterns, Snake, widgets | ⬜ Not started |
 
