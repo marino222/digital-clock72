@@ -51,6 +51,7 @@ The master will be flashed far more often than the 72 slaves, so the two sides c
 
 - **The protocol version is bumped whenever something changes. The version is a simple variable inside protocol.h**
 - **A slave that receives an unknown protocol version shows it visibly** (e.g. a red screen) instead of rendering garbage. 
+- **Firmware update frames are the exception.** Their format is frozen and they bypass the version check, so a master can always update a slave of any older version.
 
 ## Scope
 

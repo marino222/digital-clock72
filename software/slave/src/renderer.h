@@ -5,6 +5,9 @@
 // Owns the display. status_view, clock_face and widget_view get it through
 // their begin(). Priority, highest first:
 //
+//   0. Firmware update  "Update" with progress bar, "ready", "failed" or "too big".
+//                       Above the version error: a node on an old protocol is
+//                       exactly the one being updated
 //   1. Version error    "Protocol vX, expected vY"
 //   2. No address       "No address"
 //   3. Diagnostic mode  "Node #s", row, pos, lost, skipped

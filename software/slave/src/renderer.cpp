@@ -16,6 +16,7 @@ namespace {
 
 // The screens, in priority order (README, data flow).
 enum Screen : uint8_t {
+    SCREEN_UPDATE,        // 0: firmware update
     SCREEN_VERSION,       // 1: "Protocol vX, expected vY"
     SCREEN_NO_ADDRESS,    // 2: "No address"
     SCREEN_DIAGNOSTICS,   // 3: node, row, pos, counters
@@ -36,8 +37,12 @@ uint32_t shownLost        = 0;           // counter values on the glass, so an
 uint32_t shownSkipped     = 0;           // unchanged value is not redrawn
 uint32_t lastCounterCheck = 0;           // millis() of the last check
 
+// Update state on the glass. Only the percent changed: redraw the bar alone.
+mailbox::UpdateState shownUpdate = mailbox::UPDATE_IDLE;
+
 // The priority table: the first condition that is true wins.
 Screen pickScreen(const mailbox::State& s) {
+    if (s.update.state != mailbox::UPDATE_IDLE)       return SCREEN_UPDATE;
     if (s.badVersion != 0)                            return SCREEN_VERSION;
     if (!s.address.valid)                             return SCREEN_NO_ADDRESS;
     if (s.diagMode == protocol::DIAG_SHOW_ADDRESS)    return SCREEN_DIAGNOSTICS;
@@ -71,6 +76,10 @@ void refreshCounters() {
 // Switches to `screen`: the glass shows something else, so draw it in full.
 void enter(Screen screen) {
     switch (screen) {
+        case SCREEN_UPDATE:
+            status_view::drawUpdate(state.update);
+            shownUpdate = state.update.state;
+            break;
         case SCREEN_VERSION:     status_view::drawVersionError(state.badVersion); break;
         case SCREEN_NO_ADDRESS:  status_view::drawNoAddress();                    break;
         case SCREEN_DIAGNOSTICS: drawDiagnostics();                               break;
@@ -89,6 +98,15 @@ void enter(Screen screen) {
 // The screen stays the same, but its content may have changed.
 void update(Screen screen, uint16_t changed) {
     switch (screen) {
+        case SCREEN_UPDATE:
+            if (!(changed & mailbox::CHANGED_UPDATE)) break;
+            if (state.update.state == shownUpdate) {
+                status_view::updateProgress(state.update.percent);   // the bar moved, nothing else
+            } else {
+                status_view::drawUpdate(state.update);                // e.g. receiving -> ready
+                shownUpdate = state.update.state;
+            }
+            break;
         case SCREEN_VERSION:
             if (changed & mailbox::CHANGED_VERSION) status_view::drawVersionError(state.badVersion);
             break;

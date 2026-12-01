@@ -6,6 +6,7 @@
 #include "address.h"    // address::current()
 #include "mailbox.h"    // mailbox::set...()
 #include "diagnostics.h" // diagnostics::countLost(), countSkipped(), reset()
+#include "update.h"     // update::handle(), abort()
 
 namespace bus_rx {
 
@@ -102,16 +103,28 @@ void apply(const protocol::Frame& f, uint8_t slot) {
     }
 }
 
-// Runs the four checks from bus_rx.h. A frame that passes goes to apply().
+// Runs the update check, then the four checks from bus_rx.h. A frame that
+// passes goes to apply().
 void handleFrame(const uint8_t* frame, size_t len) {
-    uint8_t         scratch[protocol::MAX_DECODED_FRAME];   // f.payload points in here
-    protocol::Frame f;
+    uint8_t scratch[protocol::MAX_DECODED_FRAME];   // u.data and f.payload point in here
 
+    // Update frames first, before the version and the address.
+    protocol::UpdateFrame u;
+    const protocol::ParseResult ur = protocol::parseUpdateFrame(frame, len, scratch, sizeof(scratch), &u);
+    if (ur == protocol::PARSE_OK) {
+        update::handle(u);
+        haveLastSequence = false;   // update frames have no sequence: the next normal frame starts a fresh count
+        return;
+    }
+    if (ur != protocol::PARSE_NOT_UPDATE) return;   // broken frame. parseFrame would drop it too
+
+    protocol::Frame f;
     const protocol::ParseResult r = protocol::parseFrame(frame, len, scratch, sizeof(scratch), &f);
 
     // Check 2: version. Asked first because it needs its own reaction.
     // parseFrame checks it after the checksum, so the frame itself is intact.
     if (r == protocol::PARSE_ERR_VERSION) {
+        update::abort();                            // the master is back to normal frames
         mailbox::setBadVersion(f.header.version);   // screen: "Protocol vX, expected vY"
         return;
     }
@@ -119,6 +132,7 @@ void handleFrame(const uint8_t* frame, size_t len) {
     // Check 1: intact. Every other error is noise. The sequence gap counts it.
     if (r != protocol::PARSE_OK) return;
 
+    update::abort();                                // the master is back to normal frames
     mailbox::setBadVersion(0);                      // valid frame: clear a version error
     countSequence(f.header.sequence);               // before the filters: all frames share the counter
 

@@ -1,7 +1,8 @@
 // Phase 5.2b: disposable test master for the slave slices.
 //   Slice 1: auto-addressing (tag phase-5.2b-addressing)
 //   Slice 2: clock (tag phase-5.2b-clock)
-//   Slice 3: widget
+//   Slice 3: widget (tag phase-5.2b-widget)
+//   Slice 4: firmware update over the bus
 //
 // Sends:
 //   ADDR   TRUNK(row 0, layout)                    every 100 ms, to ADDR_IN of node 0
@@ -20,6 +21,20 @@
 //   n 2      widget and diagnostic frames to slot 2 only. n a = to all (broadcast)
 //   s 90     speed of hand 1 in degrees per second
 //   x        one bad CLOCK_INIT (length 150 %, thickness 0). The next repeat undoes it
+//   u <size> <crc>   firmware update. Sent by software/slave/tools/bus_update.py, not by hand
+//
+// Firmware update (u):
+//   1. Replies "ready", then reads <size> raw bytes (the gzip image) into 4 KB
+//      blocks on the heap. Blocks the loop: clock and ADDR pause for ~11 s.
+//   2. CRC32 of what arrived must equal <crc> (hex), else "error crc" and
+//      nothing is sent. A byte broken on USB would otherwise be broadcast
+//      with a CRC that matches it, and installed.
+//   3. Only update frames on RS485, ADDR keeps running. Other commands: "busy".
+//      UPDATE_ROUNDS rounds of all chunks. After every 16 chunks (4 KB, one
+//      flash write on the slave) and at the end of a round: BLOCK_PAUSE_MS.
+//   4. UPDATE_INSTALL every 100 ms for 2 s, then 10 s silence: the result
+//      stays on the wall. Then everything at once, as after a boot.
+//   Replies: "crc ok", "round 1/3" ... "install", "done". Abort: reset button.
 //
 // Wiring (ESP32 -> breakout / node 0):
 //   GPIO17 (UART2 TX) -> DI      GPIO16 (UART2 RX) <- RO
@@ -177,6 +192,165 @@ void sendClockUpdate() {
     sendBus(protocol::CMD_CLOCK_UPDATE, &update, sizeof(update));
 }
 
+// ---- Firmware update ----
+
+constexpr size_t   IMAGE_BLOCK         = 4096;     // one heap piece = one slave flash write
+constexpr size_t   MAX_IMAGE_BLOCKS    = 64;       // 256 KB, twice a slave image today
+constexpr uint16_t CHUNKS_PER_BLOCK    = IMAGE_BLOCK / protocol::UPDATE_CHUNK_SIZE;   // 16
+constexpr uint8_t  UPDATE_ROUNDS       = 3;
+constexpr uint32_t BLOCK_PAUSE_MS      = 238;      // slowest 4 KB write x 2, tests/README.md "OTA"
+constexpr uint32_t INSTALL_REPEAT_MS   = 100;
+constexpr uint32_t INSTALL_DURATION_MS = 2000;
+constexpr uint32_t RESULT_WAIT_MS      = 10000;    // "failed" or the new version stays on the wall
+constexpr uint32_t UPLOAD_TIMEOUT_MS   = 2000;     // no byte from the PC for this long: give up
+
+// The heap has no single free piece for a whole image, but many 4 KB ones.
+uint8_t* image[MAX_IMAGE_BLOCKS] = {};
+uint32_t imageSize = 0;
+uint32_t imageCrc  = 0;
+
+enum UpdatePhase : uint8_t {
+    UPDATE_IDLE,       // normal frames
+    UPDATE_CHUNKS,     // sending the next 16 chunks
+    UPDATE_PAUSE,      // the slaves write to flash
+    UPDATE_INSTALL,    // UPDATE_INSTALL every 100 ms
+    UPDATE_WAIT        // silence: the result stays on the wall
+};
+UpdatePhase updatePhase   = UPDATE_IDLE;
+uint8_t     updateRound   = 0;
+uint16_t    nextChunk     = 0;
+uint32_t    phaseStartMs  = 0;
+uint32_t    lastInstallMs = 0;
+
+void freeImage() {
+    for (auto& block : image) {
+        free(block);
+        block = nullptr;
+    }
+    imageSize = 0;
+}
+
+uint16_t chunkCount() {
+    return uint16_t((imageSize + protocol::UPDATE_CHUNK_SIZE - 1) / protocol::UPDATE_CHUNK_SIZE);
+}
+
+void sendChunk(uint16_t index) {
+    // A chunk never crosses a block: 4096 is a multiple of 256.
+    const uint32_t offset = uint32_t(index) * protocol::UPDATE_CHUNK_SIZE;
+    const uint8_t* data   = image[offset / IMAGE_BLOCK] + offset % IMAGE_BLOCK;
+
+    uint8_t buf[protocol::MAX_UPDATE_ENCODED_FRAME];
+    const size_t len = protocol::buildUpdateChunk(index, imageSize, imageCrc, data, buf, sizeof(buf));
+    Serial2.write(buf, len);
+}
+
+void sendInstall() {
+    uint8_t buf[protocol::MAX_UPDATE_ENCODED_FRAME];
+    const size_t len = protocol::buildUpdateInstall(imageCrc, buf, sizeof(buf));
+    Serial2.write(buf, len);
+}
+
+// "u <size> <crc>": receives the image, checks it, starts the update.
+void receiveImage(char* args) {
+    unsigned long size = 0, crc = 0;
+    if (sscanf(args, "%lu %lx", &size, &crc) != 2 || size == 0 ||
+        size > MAX_IMAGE_BLOCKS * IMAGE_BLOCK) {
+        Serial.printf("error: u <size> <crc hex>, size 1..%u\n", unsigned(MAX_IMAGE_BLOCKS * IMAGE_BLOCK));
+        return;
+    }
+
+    freeImage();
+    const size_t blocks = (size + IMAGE_BLOCK - 1) / IMAGE_BLOCK;
+    for (size_t i = 0; i < blocks; i++) {
+        image[i] = static_cast<uint8_t*>(malloc(IMAGE_BLOCK));
+        if (!image[i]) { freeImage(); Serial.println("error memory"); return; }
+    }
+
+    Serial.println("ready");                // the PC sends the bytes after this
+    Serial.setTimeout(UPLOAD_TIMEOUT_MS);
+    uint32_t crcHere = 0;
+    for (size_t i = 0; i < blocks; i++) {
+        const size_t want = (i + 1 < blocks) ? IMAGE_BLOCK : size - i * IMAGE_BLOCK;
+        if (Serial.readBytes(image[i], want) != want) {
+            freeImage();
+            Serial.println("error timeout");
+            return;
+        }
+        crcHere = protocol::crc32(crcHere, image[i], want);
+    }
+
+    if (crcHere != crc) {
+        freeImage();
+        Serial.printf("error crc %08lx, expected %08lx\n", (unsigned long)crcHere, crc);
+        return;
+    }
+
+    imageSize   = size;
+    imageCrc    = crcHere;
+    updateRound = 1;
+    nextChunk   = 0;
+    updatePhase = UPDATE_CHUNKS;
+    Serial.println("crc ok");
+    Serial.printf("round 1/%u\n", UPDATE_ROUNDS);
+}
+
+// One step of the update. Called by loop() instead of the normal frames.
+void runUpdate() {
+    const uint32_t now = millis();
+    switch (updatePhase) {
+        case UPDATE_CHUNKS:
+            // 16 chunks back to back: one 4 KB block. nextChunk starts at 0, so
+            // the groups line up with the slave's blocks.
+            for (uint16_t i = 0; i < CHUNKS_PER_BLOCK && nextChunk < chunkCount(); i++) {
+                sendChunk(nextChunk++);
+            }
+            Serial2.flush();                // the pause starts when the last byte is on the wire
+            phaseStartMs = millis();
+            updatePhase  = UPDATE_PAUSE;
+            break;
+
+        case UPDATE_PAUSE:
+            if (now - phaseStartMs < BLOCK_PAUSE_MS) break;
+            if (nextChunk < chunkCount()) {                 // next block of this round
+                updatePhase = UPDATE_CHUNKS;
+            } else if (updateRound < UPDATE_ROUNDS) {       // next round
+                updateRound++;
+                nextChunk   = 0;
+                updatePhase = UPDATE_CHUNKS;
+                Serial.printf("round %u/%u\n", updateRound, UPDATE_ROUNDS);
+            } else {
+                phaseStartMs  = now;
+                lastInstallMs = now - INSTALL_REPEAT_MS;   // the first one at once
+                updatePhase   = UPDATE_INSTALL;
+                Serial.println("install");
+            }
+            break;
+
+        case UPDATE_INSTALL:
+            if (now - phaseStartMs >= INSTALL_DURATION_MS) {
+                phaseStartMs = now;
+                updatePhase  = UPDATE_WAIT;
+            } else if (now - lastInstallMs >= INSTALL_REPEAT_MS) {
+                lastInstallMs = now;
+                sendInstall();
+            }
+            break;
+
+        case UPDATE_WAIT:
+            if (now - phaseStartMs < RESULT_WAIT_MS) break;
+            freeImage();
+            updatePhase  = UPDATE_IDLE;
+            sendBusState();                 // everything at once: rebooted nodes have no init
+            lastBusMs    = now;
+            nextUpdateUs = micros();
+            Serial.println("done");
+            break;
+
+        default:
+            break;
+    }
+}
+
 // ---- Serial commands ----
 
 // "l 2 2": reads the numbers after 'l' into the layout.
@@ -273,7 +447,12 @@ void setTarget(char* args) {
 }
 
 void handleLine(char* line) {
+    if (updatePhase != UPDATE_IDLE) {      // the update owns the bus until "done"
+        Serial.println("busy");
+        return;
+    }
     switch (line[0]) {
+        case 'u': receiveImage(line + 1); break;
         case 'l': setLayout(line + 1); break;
         case 'd': setDiag(line + 1);   break;
         case 'c': setClock(line + 1);  break;
@@ -283,7 +462,7 @@ void handleLine(char* line) {
         case 'w': nextWidget();        break;
         case 't': setText(line + 1);   break;
         case 'n': setTarget(line + 1); break;
-        default:  Serial.println("commands: l <nodes per row> ..., d <0|1>, c <0|1>, i, s <deg/s>, x, w, t <n> <text>, n <slot|a>"); break;
+        default:  Serial.println("commands: l <nodes per row> ..., d <0|1>, c <0|1>, i, s <deg/s>, x, w, t <n> <text>, n <slot|a>, u <size> <crc>"); break;
     }
 }
 
@@ -326,6 +505,19 @@ void setup() {
 void loop() {
     readCommands();
 
+    // ADDR runs in every phase: a node rebooted by the update needs its address.
+    const uint32_t now = millis();
+    if (now - lastAddrMs >= protocol::ADDR_REPEAT_MS) {
+        lastAddrMs = now;
+        sendTrunk();
+    }
+
+    // During an update, only update frames on RS485.
+    if (updatePhase != UPDATE_IDLE) {
+        runUpdate();
+        return;
+    }
+
     // CLOCK_UPDATE first: it has a fixed slot every 16.7 ms.
     const uint32_t nowUs = micros();
     if (int32_t(nowUs - nextUpdateUs) >= 0) {
@@ -336,11 +528,6 @@ void loop() {
         if (mode != MODE_OFF) sendClockUpdate();   // also in widget mode, as for a mixed array
     }
 
-    const uint32_t now = millis();
-    if (now - lastAddrMs >= protocol::ADDR_REPEAT_MS) {
-        lastAddrMs = now;
-        sendTrunk();
-    }
     if (now - lastBusMs >= REPEAT_MS) {
         lastBusMs = now;
         sendBusState();

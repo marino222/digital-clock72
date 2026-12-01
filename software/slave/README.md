@@ -8,20 +8,22 @@ The firmware for one node: an RP2040 driving one round GC9A01 display. All nodes
 - [File map](#file-map)
 - [Data flow](#data-flow)
 - [Addressing](#addressing)
+- [Firmware update](#firmware-update)
 - [Build and flash](#build-and-flash)
 - [Open points](#open-points)
 
 ## Overview
 
-The slave is dumb. It learns its address from the ADDR chain, picks its own slot out of the master's broadcast and draws it. It never transmits on RS485.
+The slave is dumb. It learns its address from the ADDR chain, picks its own slot out of the master's broadcast and draws it. It never transmits on RS485. A new firmware also arrives over the bus.
 
-The work is split across the two cores. Core 0 talks to the outside: RS485 and the ADDR chain. Core 1 owns the display. They meet in the mailbox. It holds the current state, not messages. Core 0 applies every message to it. Core 1 copies it once per loop.
+The work is split across the two cores. Core 0 talks to the outside: RS485, the ADDR chain and the firmware update. Core 1 owns the display. They meet in the mailbox. It holds the current state, not messages. Core 0 applies every message to it. Core 1 copies it once per loop.
 
 ```mermaid
 flowchart LR
   subgraph core0 [Core 0]
     address
     bus_rx
+    update
     diagnostics
   end
   subgraph core1 [Core 1]
@@ -38,6 +40,9 @@ flowchart LR
   address -- slot --> bus_rx
   address -- address --> mailbox[(mailbox)]
   bus_rx -- state --> mailbox
+  bus_rx -- update frames --> update
+  update <--> LittleFS[(LittleFS)]
+  update -- progress --> mailbox
   mailbox --> renderer
   renderer --> status_view
   renderer --> clock_face
@@ -60,11 +65,13 @@ Each module is a `.h`/`.cpp` pair. The header is its interface.
 | `LGFX_Config.hpp` | Display config for LovyanGFX | – |
 | `include/fonts/` | Fonts for widget text: Noto Sans Bold, 4 sizes. ASCII, Latin-1, `€`. Generated, do not edit | – |
 | `tools/gen_font.py` | Generates the fonts from a TTF: `python3 gen_font.py <ttf> <px> <name> <out.h>` | – |
+| `tools/build_stamp.py` | Build time as `BUILD_DATE`/`BUILD_TIME`, the firmware version. Run by `platformio.ini` | – |
 | `address` | ADDR chain: receive, check, forward, repeat | 0 |
-| `bus_rx` | RS485 bytes → frame, version check, picks its own slot | 0 |
+| `bus_rx` | RS485 bytes → frame. Update frames to `update`, then version check, picks its own slot | 0 |
+| `update` | Firmware update: chunks → file in LittleFS, CRC32, install via the OTA bootloader | 0 |
 | `mailbox` | Hand-over between the cores, holds the current state | both |
 | `renderer` | Decides what is on screen and calls the matching view. Owns the display and the frame buffer, and lends both to the views | 1 |
-| `status_view` | Draws the text screens: version error, no address, diagnostics, waiting | 1 |
+| `status_view` | Draws the text screens: update, version error, no address, diagnostics, waiting | 1 |
 | `clock_face` | Draws the clock hands | 1 |
 | `widget_view` | Draws a widget: the elements from `WIDGET_INIT`, their content from `WIDGET_UPDATE`. So far only `ELEMENT_TEXT` | 1 |
 | `backlight` | PWM on GPIO21, brightness from `CMD_DISPLAY` | 1 |
@@ -76,7 +83,7 @@ The protocol comes from [`shared/protocol.h`](../shared/protocol.h).
 
 From a byte on the bus to a pixel on the screen:
 
-1. `bus_rx` collects bytes until `0x00` and decodes the frame. Bad frames are dropped.
+1. `bus_rx` collects bytes until `0x00` and decodes the frame. Bad frames are dropped. An update frame goes to `update`, whatever the version and the address. See [Firmware update](#firmware-update).
 2. A frame with an unknown protocol version is not used. The screen shows the version error.
 3. `bus_rx` drops every frame while the node has no address, and frames for other nodes. From `CLOCK_UPDATE` it copies only this node's slot. A gap in the sequence counter counts as `lost`.
 4. `bus_rx` applies the frame to the state in the mailbox. A newer value replaces an older one that was not drawn yet. Nothing is lost, because every value is complete. Angles replaced before core 1 drew them count as `skipped`. A new `WIDGET_INIT` clears the content of every element. The same init repeated keeps it.
@@ -85,11 +92,12 @@ From a byte on the bus to a pixel on the screen:
 
 | Priority | Condition | Screen |
 | --- | --- | --- |
+| 0 | Firmware update running | "Update" with progress bar, "ready", "failed" or "too big" |
 | 1 | Unknown protocol version | "Protocol vX, expected vY" |
 | 2 | No valid address | "No address" |
-| 3 | `CMD_DIAGNOSTIC` = 1 | `Node #slot`, then row, pos, `lost` and `skipped` |
+| 3 | `CMD_DIAGNOSTIC` = 1 | `Node #slot`, then row, pos, `lost`, `skipped` and the firmware version |
 | 4 | Last init was `CLOCK_INIT` and angles have arrived, or last init was `WIDGET_INIT` | Clock or widget |
-| 5 | Address known, nothing to draw yet | "..." |
+| 5 | Address known, nothing to draw yet | "..." and the firmware version |
 
 If no new data arrives, the screen keeps the last state.
 
@@ -170,22 +178,50 @@ The address is not stored in flash. It is found again at every boot. A newer val
 | `ADDR_ROW_OUT` | 11 | J3 | First node of a row only: sends `TRUNK` back to the trunk. Named `SPARE_IN` on PCB v1 |
 | `SPARE` | 8 | J2 | Not used, always an input. Named `SPARE_OUT` on PCB v1 |
 
+## Firmware update
+
+The master broadcasts a new slave image over RS485. Every node takes it, so all nodes stay on the same binary. The node never answers: its screen is the only feedback.
+
+The update frames (`UPDATE_CHUNK`, `UPDATE_INSTALL`) have a frozen format and their own marker in byte 0. `bus_rx` checks for them before the version, so a slave of any version can be updated by a master of any later version. See [`protocol.h`](../shared/protocol.h), "FIRMWARE UPDATE".
+
+| Event | What `update` does | Screen |
+| --- | --- | --- |
+| Chunk of a new image (other CRC32) | Deletes the old file, starts at chunk 0 | Progress bar |
+| Chunk = the expected one | Appends it. Every 16 chunks (4 KB) go to flash in one write | Bar moves once per 4 KB |
+| Any other chunk | Ignored. It comes again in the master's next round | – |
+| Last chunk written | Reads the file back, CRC32. Match: ready. No match: starts again at chunk 0 | "ready" |
+| Image larger than LittleFS | Ignores the chunks | "too big" |
+| `UPDATE_INSTALL`, ready | OTA bootloader copies the file over the firmware (gzip is unpacked), reboot | "..." with the new version |
+| `UPDATE_INSTALL`, incomplete | Drops the file | "failed" |
+| Normal frame | The update is over: drops an unfinished file | Normal screens |
+
+**No reception while writing.** LittleFS turns the interrupts off and stops core 1 for every flash write: up to 119 ms per 4 KB on PCB v1. The master pauses after every 16 chunks for this. Without the 4 KB buffer every chunk would need its own pause.
+
+**A freshly updated node ignores `UPDATE_INSTALL`.** The master still sends it for a few seconds while the nodes reboot. Reporting "failed" there would be wrong.
+
+**Flash layout** (2 MB): OTA bootloader, ~1 MB firmware, 1 MB LittleFS for the image. The image is the gzip of `firmware.bin`, today ~126 KB.
+
+**Version:** the build time, e.g. `2026-12-01 21:49`, from `tools/build_stamp.py`. Shown on "..." and the diagnostic screen. After an update, the master waits ~10 s before normal frames, so the result stays on the wall: "..." with the new version, or "failed".
+
 ## Build and flash
 
 | Env | Upload |
 | --- | --- |
 | `pico` | USB (BOOTSEL) |
 | `pico_swd` | CMSIS-DAP on J4 |
+| `bus` | Over the bus, all nodes at once: [`tools/bus_update.py`](tools/bus_update.py) sends the image to the master over USB |
 
 ```
 pio run -d software/slave -e pico_swd -t upload     # build and flash
+pio run -d software/slave -e bus -t upload          # all nodes over the bus
 pio test -d software/slave -e native                # unit tests on the PC
 ```
 
 All nodes get the same binary. The address comes from the ADDR chain, not from the build. The slave has no USB output.
 
+SWD is needed once per node: for the first firmware with the `update` module, and again whenever the flash layout in `platformio.ini` changes. After that, updates go over the bus.
+
 ## Open points
 
 - Fonts: 1 bit per pixel, the pixels are visible up close. Define a few nicer standard fonts later. Smoothed fonts (8 bit) would only change the slave, at about 500 KB of flash.
-- Firmware update: each node is flashed over SWD or USB, which is impractical on the finished wall. An update over the bus would touch the slave, the protocol and the master. It is an open point of the master architecture.
 - Tearing: the panel has no TE pin. A hand bends briefly once per turn, always at about 270° on every node (rotation 1, 60 Hz). The panel's scan line sits at almost the same place at every write. Test in one test project: software rotation (panel at rotation 0, angle offset), and a panel refresh rate far from 60 Hz.

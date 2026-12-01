@@ -16,7 +16,8 @@ All tests carried out are described in this directory. The tests are split into 
 | [`phase-5.1-rs485-sender/`](phase-5.1-rs485-sender/) | Sends a byte counter over RS485 and toggles ADDR/SPARE, for tests I and J |
 | [`phase-5.1-rs485-receiver/`](phase-5.1-rs485-receiver/) | Checks the byte counter for errors and shows ADDR/SPARE levels, for tests I and J |
 | [`phase-5.1-power-chain/`](phase-5.1-power-chain/) | Steps through backlight, CPU and screen scenarios for the power test in L |
-| [`phase-5.2b-addr-test-master/`](phase-5.2b-addr-test-master/) | Disposable ESP32 master for the slave slices on the 2×2: auto-addressing, clock, widget, unicast |
+| [`phase-5.2b-addr-test-master/`](phase-5.2b-addr-test-master/) | Disposable ESP32 master for the slave slices on the 2×2: auto-addressing, clock, widget, unicast, firmware update |
+| [`phase-5.2b-ota/`](phase-5.2b-ota/) | OTA from LittleFS on one node over USB: install, gzip, write time per 4 KB |
 
 
 <details>
@@ -1106,6 +1107,125 @@ Run on 2026-12-01. All steps pass.
 | 4 | ✅ `lost` 0 on all four |
 
 </details>
+
+<details id="ota">
+<summary><strong>5.2b OTA from LittleFS</strong></summary>
+
+### Objective
+
+The flash side of the firmware update over the bus, on one node, without the bus. This tests:
+
+- a file in LittleFS is installed by the arduino-pico OTA bootloader
+- a gzip image works
+- how long one 4 KB write to LittleFS takes. LittleFS turns the interrupts off while it writes, so the node cannot receive. The master pauses for this time after every 16 chunks of 256 B
+
+4 KB is the block the slave collects from 16 bus chunks, so the flash sees the same writes. Committed together with the [bus update](#update). Tag: `phase-5.2b-update`.
+
+### How it works
+
+The node runs [`src/main.cpp`](phase-5.2b-ota/src/main.cpp). The PC runs [`tools/ota_usb.py`](phase-5.2b-ota/tools/ota_usb.py), started by PlatformIO:
+
+1. Packs the firmware with gzip -9, computes its CRC32 (zlib).
+2. Sends it 3 times in 4 KB blocks over USB. The node writes each block and reports the time. After each run the node reads the file back from flash and reports its CRC32.
+3. Installs the last run and waits for the node to come back.
+4. Passed if the node reports a new build stamp. Prints the slowest write and the pause: slowest × 2.
+
+Flash layout: 2 MB, LittleFS 1 MB (`board_build.filesystem_size`). Only the test node on USB: the script finds it by USB ID and skips the debug probe.
+
+```
+pio run -d tests/phase-5.2b-ota -e pico_swd -t upload   # first flash: writes the new layout
+pio run -d tests/phase-5.2b-ota -e ota -t upload        # the test
+```
+
+### Results
+
+Run on 2026-12-01, one node of PCB v1 (W25Q32). Passed.
+
+| Measurement | Value |
+|---|---|
+| Image | 77,064 B, gzip 53,606 B (69 %) |
+| CRC32 | matches in all 3 runs |
+| Write per 4 KB, 3 runs of 14 blocks | min 0.9 / avg 65 / max 119 ms |
+| CRC32 read-back of 53 KB | 51 ms |
+| Install: reboot, bootloader copy, back on USB | 2.0 s |
+| **Master pause after every 4 KB** | **238 ms** |
+
+- **avg 65 ms** is about one erase plus programming. **max 119 ms** is about two: LittleFS keeps a few bytes of its own in each block, so a 4 KB write can touch two blocks.
+- **min 0.9 ms** did not reach the flash. LittleFS kept that block in RAM and wrote it with the next one.
+- **The slave image** is 176 KB, gzip 104 KB (59 %): 26 blocks. Per block 43 ms on the wire plus 238 ms pause, so one round takes about 7.3 s and 3 rounds about 22 s.
+- **New flash chip, new measurement.** PCB revision 2 gets another flash chip. Run this test again on it.
+
+</details>
+
+<details id="update">
+<summary><strong>5.2b Firmware update over the bus</strong></summary>
+
+### Objective
+
+Fourth slice: a new slave firmware reaches all nodes over RS485, without SWD or USB on the nodes. This tests:
+
+- the update frames of protocol v7: `UPDATE_CHUNK`, `UPDATE_INSTALL`
+- the slave's `update` module: chunks in order into LittleFS, CRC32 read back, install via the OTA bootloader
+- the master's pacing: 238 ms after every 16 chunks, from the [OTA test](#ota)
+- the result on the wall: update screen, then the new version
+
+Same slave, test master and wiring as in [auto-addressing](#auto-addressing). Only the master is on USB. Tag: `phase-5.2b-update`.
+
+### What the test master sends
+
+One new command, sent by [`software/slave/tools/bus_update.py`](/software/slave/tools/bus_update.py), not by hand:
+
+| Command | Effect | Replies |
+|---|---|---|
+| `u <size> <crc>` | Receives the gzip image into 4 KB heap blocks. Starts only if its own CRC32 matches `<crc>` | `ready`, `crc ok`, `round 1/3` … `install`, `done`. On error: `error crc`, `error timeout`, `error memory` |
+
+| Phase | RS485 | Duration |
+|---|---|---|
+| Upload over USB at 115200 | nothing, clock frozen | ~11 s |
+| 3 rounds | 16 `UPDATE_CHUNK`, 238 ms pause, … | ~9 s each |
+| Install | `UPDATE_INSTALL` every 100 ms | 2 s |
+| Result | silence, the result stays on the wall | 10 s |
+| Back | everything at once, as after a boot | – |
+
+ADDR keeps running in every phase except the upload. Other commands reply `busy`. Abort: the reset button.
+
+### How to test
+
+```
+pio run -d tests/phase-5.2b-addr-test-master -t upload   # test master with the update sender
+pio run -d software/slave -e pico_swd -t upload          # once per node: new flash layout and the update module
+pio run -d software/slave -e bus -t upload               # the test: all nodes over the bus
+```
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | SWD flash of all 4 nodes | "..." with the build time, then the clock |
+| 2 | `-e bus` | Update screen with progress bar on all 4, 3 rounds, "ready" |
+| 3 | After the install | "..." with the new, later build time |
+| 4 | After 10 s | Clock on all 4 |
+
+### Results
+
+Run on 2026-12-01. Passed.
+
+| # | Result |
+|---|---|
+| 1 | ✅ |
+| 2 | ✅ "ready" on all 4 |
+| 3 | ✅ new version on all 4 |
+| 4 | ✅ |
+
+| Measurement | Value |
+|---|---|
+| Image | 205,408 B, gzip 125,174 B |
+| Upload over USB | 11 s, CRC32 ok |
+| One round | 8.7 s |
+| Whole update, `u` to `done` | 49 s |
+
+Not tested yet: a node that misses chunks (bus cable unplugged during round 1) and catches up in a later round.
+
+</details>
+
 
 
 

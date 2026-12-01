@@ -107,6 +107,11 @@ void setBadVersion(uint8_t version) {
     store(shared.badVersion, version, CHANGED_VERSION);
 }
 
+void setUpdate(const UpdateStatus& status) {
+    Guard g;
+    store(shared.update, status, CHANGED_UPDATE);
+}
+
 bool take(State& out) {
     Guard g;
     out = shared;

@@ -6,6 +6,7 @@
 #include "mailbox.h"
 #include "address.h"
 #include "bus_rx.h"
+#include "update.h"
 #include "backlight.h"
 #include "renderer.h"
 
@@ -14,7 +15,7 @@
 // mailbox lock, or the display would come up on the 48 MHz USB clock.
 static volatile bool coreZeroReady = false;
 
-// ---- Core 0: RS485, ADDR chain ----
+// ---- Core 0: RS485, ADDR chain, firmware update ----
 
 void setup() {
     // Peripheral clock (SPI, UART) from the 133 MHz system clock instead of 48 MHz USB.
@@ -25,6 +26,7 @@ void setup() {
     __sync_synchronize();      // make the two lines above visible to core 1 before the flag
     coreZeroReady = true;      // releases core 1
 
+    update::begin();           // LittleFS, before the first update frame can arrive
     address::begin();
     bus_rx::begin();
 }
