@@ -87,7 +87,7 @@ Each module is a `.h`/`.cpp` pair. The header is its interface.
 | `wifi` | Joins the home network. Opens its own access point for the setup if that fails | 0 | later |
 | `time_source` | Sets the system clock via NTP, with the time zone | 0 | later |
 | `settings` | The user's settings: layout, orientation, rotation, brightness, repeat period. Loads them from NVS at boot, stores every change at once | 0 | ✅ |
-| `clock_engine` | Clock mode: decides **what** the hands do and **when**, and writes it as a motion into the mailbox. v1: the wave from `usb_cmd`. Later: the digits at every minute | 0 | ✅ |
+| `clock_engine` | Clock mode: decides **what** the hands do and **when**, and writes it as a motion into the mailbox, plus the clock look of every node. v1: `move` and the wave test pattern. Later: the digits at every minute | 0 | ✅ |
 | `widget_engine` | Widget mode: builds the widget of one node: elements, where they sit on the display, fonts, texts | 0 | ✅ |
 | `mailbox` | Hand-over between the cores. Holds state, not messages | both | ✅ |
 | `clock_animator` | Clock mode: computes **where** every hand is **now**, from the motion. Holds the last position when a motion ends | 1 | ✅ |
@@ -199,7 +199,7 @@ One line per command, one reply line. Every setting is stored in NVS at once. Th
 | `rotation 1` | Display rotation 0–3 |
 | `brightness 70` | 0–100 %. The master applies the gamma and sends the PWM duty |
 | `repeat 5` | Repeat period P in seconds |
-| `wave 90 [ms curve]` | Motion: wave, hand 1 at 90°/s. Optional ramp: `wave 180 1000 ease` |
+| `wave 90 [ms curve]` | Test pattern: wave, hand 1 at 90°/s. Optional ramp: `wave 180 1000 ease`. `wave 0` stops |
 | `move 90 180 2000 bounce` | Motion: all hands to 90° and 180° within 2 s |
 | `diag 1 0 1` / `diag all 0` | Diagnostic screen on or off, for the node at x = 1, y = 0 or for all |
 | `text 1 0 22°C` | Text widget at x = 1, y = 0 |

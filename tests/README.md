@@ -1285,3 +1285,57 @@ Every reply came within 4–11 ms. The same command twice gives `ok` twice and w
 **Old NVS data.** On the first boot `info` showed `layout 10`. This ESP32 still held an entry of an earlier project under the same NVS names, with the same size and valid values. After erasing the flash the defaults appeared. The NVS namespace is now `clock72`, so a reused board cannot mix up its entries.
 
 </details>
+
+<details id="master-slice-2">
+<summary><strong>5.2b Master slice 2: clock, motions, repeats</strong></summary>
+
+### Objective
+
+Second slice of the real master on the 2×2. The hands move. This tests:
+
+- `CLOCK_UPDATE` every 16.7 ms, built from the motion by `clock_animator` and sorted by address by `grid_map`
+- `CLOCK_INIT` and `CMD_DISPLAY` from `scheduler`: on change and repeated every P
+- segments: speed ramps, curves, a move after a turning wave, a running wave that only changes speed
+- the orientation: the wave starts at grid position (0, 0)
+
+Same board, wiring and slaves as [slice 1](#master-slice-1).
+
+### How to test
+
+```
+pio run -d software/master -e esp32dev -t upload
+pio test -d software/master -e native                 # unit tests: settings, grid_map, scheduler
+```
+
+The commands are sent at fixed times by a script, so the wall can be watched without typing.
+
+| s | Command | Expected |
+|---|---|---|
+| 0 | `move 0 0` | A running wave brakes for 0.5 s, then all hands jump to 12 o'clock |
+| 4 | `wave 90` | Each node turns to (x + y) × 45° within 1 s, then hand 1 turns clockwise, hand 2 counterclockwise at half speed |
+| 12 | `wave 360 3000 ease` | Smoothly 4× faster within 3 s |
+| 20 | `wave 0 2000 ease` | Smoothly to a stop |
+| 25 | `wave 90` | Turns again, no new offset |
+| 31 | `move 0 180 2000 bounce` | Brakes, then 12 and 6 o'clock, bouncing at the end |
+| 37 | `move 90 270 1500 ease` | Smoothly to 3 and 9 o'clock |
+| 42 | `brightness 30` | Darker |
+| 45 | `rotation 0` | Every display turns by 90° |
+| 48 | `wave 90` | Offsets again, then turns |
+| 54 | `orient h last first` | The pattern flips top ↔ bottom, the hands jump once |
+| 60 | `orient h first first` | Back |
+| 66 | `brightness 70`, `rotation 1` | Back to the defaults |
+
+Bad input: `wave` without a number, `wave abc`, `wave 900`, `wave 90 70000`, an unknown curve, a word too many, `move 360 0`, `move 90`, `move -1 0`.
+
+### Results
+
+Run on 2026-12-02. Passed. Unit tests: 22 of 22.
+
+| Check | Result |
+|---|---|
+| All 13 steps | ✅ as expected, all 4 nodes in sync, no stutter |
+| Bad input | ✅ `error syntax` or `error range` for each |
+
+**Finding: hands not centred on each other.** At 3 and 9 o'clock the top edges of both hands were flush, and the overlap was wide at the bottom. Cause in the slave's `clock_face`: LovyanGFX takes the pivot and the target as pixel centres, the code passed them measured from the edge. Each hand sat 0.5 px beside its axis, so two hands pointing in opposite directions were 1 px apart. Fixed in the slave. It goes onto the nodes with the first bus update from the real master (slice 4).
+
+</details>

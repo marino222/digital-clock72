@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include <stdlib.h>
 #include <string.h>
+#include "clock_engine.h"
 #include "settings.h"
 
 namespace usb_cmd {
@@ -32,6 +33,44 @@ bool parseFirstLast(const char* text, bool* last) {
     if (strcmp(text, "first") == 0) { *last = false; return true; }
     if (strcmp(text, "last")  == 0) { *last = true;  return true; }
     return false;
+}
+
+// A number with an optional sign and decimals: "90", "-45", "12.5".
+bool parseFloat(const char* text, float* out) {
+    if (text == nullptr || *text == '\0') return false;
+    char* end;
+    *out = strtof(text, &end);
+    return *end == '\0';
+}
+
+// Milliseconds, 0..4294967295.
+bool parseMs(const char* text, uint32_t* out) {
+    if (text == nullptr || *text == '\0' || *text == '-') return false;
+    char* end;
+    *out = uint32_t(strtoul(text, &end, 10));
+    return *end == '\0';
+}
+
+bool parseCurve(const char* text, mailbox::Curve* out) {
+    if (text == nullptr) return false;
+    if (strcmp(text, "linear") == 0) { *out = mailbox::CURVE_LINEAR;      return true; }
+    if (strcmp(text, "ease") == 0)   { *out = mailbox::CURVE_EASE_IN_OUT; return true; }
+    if (strcmp(text, "bounce") == 0) { *out = mailbox::CURVE_BOUNCE;      return true; }
+    return false;
+}
+
+// The optional "[ms [curve]]" at the end of wave and move. Without: 0 ms,
+// linear. False on a bad word or one too many.
+bool parseRamp(uint32_t* ms, mailbox::Curve* curve) {
+    *ms    = 0;
+    *curve = mailbox::CURVE_LINEAR;
+    const char* word = strtok(nullptr, " ");
+    if (word == nullptr) return true;
+    if (!parseMs(word, ms)) return false;
+    word = strtok(nullptr, " ");
+    if (word == nullptr) return true;
+    if (!parseCurve(word, curve)) return false;
+    return strtok(nullptr, " ") == nullptr;
 }
 
 void reply(settings::Result r) {
@@ -69,6 +108,29 @@ void cmdOrient() {
     reply(settings::setOrientation(o));
 }
 
+void replyOk(bool ok) {
+    Serial.println(ok ? "ok" : "error range");
+}
+
+void cmdWave() {
+    float          speed;
+    uint32_t       ms;
+    mailbox::Curve curve;
+    if (!parseFloat(next(), &speed) || !parseRamp(&ms, &curve)) { Serial.println("error syntax"); return; }
+    replyOk(clock_engine::wave(speed, ms, curve));
+}
+
+void cmdMove() {
+    float          deg1, deg2;
+    uint32_t       ms;
+    mailbox::Curve curve;
+    if (!parseFloat(next(), &deg1) || !parseFloat(next(), &deg2) || !parseRamp(&ms, &curve)) {
+        Serial.println("error syntax");
+        return;
+    }
+    replyOk(clock_engine::move(deg1, deg2, ms, curve));
+}
+
 // rotation, brightness, repeat: one number each.
 void cmdNumber(settings::Result (*set)(uint8_t)) {
     uint8_t value;
@@ -101,6 +163,8 @@ void runLine(char* text) {
     else if (strcmp(cmd, "brightness") == 0) cmdNumber(settings::setBrightness);
     else if (strcmp(cmd, "repeat") == 0)     cmdNumber(settings::setRepeat);
     else if (strcmp(cmd, "info") == 0)       cmdInfo();
+    else if (strcmp(cmd, "wave") == 0)       cmdWave();
+    else if (strcmp(cmd, "move") == 0)       cmdMove();
     else                                     Serial.println("error unknown command");
 }
 
