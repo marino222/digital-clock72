@@ -12,8 +12,13 @@
 //   2. repeats: a cursor walks through the nodes, one pass takes P
 // At most BUDGET_BYTES per frame. What does not fit goes out in the next frame.
 //
-// Slice 2 sends CLOCK_INIT (unicast) and CMD_DISPLAY (broadcast).
-// Slice 3 adds WIDGET_INIT, the element texts and CMD_DIAGNOSTIC.
+// What a node gets, unicast, on a change and on every repeat:
+//   clock mode    CLOCK_INIT                                  then CMD_DIAGNOSTIC
+//   widget mode   WIDGET_INIT, one WIDGET_UPDATE per element, then CMD_DIAGNOSTIC
+// Only the init of the node's own mode: the same CLOCK_INIT also switches a
+// widget node back, and the slave cannot tell a repeat from a switch.
+// The slave ignores what equals its state, so repeats cause no redraw.
+// CMD_DISPLAY goes out as a broadcast, once per P.
 
 namespace scheduler {
 

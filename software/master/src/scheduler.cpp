@@ -1,6 +1,7 @@
 #include "scheduler.h"
 
 #include <bitset>
+#include <string.h>
 
 namespace scheduler {
 
@@ -22,18 +23,44 @@ size_t frameBytes(size_t payloadLen) {
     return protocol::cobsMaxEncoded(protocol::FRAME_OVERHEAD + payloadLen);
 }
 
-// What one node gets, by its mode. Slice 2: the clock only.
+// Elements of a widget that really exist, at most MAX_WIDGET_ELEMENTS.
+uint8_t elementCount(const mailbox::Node& node) {
+    const uint8_t n = node.widgetInit.elementCount;
+    return n < protocol::MAX_WIDGET_ELEMENTS ? n : protocol::MAX_WIDGET_ELEMENTS;
+}
+
+// Bus bytes for everything one node gets (header, scheduler.h).
+size_t nodeBytes(const mailbox::Node& node) {
+    size_t bytes = frameBytes(sizeof(protocol::DiagnosticData));
+    if (node.mode == mailbox::MODE_CLOCK) return bytes + frameBytes(sizeof(node.clockInit));
+    bytes += frameBytes(protocol::widgetInitLen(elementCount(node)));
+    for (uint8_t e = 0; e < elementCount(node); e++) bytes += frameBytes(1 + node.content[e].len);
+    return bytes;
+}
+
+// Everything one node gets, or nothing: a node never goes out half.
 // Returns false if it did not fit into the budget left.
 bool sendNode(uint8_t address, const mailbox::State& state, const grid_map::Map& map,
               size_t& budget, SendFn send) {
-    const mailbox::Node& node = state.grid[map.gridIndexOf[address]];
+    const mailbox::Node& node  = state.grid[map.gridIndexOf[address]];
+    const size_t         bytes = nodeBytes(node);
+    if (bytes > budget) return false;
+
     if (node.mode == mailbox::MODE_CLOCK) {
-        const size_t bytes = frameBytes(sizeof(node.clockInit));
-        if (bytes > budget) return false;
         send(protocol::CMD_CLOCK_INIT, address, &node.clockInit, sizeof(node.clockInit));
-        budget -= bytes;
+    } else {
+        const uint8_t n = elementCount(node);
+        send(protocol::CMD_WIDGET_INIT, address, &node.widgetInit, protocol::widgetInitLen(n));
+        for (uint8_t e = 0; e < n; e++) {
+            protocol::WidgetUpdateData u{};
+            u.elementId = e;
+            memcpy(u.data, node.content[e].data, node.content[e].len);
+            send(protocol::CMD_WIDGET_UPDATE, address, &u, 1 + node.content[e].len);
+        }
     }
-    // MODE_WIDGET: WIDGET_INIT and the element texts come in slice 3.
+    const protocol::DiagnosticData diag{node.diagMode};
+    send(protocol::CMD_DIAGNOSTIC, address, &diag, sizeof(diag));
+    budget -= bytes;
     return true;
 }
 

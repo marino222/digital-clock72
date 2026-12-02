@@ -23,6 +23,11 @@ void begin();
 // writes the look to every node again and restarts the current motion.
 void poll();
 
+// The node at `pos` back to the clock, e.g. after a widget. Writes its look
+// again: CLOCK_INIT also switches the mode. Its hands are already right, they
+// kept turning under the widget. False if pos is outside the grid.
+bool clockAt(mailbox::GridPos pos);
+
 // Wave: each node first turns to an offset of (x + y) * 45 degrees (1 s,
 // ease-in-out), then hand 1 turns at degPerS, hand 2 backwards at half of it.
 // If a wave is already running, only the speed changes: within rampMs, along

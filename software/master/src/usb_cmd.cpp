@@ -5,6 +5,7 @@
 #include <string.h>
 #include "clock_engine.h"
 #include "settings.h"
+#include "widget_engine.h"
 #include "update_tx.h"
 
 namespace usb_cmd {
@@ -140,6 +141,52 @@ void cmdMove() {
     replyOk(clock_engine::move(deg1, deg2, ms, curve));
 }
 
+// Reads "x y" into a grid position. False if missing or not numbers.
+bool parsePos(mailbox::GridPos* pos) {
+    return parseByte(next(), &pos->x) && parseByte(next(), &pos->y);
+}
+
+// "diag x y m" or "diag all m". m: 0 = normal, 1 = diagnostic screen.
+void cmdDiag() {
+    const char* first = next();
+    if (first == nullptr) { Serial.println("error syntax"); return; }
+    const bool all = strcmp(first, "all") == 0;
+    mailbox::GridPos pos{};
+    uint8_t mode;
+    if ((!all && (!parseByte(first, &pos.x) || !parseByte(next(), &pos.y))) || !parseByte(next(), &mode)) {
+        Serial.println("error syntax");
+        return;
+    }
+    if (mode > protocol::DIAG_SHOW_ADDRESS || (!all && !settings::onGrid(pos))) {
+        Serial.println("error range");
+        return;
+    }
+    if (all) {
+        const mailbox::Settings s = settings::toMailbox(settings::get());
+        for (uint8_t y = 0; y < s.gridHeight; y++) {
+            for (uint8_t x = 0; x < s.gridWidth; x++) mailbox::setDiagMode({x, y}, mode);
+        }
+    } else {
+        mailbox::setDiagMode(pos, mode);   // the one direct mailbox call (usb_cmd.h)
+    }
+    Serial.println("ok");
+}
+
+// "text x y <text>": the rest of the line is the text, spaces included.
+void cmdText() {
+    mailbox::GridPos pos;
+    if (!parsePos(&pos)) { Serial.println("error syntax"); return; }
+    const char* text = strtok(nullptr, "");   // no delimiter: everything that is left
+    if (text == nullptr || *text == '\0') { Serial.println("error syntax"); return; }
+    replyOk(widget_engine::text(pos, text));
+}
+
+void cmdClock() {
+    mailbox::GridPos pos;
+    if (!parsePos(&pos)) { Serial.println("error syntax"); return; }
+    replyOk(clock_engine::clockAt(pos));
+}
+
 // "u <size> <crc>": reserves the image and switches poll() to raw bytes.
 void cmdUpdate() {
     char* end;
@@ -238,6 +285,9 @@ void runLine(char* text) {
     else if (strcmp(cmd, "info") == 0)       cmdInfo();
     else if (strcmp(cmd, "wave") == 0)       cmdWave();
     else if (strcmp(cmd, "move") == 0)       cmdMove();
+    else if (strcmp(cmd, "diag") == 0)       cmdDiag();
+    else if (strcmp(cmd, "text") == 0)       cmdText();
+    else if (strcmp(cmd, "clock") == 0)      cmdClock();
     else if (strcmp(cmd, "u") == 0)          cmdUpdate();
     else                                     Serial.println("error unknown command");
 }

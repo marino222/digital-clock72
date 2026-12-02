@@ -120,6 +120,12 @@ void poll() {
     if (running == RUNNING_MOVE) buildMove(false);
 }
 
+bool clockAt(mailbox::GridPos pos) {
+    if (!settings::onGrid(pos)) return false;
+    mailbox::setClockInit(pos, LOOK);
+    return true;
+}
+
 bool wave(float degPerS, uint32_t rampMs, mailbox::Curve curve) {
     if (fabsf(degPerS) > MAX_SPEED || rampMs > MAX_MS) return false;
     const bool withOffset = running != RUNNING_WAVE;

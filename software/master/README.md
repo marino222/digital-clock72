@@ -141,7 +141,7 @@ Two streams leave the mailbox. Both pass `grid_map`:
 - **Repeats are spread.** A cursor walks through the nodes, so one pass takes P. No burst every 5 s.
 - **After a boot or a slave update** every node counts as changed: all go out at once.
 
-**From core 0 to core 1.** `usb_cmd` (later `web_ui`) only calls `settings`, `clock_engine` and `widget_engine`. These three write into the mailbox. Core 1 reads nothing else from core 0. The only exception is the checked update image, handed to `update_tx`.
+**From core 0 to core 1.** `usb_cmd` (later `web_ui`) only calls `settings`, `clock_engine` and `widget_engine`. These three write into the mailbox. Core 1 reads nothing else from core 0. Two exceptions: the diagnostic screen goes from `usb_cmd` to the mailbox directly (it is neither a setting nor content), and the checked update image goes to `update_tx`.
 
 **Motion.** The mailbox holds the current motion, not angles. The angles never cross the cores. A motion is, per node and per hand, a list of up to 4 segments:
 

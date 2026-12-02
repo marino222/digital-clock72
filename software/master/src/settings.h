@@ -22,8 +22,8 @@ struct Values {
     uint8_t               repeatS;         // repeat period P, 1..60 s
 };
 
-// Without stored values: the 2x2 prototype. Rows horizontal, row 0 at the top,
-// pos 0 at the left, rotation 90 degrees, 70 %, P = 5 s.
+// Without stored values: the 2x2 prototype. Rows horizontal, row 0 at the
+// bottom, pos 0 at the left, rotation 90 degrees, 70 %, P = 5 s.
 extern const Values DEFAULTS;
 
 enum Result : uint8_t {
@@ -47,6 +47,9 @@ Result setRepeat(uint8_t seconds);
 
 // The current values, for `info`.
 const Values& get();
+
+// True if `pos` lies on the current grid. For the commands that name a node.
+bool onGrid(mailbox::GridPos pos);
 
 // --- No hardware, unit-tested on the PC ---
 

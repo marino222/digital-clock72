@@ -1389,3 +1389,57 @@ Run on 2026-12-02. Passed.
 **Memory on the classic ESP32.** The first try ended with `error memory`: the master could reserve only 120 KB for the 125 KB image. Measured with `u <size> 0`, which reserves the blocks and frees them after the 2 s timeout. Two changes freed 16 KB: a segment's start time is now a 32-bit ms counter (16 B per segment instead of 24 B, the motion exists 3 times), and the USB receive buffer is back to the default 256 B. Now 136 KB fit. The ESP32-S3 with PSRAM has no such limit.
 
 </details>
+
+<details id="master-slice-3">
+<summary><strong>5.2b Master slice 3: diagnostic screens and the text widget</strong></summary>
+
+### Objective
+
+Third slice of the real master on the 2×2. After it, the real master does everything the test master did. This tests:
+
+- `CMD_DIAGNOSTIC` per node, by grid position, and for all nodes
+- the text widget from `widget_engine`: one centred text, the font by its length
+- a node back to the clock, with its hands already in step
+- `scheduler`: per node the init of its own mode, the element texts and the diagnostic mode
+
+Same board, wiring and slaves as [slice 1](#master-slice-1).
+
+### How to test
+
+```
+pio run -d software/master -e esp32dev -t upload
+pio test -d software/master -e native
+```
+
+A script sends the commands at fixed times.
+
+| s | Command | Expected |
+|---|---|---|
+| 0 | `diag all 1` | All 4 show the diagnostic screen with their address, row and pos |
+| 8 | `diag all 0` | The clocks come back |
+| 10 | `wave 90` | Wave |
+| 12 | `text 1 0 22°C` | Top right: huge "22°C". The other 3 keep waving |
+| 17 | `text 1 0 23°C` | Only the number changes, no full redraw |
+| 21 | `text 0 1 Hello World` | Bottom left: small text, all of it visible |
+| 26 | `text 1 0 Zürich` | Top right: large font, full redraw |
+| 31 | `clock 1 0` | Top right back to the clock, its hands in step at once |
+| 36 | `diag 0 1 1` | Bottom left (a widget) shows the diagnostic screen |
+| 42 | `diag 0 1 0` | Back to "Hello World" |
+| 46 | `clock 0 1` | Bottom left back to the clock |
+
+Bad input: a node off the grid, `text` without text, a text of 33 bytes, `diag 1 0 2`, `diag all` without a mode, `clock 1`.
+
+### Results
+
+Run on 2026-12-02. Passed after the orientation was set. Unit tests: 23 of 23.
+
+| Check | Result |
+|---|---|
+| All 11 steps | ✅ after `orient h last first`, see below |
+| Bad input | ✅ `error syntax` or `error range` for each. 32 bytes of text are accepted |
+
+**Orientation of the 2×2.** "22°C" appeared bottom right instead of top right, "Hello World" top left instead of bottom left. Not a bug: on this wall row 0 of the ADDR chain runs along the bottom, the default assumed the top. `orient h last first` fixed it, and is now the default for the prototype. The wave of [slice 2](#master-slice-2) had started bottom left for the same reason.
+
+**Showcase.** A ~75 s choreography of moves, waves, a countdown widget and brightness ran with every command replying `ok`.
+
+</details>

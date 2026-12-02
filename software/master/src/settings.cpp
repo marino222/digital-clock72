@@ -7,7 +7,7 @@ namespace settings {
 
 const Values DEFAULTS = {
     2, {2, 2},                 // layout [2, 2]
-    {false, false, false},     // rows horizontal, row 0 at the top, pos 0 at the left
+    {false, true, false},      // rows horizontal, row 0 at the bottom (the 2x2's wiring), pos 0 at the left
     1,                         // rotation 90 degrees
     70,                        // brightness %
     5                          // P in seconds
@@ -138,6 +138,14 @@ Result setRepeat(uint8_t seconds) {
 
 const Values& get() {
     return current;
+}
+
+bool onGrid(mailbox::GridPos pos) {
+    uint8_t w, h;
+    if (gridSize(current.rowLengths, current.rowCount, current.orientation.rowsVertical, &w, &h) != OK) {
+        return false;
+    }
+    return pos.x < w && pos.y < h;
 }
 
 }  // namespace settings
