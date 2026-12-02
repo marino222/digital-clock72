@@ -20,13 +20,13 @@ The master decides, the slaves draw. The work is split across the two cores:
 - **Core 0 decides** and talks to the outside: USB, later Wi-Fi and the web UI. It stores the settings in NVS (the ESP32's key-value store in flash).
 - **Core 1 sends**, every 16.7 ms. It computes the hand angles for this moment and puts them on the bus. It never waits for core 0.
 
-They meet in the mailbox. Like on the slave, it holds state, not messages: the settings, the current motion, and per place the mode, the widget and the diagnostic mode. Core 1 copies it when it changed.
+They meet in the mailbox. Like on the slave, it holds state, not messages: the settings, the current motion, and per node the mode, the widget and the diagnostic mode. Core 1 copies it when it changed.
 
-**Places and nodes.** Above the mailbox everything uses **places**: a spot on the wall, x from the left, y from the top. Below the mailbox everything uses **nodes**: node n is the display with address n, the number its diagnostic screen shows. `grid_map` on core 1 is the only translator.
+**Grid position and address.** Every node has two numbers. Above the mailbox a node is named by its **grid position** (x, y): x from the left, y from the top. Below the mailbox it is named by its **address** n: its slot in the protocol, the number its diagnostic screen shows. `grid_map` on core 1 is the only translator. A node is never named by a bare number.
 
 ```mermaid
 flowchart LR
-  subgraph core0 [Core 0: decide, uses places]
+  subgraph core0 [Core 0: decide, nodes by grid position]
     usb_cmd
     web_ui["web_ui (later)"]
     wifi["wifi (later)"]
@@ -36,7 +36,7 @@ flowchart LR
     widget_engine
     settings
   end
-  subgraph core1 [Core 1: send every 16.7 ms, uses nodes]
+  subgraph core1 [Core 1: send every 16.7 ms, nodes by address]
     clock_animator
     grid_map
     scheduler
@@ -58,13 +58,13 @@ flowchart LR
   sysclock --> widget_engine
   settings --> mailbox[(mailbox)]
   clock_engine -- motion --> mailbox
-  widget_engine -- widget per place --> mailbox
+  widget_engine -- widget per node --> mailbox
   mailbox -- motion --> clock_animator
-  mailbox -- state per place --> grid_map
+  mailbox -- state by grid position --> grid_map
   mailbox -- layout --> addr_tx
-  clock_animator -- angles per place --> grid_map
-  grid_map -- angles per node --> bus_tx
-  grid_map -- state per node --> scheduler
+  clock_animator -- angles by grid position --> grid_map
+  grid_map -- angles by address --> bus_tx
+  grid_map -- state by address --> scheduler
   scheduler -- inits, widgets, diagnostic, display --> bus_tx
   usb_cmd -- checked image --> update_tx
   update_tx --> bus_tx
@@ -81,17 +81,17 @@ Each module is a `.h`/`.cpp` pair. The header is its interface.
 | Module / file | Job | Core | v1 |
 | --- | --- | --- | --- |
 | `main.cpp` | Startup, the control task on core 0 and the loop on core 1. Only connects the modules | both | ✅ |
-| `board.h` | Pins per board (`esp32s3`, `esp32dev`) | – | ✅ |
+| `include/board.h` | Pins per board (`esp32s3`, `esp32dev`) | – | ✅ |
 | `usb_cmd` | Text commands over USB → `settings`, `clock_engine`, `widget_engine`. Receives the update image | 0 | ✅ |
 | `web_ui` | The same as `usb_cmd`, from a browser. Calls the same functions | 0 | later |
 | `wifi` | Joins the home network. Opens its own access point for the setup if that fails | 0 | later |
 | `time_source` | Sets the system clock via NTP, with the time zone | 0 | later |
 | `settings` | The user's settings: layout, orientation, rotation, brightness, repeat period. Loads them from NVS at boot, stores every change at once | 0 | ✅ |
 | `clock_engine` | Clock mode: decides **what** the hands do and **when**, and writes it as a motion into the mailbox. v1: the wave from `usb_cmd`. Later: the digits at every minute | 0 | ✅ |
-| `widget_engine` | Widget mode: builds the widget of one place: elements, where they sit on the display, fonts, texts | 0 | ✅ |
+| `widget_engine` | Widget mode: builds the widget of one node: elements, where they sit on the display, fonts, texts | 0 | ✅ |
 | `mailbox` | Hand-over between the cores. Holds state, not messages | both | ✅ |
 | `clock_animator` | Clock mode: computes **where** every hand is **now**, from the motion. Holds the last position when a motion ends | 1 | ✅ |
-| `grid_map` | Place ↔ node, from the layout and the orientation | 1 | ✅ |
+| `grid_map` | Grid position ↔ address, from the layout and the orientation | 1 | ✅ |
 | `scheduler` | Remembers what each node last got. Picks the frames for the gap: changes first, then repeats | 1 | ✅ |
 | `bus_tx` | RS485: `CLOCK_UPDATE` every 16.7 ms, then the frames from `scheduler`. Sequence counter | 1 | ✅ |
 | `addr_tx` | ADDR chain: `TRUNK` every 100 ms, from the layout | 1 | ✅ |
@@ -107,15 +107,15 @@ Two streams leave the mailbox. Both pass `grid_map`:
 
 | Stream | When | Path |
 | --- | --- | --- |
-| Angles | Every frame | `clock_animator` (per place) → `grid_map` → `CLOCK_UPDATE` (per node) |
-| State: mode, widget, diagnostic, display | On change | mailbox (per place) → `grid_map` → `scheduler` (per node) → its frames |
+| Angles | Every frame | `clock_animator` (by grid position) → `grid_map` → `CLOCK_UPDATE` (by address) |
+| State: mode, widget, diagnostic, display | On change | mailbox (by grid position) → `grid_map` → `scheduler` (by address) → its frames |
 
 `scheduler` never sends angles, so it does not need `clock_animator`.
 
 **One frame on core 1**, every 16.7 ms:
 
-1. If the mailbox changed, copy it. `grid_map` turns the state per place into state per node for `scheduler`.
-2. `clock_animator` computes the angles of every place at this moment.
+1. If the mailbox changed, copy it. `grid_map` sorts the state by address for `scheduler`.
+2. `clock_animator` computes the angles of every node at this moment.
 3. `grid_map` puts them into `CLOCK_UPDATE`, one slot per node. Widget nodes get angles too: when they switch back to the clock, the hands are already right.
 4. `bus_tx` sends `CLOCK_UPDATE` (296 B).
 5. `scheduler` fills the gap with at most 1,000 B of other frames.
@@ -143,13 +143,30 @@ Two streams leave the mailbox. Both pass `grid_map`:
 
 **From core 0 to core 1.** `usb_cmd` (later `web_ui`) only calls `settings`, `clock_engine` and `widget_engine`. These three write into the mailbox. Core 1 reads nothing else from core 0. The only exception is the checked update image, handed to `update_tx`.
 
-**Motion.** The mailbox holds the current motion, not angles. In v1: "wave, hand 1 at 90°/s, start time". `clock_animator` evaluates it every frame: angle = f(place, time). Later, a motion is e.g. "from 12:34 to 12:35 in 2 s, ease-in-out". `clock_engine` sends the next motion, `clock_animator` never asks.
+**Motion.** The mailbox holds the current motion, not angles. The angles never cross the cores. A motion is, per node and per hand, a list of up to 4 segments:
+
+| Field | Values |
+| --- | --- |
+| Kind | to an angle / at a speed |
+| Value | ° or °/s |
+| Start | absolute, µs since boot |
+| Duration | ms, 0 = at once |
+| Curve | linear, ease-in-out, bounce, … |
+| Direction, extra turns | "to an angle" only: clockwise, counterclockwise or shortest way |
+
+- **A new motion starts from the current angles.** `clock_animator` keeps them. So `clock_engine` never needs to know the angles, and a change from the UI never makes a hand jump.
+- **After the last segment** a hand stays at its angle or keeps its speed.
+- **Absolute start times** let `clock_engine` plan ahead ("at 12:35:00 go to the new digits"). A delay on core 0 does not delay the movement.
+- **A curve is a pure function** in `clock_animator`: progress 0…1 → position, which may overshoot. A new curve needs a master update only.
+- **Commands take an optional ramp time and curve.** Without them, a change is sudden.
+
+`clock_engine` writes the next motion, `clock_animator` never asks. The motion is master-internal: changing its shape needs no protocol change.
 
 ## Grid and orientation
 
-The grid is the set of all places, exactly as big as the attached array. The layout (nodes per row, the same numbers as in `TRUNK`) sets its size: `[2, 2]` is 2 × 2. Rows of different lengths leave places without a node at the end of the short rows.
+The grid is exactly as big as the attached array. The layout (nodes per row, the same numbers as in `TRUNK`) sets its size: `[2, 2]` is 2 × 2. Rows of different lengths leave grid positions without a node at the end of the short rows. The grid has at most 72 positions: `layout` refuses more.
 
-The ADDR chain decides which node is row r, pos p. The orientation decides which place that is. Row and pos belong to the ADDR chain only. Places use x and y. Every row starts at the trunk, so there is no snake, and three switches cover every rectangular array:
+The ADDR chain decides which node is row r, pos p. The orientation decides its grid position. Row and pos belong to the ADDR chain only. Grid positions use x and y. Every row starts at the trunk, so there is no snake, and three switches cover every rectangular array:
 
 | Switch | Values |
 | --- | --- |
@@ -157,7 +174,7 @@ The ADDR chain decides which node is row r, pos p. The orientation decides which
 | Row 0 is | first / last (top / bottom, or left / right) |
 | Pos 0 is | first / last (left / right, or top / bottom) |
 
-To check it: the diagnostic screen shows node, row and pos on every node. If node 0 sits in the wrong corner, change the orientation. No rewiring. Widgets keep their place: a widget top right stays top right.
+To check it: the diagnostic screen shows address, row and pos on every node. If node 0 sits in the wrong corner, change the orientation. No rewiring. Widgets keep their grid position: a widget top right stays top right.
 
 ## Firmware update of the slaves
 
@@ -182,10 +199,11 @@ One line per command, one reply line. Every setting is stored in NVS at once. Th
 | `rotation 1` | Display rotation 0–3 |
 | `brightness 70` | 0–100 %. The master applies the gamma and sends the PWM duty |
 | `repeat 5` | Repeat period P in seconds |
-| `wave 90` | Motion: wave, hand 1 at 90°/s |
-| `diag 1 0 1` / `diag all 0` | Diagnostic screen on or off, for the place x = 1, y = 0 or for all |
+| `wave 90 [ms curve]` | Motion: wave, hand 1 at 90°/s. Optional ramp: `wave 180 1000 ease` |
+| `move 90 180 2000 bounce` | Motion: all hands to 90° and 180° within 2 s |
+| `diag 1 0 1` / `diag all 0` | Diagnostic screen on or off, for the node at x = 1, y = 0 or for all |
 | `text 1 0 22°C` | Text widget at x = 1, y = 0 |
-| `clock 1 0` | That place back to the clock |
+| `clock 1 0` | That node back to the clock |
 | `info` | All settings in one line |
 | `u <size> <crc>` | Slave update. Used by `bus_update.py` |
 

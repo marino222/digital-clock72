@@ -1,0 +1,29 @@
+#pragma once
+
+// Text commands over USB (Serial, 115200). Core 0 only.
+//
+// One line per command, ended with Enter. Every command gets exactly one reply
+// line: "ok", the requested values, or "error <reason>". Nothing else is
+// printed, so a script can read the replies line by line.
+//
+// usb_cmd only calls settings, clock_engine and widget_engine. It never
+// touches the mailbox. The web UI will call the same functions.
+//
+// Slice 1 commands (the full set is in README.md, USB commands):
+//   layout 2 2              nodes per row, one number per row
+//   orient h first first    rows h/v, row 0 first/last, pos 0 first/last
+//   rotation 1              display rotation 0..3
+//   brightness 70           0..100 %
+//   repeat 5                repeat period P in seconds
+//   info                    all settings in one line
+
+namespace usb_cmd {
+
+// Opens Serial. Called once by main.cpp.
+void begin();
+
+// Reads what arrived and runs every complete line. Never waits for input.
+// Called in a loop by the control task on core 0.
+void poll();
+
+}  // namespace usb_cmd

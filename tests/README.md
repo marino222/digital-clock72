@@ -1234,3 +1234,54 @@ Run on 2026-12-01. Passed.
 
 
 
+
+<details id="master-slice-1">
+<summary><strong>5.2b Master slice 1: settings, USB commands, ADDR</strong></summary>
+
+### Objective
+
+First slice of the real master ([`software/master`](/software/master/)) on the 2×2. No RS485 yet. This tests:
+
+- the path USB command → `settings` → NVS and mailbox → core 1 → `TRUNK` on ADDR
+- the settings survive a reset
+- every command gets exactly one reply line, errors included
+
+Classic ESP32 (env `esp32dev`), same wiring as the [test master](#auto-addressing). Without RS485 frames an addressed node shows "...".
+
+### How to test
+
+```
+pio run -d software/master -e esp32dev -t upload
+pio device monitor -d software/master -e esp32dev
+pio test -d software/master -e native                 # unit tests of settings
+```
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Power on | All 4 nodes: "..." with the version |
+| 2 | `info` | `layout 2 2 \| orient h first first \| rotation 1 \| brightness 70 \| repeat 5` |
+| 3 | `layout 1 1` | `ok`. The second node of each row shows "No address" |
+| 4 | Reset, then `info` | Still `layout 1 1` |
+| 5 | `layout 2 2` | `ok`. All 4 show "..." |
+| 6 | `layout 72 1` | `error too big` |
+| 7 | `brightness 101`, `repeat 0`, `orient x first first`, `layout 2 a`, `hello` | `error range`, `error range`, `error syntax`, `error syntax`, `error unknown command` |
+
+### Results
+
+Run on 2026-12-02. Passed. Unit tests: 10 of 10.
+
+| # | Result |
+|---|---|
+| 1 | ✅ |
+| 2 | ✅ after erasing the flash, see below |
+| 3 | ✅ |
+| 4 | ✅ |
+| 5 | ✅ |
+| 6 | ✅ |
+| 7 | ✅ |
+
+Every reply came within 4–11 ms. The same command twice gives `ok` twice and writes NVS once.
+
+**Old NVS data.** On the first boot `info` showed `layout 10`. This ESP32 still held an entry of an earlier project under the same NVS names, with the same size and valid values. After erasing the flash the defaults appeared. The NVS namespace is now `clock72`, so a reused board cannot mix up its entries.
+
+</details>
