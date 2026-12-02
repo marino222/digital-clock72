@@ -16,7 +16,7 @@ All tests carried out are described in this directory. The tests are split into 
 | [`phase-5.1-rs485-sender/`](phase-5.1-rs485-sender/) | Sends a byte counter over RS485 and toggles ADDR/SPARE, for tests I and J |
 | [`phase-5.1-rs485-receiver/`](phase-5.1-rs485-receiver/) | Checks the byte counter for errors and shows ADDR/SPARE levels, for tests I and J |
 | [`phase-5.1-power-chain/`](phase-5.1-power-chain/) | Steps through backlight, CPU and screen scenarios for the power test in L |
-| [`phase-5.2b-addr-test-master/`](phase-5.2b-addr-test-master/) | Disposable ESP32 master for the slave slices on the 2×2: auto-addressing, clock, widget, unicast, firmware update |
+| `phase-5.2b-addr-test-master/` (removed) | Disposable ESP32 master for the slave slices on the 2×2. Replaced by [`software/master`](../software/master/). Kept in the tags `phase-5.2b-addressing`, `-clock`, `-widget`, `-unicast`, `-update` |
 | [`phase-5.2b-ota/`](phase-5.2b-ota/) | OTA from LittleFS on one node over USB: install, gzip, write time per 4 KB |
 
 
@@ -876,7 +876,10 @@ A command sends its frame at once, then the repeat goes on. The test master prin
 
 ### How to test
 
+The test master is no longer in the tree. To run this test again, check out its tag first:
+
 ```bash
+git checkout phase-5.2b-addressing
 pio run -d ./software/slave -e pico_swd -t upload                  # each node, same binary
 pio run -d ./tests/phase-5.2b-addr-test-master -t upload
 pio device monitor -d ./tests/phase-5.2b-addr-test-master
@@ -1193,7 +1196,10 @@ ADDR keeps running in every phase except the upload. Other commands reply `busy`
 
 ### How to test
 
+The test master is no longer in the tree. To run this test again, check out its tag first. The real master does the same since [slice 4](#master-slice-4).
+
 ```
+git checkout phase-5.2b-update
 pio run -d tests/phase-5.2b-addr-test-master -t upload   # test master with the update sender
 pio run -d software/slave -e pico_swd -t upload          # once per node: new flash layout and the update module
 pio run -d software/slave -e bus -t upload               # the test: all nodes over the bus
