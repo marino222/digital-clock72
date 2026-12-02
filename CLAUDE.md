@@ -22,9 +22,9 @@ Applies to all docs, READMEs, code comments and replies.
   The shared protocol lives in software/shared.
 - A finished phase is frozen with a git tag, not copied into tests/.
   tests/README.md names the tag and the build/flash commands.
-- The master animates a virtual grid and maps a window of it onto the attached
-  nodes. Grid size and window are runtime web UI settings, stored in NVS.
-  The same master binary works on any hardware.
+- The master animates a virtual grid that is exactly as big as the attached array.
+  The layout (nodes per row) and the orientation are runtime settings, stored in
+  NVS. The same master binary works on any hardware.
 - Slaves only know their own address, never the total node count.
   One software/slave supports every PCB with the same pinout. If the pinout
   changes, tag the last commit that supports the old boards.

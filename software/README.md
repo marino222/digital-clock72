@@ -59,5 +59,4 @@ The master will be flashed far more often than the 72 slaves, so the two sides c
 
 ## Known limitations
 
-- **Sync is not yet verified.** Whether all displays really step together has to be tested on the 2×2 prototype (phase 5.2b).
 - **A frozen display can mean two things.** A crashed slave and a silent bus look the same, since both keep the last frame on screen.

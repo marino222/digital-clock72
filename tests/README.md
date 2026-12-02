@@ -986,6 +986,8 @@ Run on 2026-11-29. All steps pass.
 | 7 | ✅ clamped, no reboot |
 | 8 | ✅ 0 / 0 for the run. The diagnostic screen itself added `skipped` 1 on two nodes: its full redraw takes longer than one frame |
 
+**Sync.** Checked by eye on the 2×2: all 4 nodes step together, no offset visible. At the default 90°/s, one frame of offset would be 1.5°, too small to see. Several frames would show. The sync comes from the protocol (one `CLOCK_UPDATE` for all nodes), not from the master, so the result holds for the ESP32-S3 master too.
+
 </details>
 
 <details id="widget">
