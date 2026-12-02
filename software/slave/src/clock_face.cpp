@@ -10,15 +10,15 @@ namespace {
 
 LGFX*       screen = nullptr;   // the display, set by begin()
 LGFX_Sprite* frame = nullptr;   // full-screen buffer, borrowed from renderer: drawn into, then sent in parts
-int16_t     cx     = 0;         // centre of the face
-int16_t     cy     = 0;
+float       cx     = 0;         // centre of the face, measured from the screen's edge:
+float       cy     = 0;         // 120.0 on the 240 px panel, between pixel 119 and 120
 int16_t     radius = 0;         // 120 on the 240 x 240 panel
 
 // One hand, drawn once into its own small image, pointing straight up.
 struct Hand {
     LGFX_Sprite image;
-    float       pivotX = 0;     // the point the hand turns around:
-    float       pivotY = 0;     // the centre of its round base
+    float       pivotX = 0;     // the point the hand turns around: the centre of its
+    float       pivotY = 0;     // round base, measured from the image's edge
 };
 
 Hand     hand1;
@@ -29,6 +29,13 @@ bool     fullPush = true;       // next draw() sends the full screen (forceFullR
 constexpr uint8_t MAX_LENGTH_PCT = 100;   // a hand never reaches past the face
 constexpr uint8_t MAX_THICKNESS  = 40;    // px. Keeps a hand image under ~14 KB
 constexpr int16_t MARGIN         = 2;     // px of free space around the hand, for the smoothing when turning
+
+// LovyanGFX takes a pivot and a target as pixel numbers: (x, y) means the
+// centre of pixel x, y, i.e. x + 0.5, y + 0.5 measured from the edge. The
+// centres here are measured from the edge, so they are handed over 0.5 smaller.
+// Without this every hand sits 0.5 px beside its own axis, and two hands
+// pointing in opposite directions (3 and 9 o'clock) end up 1 px apart.
+constexpr float PIXEL_CENTRE = 0.5f;
 
 // Draws one hand into its image: a bar with round ends, from the pivot upwards.
 // Hard edges on purpose: blitHand() smooths them against what really lies
@@ -53,7 +60,7 @@ void createHand(Hand& h, uint8_t lengthPct, uint8_t thickness, uint16_t color) {
     h.image.fillRoundRect(MARGIN, MARGIN,                  // top left of the bar
                           thickness, length + thickness,   // round base, shaft, round tip
                           thickness / 2, color);           // corner radius: fully round ends
-    h.image.setPivot(h.pivotX, h.pivotY);  // turning happens around this point
+    h.image.setPivot(h.pivotX - PIXEL_CENTRE, h.pivotY - PIXEL_CENTRE);   // turning happens around this point
 }
 
 // ---- Per frame ----
@@ -126,7 +133,8 @@ Bounds boundsFor(const Hand& h, uint16_t angle) {
 // Turns the hand image to `angle` and draws it into the frame buffer.
 // Pixels in bgColor are skipped, so the hand does not paint a box around itself.
 void blitHand(Hand& h, uint16_t angle) {
-    h.image.pushRotateZoomWithAA(frame, cx, cy, angle * DEG_PER_DECIDEG, 1.0f, 1.0f, bgColor);
+    h.image.pushRotateZoomWithAA(frame, cx - PIXEL_CENTRE, cy - PIXEL_CENTRE,
+                                 angle * DEG_PER_DECIDEG, 1.0f, 1.0f, bgColor);
 }
 
 // Erases one box of the frame buffer back to the background.
@@ -150,8 +158,8 @@ void pushRegion(Bounds b) {
 void begin(LGFX& display, LGFX_Sprite& buffer) {
     screen = &display;
     frame  = &buffer;
-    cx     = display.width()  / 2;
-    cy     = display.height() / 2;
+    cx     = display.width()  / 2.0f;
+    cy     = display.height() / 2.0f;
     radius = display.width()  / 2;
 }
 
