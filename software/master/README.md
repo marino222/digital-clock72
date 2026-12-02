@@ -226,4 +226,5 @@ The same binary works on any array: the layout is a setting, not a build option.
 
 - **NVS writes pause both cores** for a few ms. One frame can be late when a setting changes.
 - **RS485 polarity** of the master board: check it against the slaves once the board exists.
+- **PSRAM on the S3**: the `esp32s3` env does not enable it yet. It needs the exact variant (N8R2 quad, N16R8 octal), set when the board arrives. Without PSRAM the slave image is limited to ~150 KB (gzip), today it is 125 KB.
 - **Several RS485 branches at 72 nodes** are hardware only: one TX pin drives several transceivers. The software knows one bus.

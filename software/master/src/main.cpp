@@ -2,7 +2,8 @@
 //
 // Only connects the modules:
 //   core 0  control task: USB commands -> settings, clock_engine -> mailbox
-//   core 1  Arduino loop(): one frame every 16.7 ms, mailbox -> RS485 and ADDR
+//   core 1  Arduino loop(): one frame every 16.7 ms, mailbox -> RS485 and ADDR.
+//           During a slave update: update_tx instead of the frames
 #include <Arduino.h>
 #include <esp_timer.h>
 #include "addr_tx.h"
@@ -13,6 +14,7 @@
 #include "mailbox.h"
 #include "scheduler.h"
 #include "settings.h"
+#include "update_tx.h"
 #include "usb_cmd.h"
 
 namespace {
@@ -51,6 +53,17 @@ void setup() {
 }
 
 void loop() {
+    // Slave update: only update frames on RS485, no frame timing. ADDR keeps
+    // running: a node rebooted by the update needs its address.
+    if (update_tx::active()) {
+        if (update_tx::tick(millis())) {
+            scheduler::markAll();          // rebooted nodes have no init: everything at once
+            nextFrameUs = micros();
+        }
+        addr_tx::tick(frame.settings, millis());
+        return;
+    }
+
     const uint32_t nowUs = micros();
     if (int32_t(nowUs - nextFrameUs) < 0) return;   // not yet: loop() runs again at once
     nextFrameUs += FRAME_US;                         // fixed steps: no drift

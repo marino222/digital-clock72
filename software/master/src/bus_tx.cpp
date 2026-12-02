@@ -31,4 +31,12 @@ void sendClockUpdate(const protocol::GlobalClockUpdate& update) {
     send(protocol::CMD_CLOCK_UPDATE, protocol::GLOBAL_BROADCAST_ID, &update, sizeof(update));
 }
 
+void sendRaw(const uint8_t* frame, size_t len) {
+    Serial2.write(frame, len);
+}
+
+void flush() {
+    Serial2.flush();
+}
+
 }  // namespace bus_tx

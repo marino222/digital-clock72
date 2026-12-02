@@ -10,7 +10,8 @@ Usage: bus_update.py <firmware.bin> [port]
 
 Only the master is on USB. The port is the one serial port that is not a Pico
 (the debug probe is one). Set upload_port in platformio.ini if there are more.
-For now the master is the ESP32 test master in tests/phase-5.2b-addr-test-master.
+The master is software/master (update_tx). The clock keeps running during the
+upload and stops for the rounds.
 Needs pyserial, which ships with PlatformIO's Python.
 """
 import gzip

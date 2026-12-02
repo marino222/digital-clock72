@@ -2,7 +2,7 @@
 
 #include <math.h>
 #include <string.h>
-#include <esp_timer.h>
+#include <Arduino.h>
 #include "settings.h"
 
 namespace clock_engine {
@@ -33,14 +33,14 @@ mailbox::Curve moveCurve = mailbox::CURVE_LINEAR;
 uint8_t gridWidth  = 0;
 uint8_t gridHeight = 0;
 
-mailbox::Motion motion;   // 14 KB: static, not on the control task's stack
+mailbox::Motion motion;   // 9 KB: static, not on the control task's stack
 
-Segment toAngle(float deg, int64_t startUs, uint32_t ms, mailbox::Curve c) {
-    return {mailbox::SEGMENT_TO_ANGLE, c, mailbox::DIRECTION_SHORTEST, 0, deg, startUs, ms};
+Segment toAngle(float deg, uint32_t startMs, uint32_t ms, mailbox::Curve c) {
+    return {mailbox::SEGMENT_TO_ANGLE, c, mailbox::DIRECTION_SHORTEST, 0, deg, startMs, ms};
 }
 
-Segment atSpeed(float degPerS, int64_t startUs, uint32_t rampMs, mailbox::Curve c) {
-    return {mailbox::SEGMENT_AT_SPEED, c, mailbox::DIRECTION_SHORTEST, 0, degPerS, startUs, rampMs};
+Segment atSpeed(float degPerS, uint32_t startMs, uint32_t rampMs, mailbox::Curve c) {
+    return {mailbox::SEGMENT_AT_SPEED, c, mailbox::DIRECTION_SHORTEST, 0, degPerS, startMs, rampMs};
 }
 
 // Calls fn(x, y, hands of that position) for every grid position.
@@ -62,7 +62,7 @@ void writeLook() {
 // withOffset: first turn every node to its offset, then start turning.
 // Without: only change the speed. The pattern of a running wave stays.
 void buildWave(float speed, uint32_t rampMs, mailbox::Curve c, bool withOffset) {
-    const int64_t now = esp_timer_get_time();
+    const uint32_t now = millis();
     memset(&motion, 0, sizeof(motion));
     forEachPosition([&](uint8_t x, uint8_t y, mailbox::HandMotion* hands) {
         const float offset = fmodf((x + y) * WAVE_STEP_DEG, 360);
@@ -71,7 +71,7 @@ void buildWave(float speed, uint32_t rampMs, mailbox::Curve c, bool withOffset) 
             Segment* s = hands[k].segments;
             if (withOffset) {
                 s[0] = toAngle(offset, now, WAVE_SETTLE_MS, mailbox::CURVE_EASE_IN_OUT);
-                s[1] = atSpeed(speeds[k], now + WAVE_SETTLE_MS * 1000LL, rampMs, c);
+                s[1] = atSpeed(speeds[k], now + WAVE_SETTLE_MS, rampMs, c);
             } else {
                 s[0] = atSpeed(speeds[k], now, rampMs, c);
             }
@@ -82,8 +82,8 @@ void buildWave(float speed, uint32_t rampMs, mailbox::Curve c, bool withOffset) 
 
 // brake: a wave is running. Stop it smoothly first: TO_ANGLE starts from speed 0.
 void buildMove(bool brake) {
-    const int64_t now   = esp_timer_get_time();
-    const int64_t start = brake ? now + BRAKE_MS * 1000LL : now;
+    const uint32_t now   = millis();
+    const uint32_t start = brake ? now + BRAKE_MS : now;
     memset(&motion, 0, sizeof(motion));
     forEachPosition([&](uint8_t, uint8_t, mailbox::HandMotion* hands) {
         for (uint8_t k = 0; k < mailbox::HANDS; k++) {

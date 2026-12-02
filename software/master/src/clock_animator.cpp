@@ -14,7 +14,7 @@ struct Hand {
     float   angle;       // degrees, 0..360
     float   speed;       // degrees per second, + = clockwise. 0 during and after TO_ANGLE
     int8_t  segment;     // index of the running segment, -1 = none yet
-    int64_t delayUs;     // how late the motion arrived: added to every start time
+    int32_t delayMs;     // how late the motion arrived: added to every start time
     // Captured when the running segment started:
     float   fromAngle;   // TO_ANGLE: angle at the start
     float   travel;      // TO_ANGLE: degrees to turn, signed, with direction and extra turns
@@ -65,27 +65,36 @@ float travelFor(const Segment& s, float from) {
     }
 }
 
-// Progress 0..1 of a segment that started at startUs. Duration 0: done at once.
-float progress(const Segment& s, int64_t startUs, int64_t nowUs) {
+// The segments count in ms (millis()), the hands move in µs. Both from esp_timer.
+uint32_t toMs(int64_t us) { return uint32_t(us / 1000); }
+
+// Milliseconds since startMs, with the µs as a fraction for smooth movement.
+// Negative before the start. Correct across the wrap of millis() after 49 days.
+float elapsedMs(uint32_t startMs, int64_t nowUs) {
+    return float(int32_t(toMs(nowUs) - startMs)) + float(nowUs % 1000) / 1000.0f;
+}
+
+// Progress 0..1 of a segment that started at startMs. Duration 0: done at once.
+float progress(const Segment& s, uint32_t startMs, int64_t nowUs) {
     if (s.durationMs == 0) return 1;
-    const float p = float(nowUs - startUs) / (s.durationMs * 1000.0f);
+    const float p = elapsedMs(startMs, nowUs) / float(s.durationMs);
     return p < 1 ? p : 1;
 }
 
 // The segment that runs at nowUs: the last one that has started. -1 if none.
 // Segments are in start order and end at the first SEGMENT_NONE.
-int8_t activeSegment(const mailbox::HandMotion& hm, int64_t delayUs, int64_t nowUs) {
+int8_t activeSegment(const mailbox::HandMotion& hm, int32_t delayMs, int64_t nowUs) {
     int8_t active = -1;
     for (int8_t i = 0; i < mailbox::MAX_SEGMENTS; i++) {
         const Segment& s = hm.segments[i];
-        if (s.kind == mailbox::SEGMENT_NONE || s.startUs + delayUs > nowUs) break;
+        if (s.kind == mailbox::SEGMENT_NONE || elapsedMs(s.startMs + delayMs, nowUs) < 0) break;
         active = i;
     }
     return active;
 }
 
 void stepHand(Hand& h, const mailbox::HandMotion& hm, int64_t nowUs, float dt) {
-    const int8_t active = activeSegment(hm, h.delayUs, nowUs);
+    const int8_t active = activeSegment(hm, h.delayMs, nowUs);
 
     // A new segment starts from wherever the hand is now.
     if (active != h.segment) {
@@ -104,7 +113,7 @@ void stepHand(Hand& h, const mailbox::HandMotion& hm, int64_t nowUs, float dt) {
     }
 
     const Segment& s = hm.segments[active];
-    const float    p = curve(s.curve, progress(s, s.startUs + h.delayUs, nowUs));
+    const float    p = curve(s.curve, progress(s, s.startMs + h.delayMs, nowUs));
     if (s.kind == mailbox::SEGMENT_TO_ANGLE) {
         h.speed = 0;
         h.angle = wrap(h.fromAngle + h.travel * p);
@@ -133,8 +142,8 @@ void setMotion(const mailbox::Motion& m, int64_t nowUs) {
             const Segment& first = m.hands[i][k].segments[0];
             h.segment = -1;
             // Late: shift the whole plan of this hand, so its steps keep their spacing.
-            const bool late = first.kind != mailbox::SEGMENT_NONE && first.startUs < nowUs;
-            h.delayUs = late ? nowUs - first.startUs : 0;
+            const int32_t lateMs = int32_t(toMs(nowUs) - first.startMs);
+            h.delayMs = (first.kind != mailbox::SEGMENT_NONE && lateMs > 0) ? lateMs : 0;
         }
     }
 }

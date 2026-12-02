@@ -5,6 +5,7 @@
 #include <string.h>
 #include "clock_engine.h"
 #include "settings.h"
+#include "update_tx.h"
 
 namespace usb_cmd {
 
@@ -16,6 +17,14 @@ constexpr size_t MAX_LINE = 200;
 char   line[MAX_LINE + 1];
 size_t lineLen  = 0;
 bool   overflow = false;   // the current line is too long: ignored up to its end
+
+// Slave update ("u"). From "ready" to "done" every other command gets "busy".
+constexpr uint32_t UPLOAD_TIMEOUT_MS = 2000;   // no byte from the PC for this long: give up
+bool              updating    = false;         // between "ready" and "done"
+bool              receiving   = false;         // the image bytes are coming in
+uint32_t          expectedCrc = 0;
+uint32_t          lastByteMs  = 0;
+update_tx::Status shown{};                     // the last status a reply line was printed for
 
 // Reads a whole number 0..255. False if `text` is missing or not such a number.
 bool parseByte(const char* text, uint8_t* out) {
@@ -131,6 +140,69 @@ void cmdMove() {
     replyOk(clock_engine::move(deg1, deg2, ms, curve));
 }
 
+// "u <size> <crc>": reserves the image and switches poll() to raw bytes.
+void cmdUpdate() {
+    char* end;
+    const char* sizeText = next();
+    const char* crcText  = next();
+    if (sizeText == nullptr || crcText == nullptr) { Serial.println("error syntax"); return; }
+    const unsigned long size = strtoul(sizeText, &end, 10);
+    if (*end != '\0') { Serial.println("error syntax"); return; }
+    const unsigned long crc = strtoul(crcText, &end, 16);
+    if (*end != '\0') { Serial.println("error syntax"); return; }
+
+    switch (update_tx::prepare(uint32_t(size))) {
+        case update_tx::OK:         break;
+        case update_tx::ERR_SIZE:   Serial.println("error size");   return;
+        case update_tx::ERR_MEMORY: Serial.println("error memory"); return;
+        default:                    Serial.println("busy");         return;
+    }
+    updating    = true;
+    receiving   = true;
+    expectedCrc = uint32_t(crc);
+    lastByteMs  = millis();
+    shown       = update_tx::status();
+    Serial.println("ready");   // the PC sends the bytes after this
+}
+
+// Reads image bytes until the image is complete or the PC goes silent.
+void receiveImage() {
+    uint8_t buf[256];
+    while (Serial.available() > 0 && update_tx::missing() > 0) {
+        const size_t n = Serial.readBytes(buf, min(size_t(Serial.available()), sizeof(buf)));
+        update_tx::write(buf, n);
+        lastByteMs = millis();
+    }
+    if (update_tx::missing() == 0) {
+        receiving = false;
+        if (update_tx::finish(expectedCrc) == update_tx::OK) {
+            Serial.println("crc ok");
+        } else {
+            Serial.println("error crc");
+            updating = false;
+        }
+        shown = {update_tx::PHASE_RECEIVING, 0};   // so "round 1/3" follows
+    } else if (millis() - lastByteMs > UPLOAD_TIMEOUT_MS) {
+        update_tx::cancel();
+        Serial.println("error timeout");
+        receiving = false;
+        updating  = false;
+    }
+}
+
+// One reply line for every step core 1 takes: rounds, install, done.
+void reportProgress() {
+    const update_tx::Status s = update_tx::status();
+    if (s.phase == shown.phase && s.round == shown.round) return;
+    shown = s;
+    switch (s.phase) {
+        case update_tx::PHASE_ROUNDS:  Serial.printf("round %u/%u\n", s.round, update_tx::ROUNDS); break;
+        case update_tx::PHASE_INSTALL: Serial.println("install"); break;
+        case update_tx::PHASE_IDLE:    Serial.println("done"); updating = false; break;
+        default: break;   // PHASE_WAIT: silence, the result stays on the wall
+    }
+}
+
 // rotation, brightness, repeat: one number each.
 void cmdNumber(settings::Result (*set)(uint8_t)) {
     uint8_t value;
@@ -156,6 +228,7 @@ void cmdInfo() {
 void runLine(char* text) {
     const char* cmd = strtok(text, " ");
     if (cmd == nullptr) return;   // empty line: no reply
+    if (updating) { Serial.println("busy"); return; }
 
     if      (strcmp(cmd, "layout") == 0)     cmdLayout();
     else if (strcmp(cmd, "orient") == 0)     cmdOrient();
@@ -165,16 +238,24 @@ void runLine(char* text) {
     else if (strcmp(cmd, "info") == 0)       cmdInfo();
     else if (strcmp(cmd, "wave") == 0)       cmdWave();
     else if (strcmp(cmd, "move") == 0)       cmdMove();
+    else if (strcmp(cmd, "u") == 0)          cmdUpdate();
     else                                     Serial.println("error unknown command");
 }
 
 }  // namespace
 
 void begin() {
+    // The default receive buffer (256 B) holds 22 ms of the image at 115200.
+    // poll() reads every 1 ms, so it is enough: the RAM goes to the image.
     Serial.begin(115200);
 }
 
 void poll() {
+    if (receiving) {
+        receiveImage();
+        return;
+    }
+    if (updating) reportProgress();
     while (Serial.available() > 0) {
         const char c = char(Serial.read());
         if (c == '\r') continue;               // Windows line ends

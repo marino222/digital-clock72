@@ -22,4 +22,11 @@ void sendClockUpdate(const protocol::GlobalClockUpdate& update);
 // The same signature as scheduler::SendFn.
 void send(protocol::CommandType cmd, uint8_t target, const void* payload, size_t payloadLen);
 
+// A finished frame as it is, without a sequence number. For update_tx: update
+// frames have their own frozen format (protocol.h, FIRMWARE UPDATE).
+void sendRaw(const uint8_t* frame, size_t len);
+
+// Waits until every byte is on the wire.
+void flush();
+
 }  // namespace bus_tx

@@ -1339,3 +1339,53 @@ Run on 2026-12-02. Passed. Unit tests: 22 of 22.
 **Finding: hands not centred on each other.** At 3 and 9 o'clock the top edges of both hands were flush, and the overlap was wide at the bottom. Cause in the slave's `clock_face`: LovyanGFX takes the pivot and the target as pixel centres, the code passed them measured from the edge. Each hand sat 0.5 px beside its axis, so two hands pointing in opposite directions were 1 px apart. Fixed in the slave. It goes onto the nodes with the first bus update from the real master (slice 4).
 
 </details>
+
+<details id="master-slice-4">
+<summary><strong>5.2b Master slice 4: firmware update of the slaves</strong></summary>
+
+### Objective
+
+The real master updates all slaves over RS485, as the test master did in [the bus update test](#update). Done before slice 3, so the hand fix from [slice 2](#master-slice-2) reaches the nodes. This tests:
+
+- `update_tx`: the image in 4 KB heap blocks, the CRC check, 3 rounds, install, 10 s wait
+- `usb_cmd`: `u <size> <crc>` with the same reply lines as the test master, so `bus_update.py` is unchanged
+- the clock keeps running during the upload over USB
+- after the update every node gets its state at once
+
+Same board, wiring and slaves as [slice 1](#master-slice-1).
+
+### How to test
+
+```
+pio run -d software/master -e esp32dev -t upload
+pio run -d software/slave -e bus -t upload
+```
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | `-e bus` | Update screen with progress bar on all 4, 3 rounds, "ready" |
+| 2 | After the install | "..." with the new version |
+| 3 | After 10 s | Clock on all 4 |
+| 4 | `move 90 270 1000 ease` | Both hands centred on each other: the orange hand sticks out the same above and below the white one |
+
+### Results
+
+Run on 2026-12-02. Passed.
+
+| # | Result |
+|---|---|
+| 1 | ✅ all 4 |
+| 2 | ✅ new version on all 4 |
+| 3 | ✅ |
+| 4 | ✅ centred |
+
+| Measurement | Value |
+|---|---|
+| Image | 205,448 B, gzip 125,219 B |
+| Upload over USB | 11 s, CRC32 ok |
+| One round | 8.7 s |
+| Whole update, `u` to `done` | 49 s, the same as the test master |
+
+**Memory on the classic ESP32.** The first try ended with `error memory`: the master could reserve only 120 KB for the 125 KB image. Measured with `u <size> 0`, which reserves the blocks and frees them after the 2 s timeout. Two changes freed 16 KB: a segment's start time is now a 32-bit ms counter (16 B per segment instead of 24 B, the motion exists 3 times), and the USB receive buffer is back to the default 256 B. Now 136 KB fit. The ESP32-S3 with PSRAM has no such limit.
+
+</details>

@@ -10,7 +10,8 @@
 // always starts where the hands are: a hand never jumps.
 //
 // Does not decide anything and never reads the clock: the time comes in as
-// nowUs, the same esp_timer clock that the segments' start times use.
+// nowUs (esp_timer). The segments' start times use millis(), which is the
+// same clock in ms.
 
 namespace clock_animator {
 

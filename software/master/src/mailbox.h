@@ -100,7 +100,7 @@ enum Direction : uint8_t {
     DIRECTION_CCW      = 2
 };
 
-// One step of one hand. Starts from wherever the hand is at startUs.
+// One step of one hand. Starts from wherever the hand is at startMs.
 // A segment that starts while the one before is still running cuts it off there.
 // SEGMENT_TO_ANGLE starts from speed 0: after a spin, put a short AT_SPEED 0
 // ramp in front of it, or the hand brakes hard.
@@ -110,17 +110,19 @@ struct Segment {
     Direction   direction;   // SEGMENT_TO_ANGLE only
     uint8_t     extraTurns;  // SEGMENT_TO_ANGLE only: full turns on top of the way to the target
     float       value;       // degrees, or degrees per second (see SegmentKind)
-    int64_t     startUs;     // absolute: esp_timer_get_time(), the same clock on both cores
+    uint32_t    startMs;     // absolute: millis(), the same clock on both cores. Wraps after
+                             // 49 days: compare as int32_t(now - startMs), valid within 24 days
     uint32_t    durationMs;  // 0 = at once
 };
+static_assert(sizeof(Segment) == 16, "Segment: 16 bytes, no padding. The motion exists 3 times");
 
-// The segments of one hand, in order of startUs. After the last one the hand
+// The segments of one hand, in order of startMs. After the last one the hand
 // stays at its angle (TO_ANGLE) or keeps its speed (AT_SPEED).
 struct HandMotion {
     Segment segments[MAX_SEGMENTS];
 };
 
-// The whole motion, ~14 KB. A new motion starts from the current angles,
+// The whole motion, ~9 KB. A new motion starts from the current angles,
 // so it never makes a hand jump. Indexed like State::grid.
 struct Motion {
     HandMotion hands[MAX_GRID][HANDS];
@@ -170,7 +172,7 @@ void setDiagMode(GridPos pos, uint8_t mode);
 
 // Copies only the changed parts into `copy`, which core 1 keeps from frame to
 // frame, and clears the change marks. Holds the lock for a few µs, up to
-// ~0.1 ms when the motion changed.
+// ~0.05 ms when the motion changed.
 Changes take(State& copy);
 
 }  // namespace mailbox

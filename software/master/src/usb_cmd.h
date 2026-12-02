@@ -21,6 +21,15 @@
 // curve are optional: without them a change happens at once.
 //   wave 90 [ms curve]      wave test pattern, hand 1 at 90 degrees/s. wave 0 stops
 //   move 90 180 [ms curve]  all hands to 90 and 180 degrees
+//
+// Slice 4: the slave update. Sent by software/slave/tools/bus_update.py.
+//   u <size> <crc>          replies "ready", then reads <size> raw bytes (the
+//                           gzip image). No byte for 2 s: "error timeout".
+//                           Then "crc ok", "round 1/3" .. "round 3/3",
+//                           "install", "done". Errors: "error size",
+//                           "error memory", "error crc".
+// From "ready" to "done" every other command gets "busy". The clock keeps
+// running during the upload and stops for the rounds, the install and the wait.
 
 namespace usb_cmd {
 
