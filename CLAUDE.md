@@ -57,6 +57,7 @@ Applies to all docs, READMEs, code comments and replies.
 
 ## Where docs go
 - System power (PSU, rows, wiring, brightness): power/README.md.
-- Power path and backlight on one board: pcb/README.md.
+- Power path and backlight on one board: that board's README (pcb/<board>/README.md).
+- Bus connector pinout, shared by all boards: pcb/README.md.
 - Raw measurements and test results: tests/README.md.
-- Ideas for the next PCB revision: pcb/README.md, "Known issues and ideas for revision 2".
+- Ideas for the next PCB revision: the current board's README, "Known issues".

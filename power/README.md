@@ -1,6 +1,6 @@
 # Power Supply
 
-This page describes how the 72 nodes are powered: the supply, the wiring and what voltage reaches each node. The power path on a single board (diodes, LDO) is described in the [PCB README](/pcb/README.md#power-supply).
+This page describes how the 72 nodes are powered: the supply, the wiring and what voltage reaches each node. The power path on a single board (diodes, LDO) is described in the [PCB README](/pcb/node-pcb/README.md#power-supply).
 
 ## Power per node
 
@@ -31,7 +31,7 @@ A 5 V PSU with 8–10 A leaves enough margin. One row stays far below the 2 A th
 
 ## Voltage at the last node
 
-Every node needs at least **3.7 V** on the bus, otherwise its 3.3 V regulator can't keep up ([PCB README](/pcb/README.md#how-much-input-voltage-does-one-board-need)).
+Every node needs at least **3.7 V** on the bus, otherwise its 3.3 V regulator can't keep up ([PCB README](/pcb/node-pcb/README.md#how-much-input-voltage-does-one-board-need)).
 
 The resistances were measured on a chain of 4 nodes ([tests](/tests/README.md), section M):
 

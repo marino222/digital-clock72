@@ -90,7 +90,7 @@ Because every node hears the same packet at the same time, the array stays in sy
 | [`software/`](software/README.md) | C++ (PlatformIO) | Base principles for master and slave, shared RS485 protocol | Principles defined |
 | [`software/master/`](software/master/README.md) | C++ (PlatformIO), ESP32-S3 | Global logic, time sync, animations, games, web UI, RS485 broadcast | Platform chosen, not started |
 | [`software/slave/`](software/slave/README.md) | C++ (PlatformIO), RP2040 | Framebuffer + SPI/DMA rendering, RS485 receive, auto-addressing | Test firmware in `tests/` |
-| [`pcb/`](pcb/README.md) | KiCad | Node board: RP2040, display connector, RS485, power, USB-C/SWD | v1.0 built and verified |
+| [`pcb/`](pcb/README.md) | KiCad | Node boards (RP2040, display connector, RS485, power) and connector PCB | v1 built and verified, revision 2 (cluster of 3) in design |
 | [`mechanical/`](mechanical/README.md) | Onshape | Brackets, front plate, PCB outline constraints | 2×2 prototype in progress |
 | [`power/`](power/README.md) | — | Power supply and wiring, based on measured values | Measured, wiring defined |
 | [`tests/`](tests/README.md) | — | Test procedures and results, one section per phase | Ongoing |

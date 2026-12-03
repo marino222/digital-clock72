@@ -471,7 +471,7 @@ The steady-state clock run matches the master's 60 Hz TX rate, with render times
 
 ### Objective
 
-Bring up the first prototype boards step by step and record the results. The design itself is documented in the [PCB README](/pcb/README.md).
+Bring up the first prototype boards step by step and record the results. The design itself is documented in the [node PCB v1 README](/pcb/node-pcb/README.md).
 
 Work through the steps in order, on one board first. If a step fails, stop and find the cause before continuing. Number the boards (1–5) with a marker so the results can be traced back to a board.
 
@@ -731,7 +731,7 @@ xychart-beta
 
 Close to linear: I ≈ 34 mA + 0.43 mA per % backlight, within ±2 mA of every point. The last step (75 → 100 %) adds a little less than the others. With the CPU busy, add 8 mA.
 
-The estimate of 100 mA per node in the [PCB README](/pcb/README.md#how-much-is-left-at-the-last-board) holds with margin. The backlight is the main load (half of the worst case), and the CPU adds little. Worst case for 72 nodes: 72 × 84 mA ≈ 6.1 A ≈ 30 W. One row of 6: ≈ 0.5 A, well within the 2 A connector budget.
+The estimate of 100 mA per node in the [PCB README](/pcb/node-pcb/README.md#how-much-is-left-at-the-last-board) holds with margin. The backlight is the main load (half of the worst case), and the CPU adds little. Worst case for 72 nodes: 72 × 84 mA ≈ 6.1 A ≈ 30 W. One row of 6: ≈ 0.5 A, well within the 2 A connector budget.
 
 **M. Power of a 4-node chain**
 

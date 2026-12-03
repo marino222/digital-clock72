@@ -1,5 +1,6 @@
-# Node PCB
+# Node PCB v1
 
+> **Revision 1, frozen.** Built and verified ([tests](/tests/README.md#pcb-prototype-design)). New orders use the cluster PCB (phase 5.3). The 2×2 development rig runs on this board with the same slave firmware. All boards and the shared bus pinout: [PCB overview](../README.md).
 
 Each pixel node is one self contained board carrying one microcontroller and one round LCD, wired to its neighbors over a shared bus. The full array is this same board built N times, with a target of 72 nodes. This README describes one of the nodes.
 
@@ -169,19 +170,7 @@ This follows the layout guidelines in the chip's [datasheet](/docs/datasheets/th
 
 ![Schematic daisy chain connector](/docs/images/schematic-connector.png)
 
-Boards are linked with 8-pin JST GH connectors (BM08B-GHS-TBT), one in (J3) and one out (J2). 
-
-The eight lines are allocated as follows:
-
-| Pins | Net | Notes |
-| --- | --- | --- |
-| 1, 4 | GND | Split across two pins |
-| 2, 3 | +5V (VBUS) | Split across two pins |
-| 5, 6 | RS485_A / RS485_B | Passed straight through |
-| 7 | ADDR | Point to point, for auto-addressing |
-| 8 | SPARE | Point to point, reserved |
-
-Power and ground each get two pins on purpose. The GH series is rated for 1.0 A per contact with AWG #26 wire, so doubling up gives a comfortable 2 A budget.
+Boards are linked with 8-pin JST GH connectors (BM08B-GHS-TBT), one in (J3) and one out (J2). The pinout is shared by all boards and described in the [PCB overview](../README.md#bus-connector).
 
 The last two lines are wired differently from the rest. Power, ground and the RS485 pair passed straight through the board, `ADDR` and `SPARE` are not. `ADDR_IN`/`SPARE_IN` on J3 and `ADDR_OUT`/`SPARE_OUT` on J2 are four separate nets going to four separate GPIOs. `ADDR` is used for the auto adressing feature. `SPARE` is the same arrangement with nothing assigned to it yet, wired up proactively so a future feature can use it without a board change. `ADDR` and `SPARE` are directly wired to the MCU's GPIO pins, which could in theory be damaged by too large current delivery. Therefore, four 1 kΩ resistors are wired in series.
 
@@ -268,7 +257,7 @@ A 4-layer board was chosen over a 2-layer one. The RP2040 needs a lot of short, 
 
 ### Component Placement
 
-Placement follows the blocks from the [schematic](/pcb/schematic.pdf). The image below tries to classify each area of the pcb.
+Placement follows the blocks from the [schematic](/pcb/node-pcb/schematic.pdf). The image below tries to classify each area of the pcb.
 
 <p align="center">
   <img src="/docs/images/pcb-layout-description.png" alt="Top view of the layout with the functional blocks outlined" width="520">
@@ -301,14 +290,14 @@ These two main design principles were followed:
 
 **Schematic review with AI.** The schematic was run through [traceformer.io](https://traceformer.io), an AI based design review tool, to look for electrical mistakes.
 
-**DRC inside KiCad.** KiCad's own defaults say nothing about what the fab can actually build, so the board is checked against [`node-pcb.kicad_dru`](node-pcb/node-pcb.kicad_dru). That file is a ruleset generated from JLCPCB's published [capabilities](https://jlcpcb.com/capabilities/pcb-capabilities), taken from [kicad-druid](https://github.com/Cimos/kicad-druid) in the `4L-1oz` variant matching this order (4 layer, 1 oz outer / 0.5 oz inner).
+**DRC inside KiCad.** KiCad's own defaults say nothing about what the fab can actually build, so the board is checked against [`node-pcb.kicad_dru`](node-pcb.kicad_dru). That file is a ruleset generated from JLCPCB's published [capabilities](https://jlcpcb.com/capabilities/pcb-capabilities), taken from [kicad-druid](https://github.com/Cimos/kicad-druid) in the `4L-1oz` variant matching this order (4 layer, 1 oz outer / 0.5 oz inner).
 
 **JLCPCB DFM analysis** The exported gerbers were additionally run through JLCPCB's DFM analysis tool. It reviews the actual production files against their process and catches what a rules file cannot, such as silkscreen over pads or solder mask slivers.
 
 
 ## Manufacturing
 
-The boards are made and assembled by JLCPCB. Everything needed for an order is in [`node-pcb/jlcpcb/production_files/`](node-pcb/jlcpcb/production_files/):
+The boards are made and assembled by JLCPCB. Everything needed for an order is in [`jlcpcb/production_files/`](jlcpcb/production_files/):
 
 | File | Upload as |
 | --- | --- |
@@ -349,4 +338,4 @@ Everything still to do on the PCB, collected until the next order. Test numbers 
 | How many of the 12 branches actually need their 120 Ω termination jumper bridged | — |
 | Baud rate vs. max bus length for the largest planned install | — |
 
-See the root [README.md](../README.md) for full system context.
+See the root [README.md](/README.md) for full system context.
