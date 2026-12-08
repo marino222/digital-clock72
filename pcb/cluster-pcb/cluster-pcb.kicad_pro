@@ -1068,7 +1068,7 @@
           "group_by": false,
           "label": "manufacturer_pn",
           "name": "manufacturer_pn",
-          "show": false
+          "show": true
         },
         {
           "group_by": false,

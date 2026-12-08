@@ -3,7 +3,7 @@
 	(generator "eeschema")
 	(generator_version "10.0")
 	(uuid "8c0b3d8b-46d3-4173-ab1e-a61765f77d61")
-	(paper "A4")
+	(paper "A3")
 	(title_block
 		(title "Digital Clock 72 Cluster PCB")
 		(date "2026-09-11")
@@ -3117,6 +3117,171 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "JLCPCB:2060-452_998-404"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "2060-452/998-404"
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "EasyEDA:CONN-SMD_2060-452"
+				(at 0 -8.89 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/datasheet/C2765055.pdf"
+				(at 0 -11.43 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "WAGO(万可)"
+				(at 0 -13.97 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "2060-452/998-404"
+				(at 0 -16.51 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "LCSC Part" "C2765055"
+				(at 0 -19.05 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "Screw terminal"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "2060-452_998-404_0_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 3.81 -3.81)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(circle
+					(center 0 2.54)
+					(radius 0.38)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 1.27 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 -1.27 0)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "JLCPCB:ABM8-272-T3_C20625731"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -3914,318 +4079,6 @@
 						)
 					)
 					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "JLCPCB:BM08B-GHS-TBT"
-			(pin_numbers
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "CN"
-				(at 0 19.05 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "BM08B-GHS-TBT"
-				(at 0 -19.05 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "EasyEDA:CONN-SMD_BM08B-GHS-TBT-LF-SN"
-				(at 0 -21.59 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://lcsc.com/product-detail/Wire-To-Board-Wire-To-Wire-Connector_JST-Sales-America-BM08B-GHS-TBT-LF-SN_C133062.html"
-				(at 0 -24.13 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer" "JST"
-				(at 0 -26.67 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "MPN" "BM08B-GHS-TBT(LF)(SN)"
-				(at 0 -29.21 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "LCSC Part" "C133062"
-				(at 0 -31.75 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "Wire To Board / Wire To Wire Connector"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "BM08B-GHS-TBT_0_1"
-				(rectangle
-					(start -1.27 11.43)
-					(end 5.08 -11.43)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(circle
-					(center 0 10.16)
-					(radius 0.38)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at -3.81 8.89 0)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -3.81 6.35 0)
-					(length 2.54)
-					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -3.81 3.81 0)
-					(length 2.54)
-					(name "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -3.81 1.27 0)
-					(length 2.54)
-					(name "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -3.81 -1.27 0)
-					(length 2.54)
-					(name "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -3.81 -3.81 0)
-					(length 2.54)
-					(name "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -3.81 -6.35 0)
-					(length 2.54)
-					(name "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -3.81 -8.89 0)
-					(length 2.54)
-					(name "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 -13.97 90)
-					(length 2.54)
-					(name "9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 13.97 270)
-					(length 2.54)
-					(name "10"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "10"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6494,6 +6347,470 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "JLCPCB:SH-SM08B-GHS-TB"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "CN"
+				(at 0 19.05 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SH-SM08B-GHS-TB"
+				(at 0 -19.05 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "JLCPCB:CONN-SMD_SH-SM08B-GHS-TB"
+				(at 0 -21.59 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/datasheet/C42376901.pdf"
+				(at 0 -24.13 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "SHOU HAN(首韩)"
+				(at 0 -26.67 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "SH-SM08B-GHS-TB(LF)(SN)"
+				(at 0 -29.21 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "LCSC Part" "C42376901"
+				(at 0 -31.75 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SH-SM08B-GHS-TB_0_1"
+				(rectangle
+					(start -1.27 11.43)
+					(end 3.81 -11.43)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(circle
+					(center 0 10.16)
+					(radius 0.38)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 8.89 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 6.35 0)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 3.81 0)
+					(length 2.54)
+					(name "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 1.27 0)
+					(length 2.54)
+					(name "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 -1.27 0)
+					(length 2.54)
+					(name "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 -3.81 0)
+					(length 2.54)
+					(name "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 -6.35 0)
+					(length 2.54)
+					(name "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 -8.89 0)
+					(length 2.54)
+					(name "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at 2.54 -13.97 90)
+					(length 2.54)
+					(name "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at 2.54 13.97 270)
+					(length 2.54)
+					(name "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "JLCPCB:SMD1206B110TFT"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SMD1206B110TFT"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "EasyEDA:F1206"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://lcsc.com/product-detail/Others_Brightking-Elec-TAIWAN-SMD1206B110TFT_C269119.html"
+				(at 0 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Brightking(君耀电子)"
+				(at 0 -12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "SMD1206B110TFT"
+				(at 0 -15.24 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "LCSC Part" "C269119"
+				(at 0 -17.78 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "Resettable Fuses"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SMD1206B110TFT_0_1"
+				(rectangle
+					(start -2.54 1.02)
+					(end 2.54 -1.02)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 0) (xy 2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin unspecified line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "JLCPCB:TS-1187A-B-A-B"
 			(pin_names
 				(hide yes)
@@ -7471,6 +7788,304 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "SH-SM08B-GHS-TB_1"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "CN"
+				(at 0 19.05 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SH-SM08B-GHS-TB"
+				(at 0 -19.05 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "JLCPCB:CONN-SMD_SH-SM08B-GHS-TB"
+				(at 0 -21.59 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/datasheet/C42376901.pdf"
+				(at 0 -24.13 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "SHOU HAN(首韩)"
+				(at 0 -26.67 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "SH-SM08B-GHS-TB(LF)(SN)"
+				(at 0 -29.21 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "LCSC Part" "C42376901"
+				(at 0 -31.75 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SH-SM08B-GHS-TB_1_0_1"
+				(rectangle
+					(start -1.27 11.43)
+					(end 3.81 -11.43)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(circle
+					(center 0 10.16)
+					(radius 0.38)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 8.89 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 6.35 0)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 3.81 0)
+					(length 2.54)
+					(name "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 1.27 0)
+					(length 2.54)
+					(name "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 -1.27 0)
+					(length 2.54)
+					(name "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 -3.81 0)
+					(length 2.54)
+					(name "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 -6.35 0)
+					(length 2.54)
+					(name "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -3.81 -8.89 0)
+					(length 2.54)
+					(name "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at 2.54 -13.97 90)
+					(length 2.54)
+					(name "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at 2.54 13.97 270)
+					(length 2.54)
+					(name "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "cluster-pcb:PWR_LOCAL"
 			(power local)
 			(pin_numbers
@@ -7980,6 +8595,28 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "Power trunk, AWG 18, from row start to row start.\nJ8 = in (master or previous row), J9 = out (next row).\nJ8 to J9 carries all rows behind it (up to 6 A): wide copper.\nF1 feeds only this row: a short trips this row, not the clock."
+		(exclude_from_sim no)
+		(at 290.83 109.22 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2a4eb0d7-1705-4e4a-83b9-1c06ff0fb9cd")
+	)
+	(text "Receive only, never send:\nDE low = driver off, \nRE low = receiver on."
+		(exclude_from_sim no)
+		(at 135.636 136.144 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "437fa936-af99-4e0e-ac40-51acdfd317c8")
+	)
 	(text "Daisy chain connector\n"
 		(exclude_from_sim no)
 		(at 180.086 29.972 0)
@@ -7993,6 +8630,31 @@
 			(justify left bottom)
 		)
 		(uuid "663a514f-6bce-47e6-a23b-1a705d60650a")
+	)
+	(text "J6 = trunk in, J7 = trunk out: T-junction to the next row start.\nPinout as J3/J2, numbering mirrored the same way.\n5V is not connected: it would add up over all rows."
+		(exclude_from_sim no)
+		(at 290.83 39.624 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "68c444a3-dfae-472b-bc8d-8c77c9f71761")
+	)
+	(text "Trunk connector (row start)"
+		(exclude_from_sim no)
+		(at 313.69 29.972 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 132 132 132 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "86e02b4e-8ae8-45b7-b078-f23b8d900461")
 	)
 	(text "RS485"
 		(exclude_from_sim no)
@@ -8019,6 +8681,20 @@
 		)
 		(uuid "a5eab553-69d2-421d-943e-a6591fae162a")
 	)
+	(text "Row power"
+		(exclude_from_sim no)
+		(at 333.756 98.044 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(thickness 0.508)
+				(bold yes)
+				(color 132 132 132 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "c63fd9dd-4f79-44f3-ad51-17ac5fa9bb77")
+	)
 	(text "Note: The pin numbering of the connectors are flipped,\nbecause the footprints are mirrored in the layout.\nThis is intentional."
 		(exclude_from_sim no)
 		(at 134.112 39.624 0)
@@ -8032,7 +8708,7 @@
 	)
 	(text "Use at least two vias for VCC and ground connections of \ndecoupling capacitors."
 		(exclude_from_sim no)
-		(at 140.462 129.032 0)
+		(at 142.24 123.444 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8054,16 +8730,16 @@
 		(uuid "1723761f-0f9c-48da-a473-54430f4728ed")
 	)
 	(junction
+		(at 330.2 55.88)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "205dc5fd-18e7-49b0-b052-0121de568cad")
+	)
+	(junction
 		(at 186.69 50.8)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "25ca0f1d-ab48-4721-8aa9-299b19d3cad0")
-	)
-	(junction
-		(at 161.29 143.51)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "2b0c40e5-a45c-4823-827e-46ae0f540096")
 	)
 	(junction
 		(at 186.69 63.5)
@@ -8072,16 +8748,22 @@
 		(uuid "2bddde20-ac3f-45ab-9e03-297ba108c298")
 	)
 	(junction
-		(at 166.37 156.21)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "300567eb-7fae-44f0-8686-59fb5a1b2225")
-	)
-	(junction
 		(at 190.5 50.8)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "5e89d3a6-bf82-407c-9b31-cf453fe8693f")
+	)
+	(junction
+		(at 330.2 63.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7995ba4e-528c-4911-bbea-fed3cbb51ab5")
+	)
+	(junction
+		(at 318.77 133.35)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7997fdb1-7ea2-457c-9742-8b6ec6e173ec")
 	)
 	(junction
 		(at 204.47 58.42)
@@ -8102,12 +8784,6 @@
 		(uuid "9f8cd618-ddee-4a14-9283-bb71fe4fb43f")
 	)
 	(junction
-		(at 170.18 140.97)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "a845b73c-c163-430d-8015-c76bf4b990e6")
-	)
-	(junction
 		(at 200.66 124.46)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -8125,9 +8801,19 @@
 		(color 0 0 0 0)
 		(uuid "bb913735-01b1-46fe-a57d-9f7658e5058c")
 	)
+	(junction
+		(at 160.02 142.24)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f9d1f920-a7f8-4e8c-897f-49dfdb1efac6")
+	)
 	(no_connect
 		(at 38.1 97.79)
 		(uuid "004f8113-04f1-48cb-ae0b-f91f4b953e0e")
+	)
+	(no_connect
+		(at 369.57 73.66)
+		(uuid "26ae66d4-7125-4e36-b9ee-8c3289e56f88")
 	)
 	(no_connect
 		(at 38.1 87.63)
@@ -8138,12 +8824,20 @@
 		(uuid "2f33fd4b-fe32-4fd0-8ae8-a02e0ab3f4f9")
 	)
 	(no_connect
+		(at 369.57 58.42)
+		(uuid "3aed971c-ca60-46b4-9cb9-d0d207fe8875")
+	)
+	(no_connect
 		(at 168.91 73.66)
 		(uuid "5f371f3b-00e1-41b6-a6c3-1c4975ade795")
 	)
 	(no_connect
 		(at 104.14 87.63)
 		(uuid "6c75f6bf-47aa-4757-9799-13fd1c8ba767")
+	)
+	(no_connect
+		(at 369.57 60.96)
+		(uuid "787eb70b-2030-4b99-bb60-769507684929")
 	)
 	(no_connect
 		(at 38.1 138.43)
@@ -8154,8 +8848,30 @@
 		(uuid "c6ce9924-0b28-417d-b08c-c3ce3d68c1bd")
 	)
 	(no_connect
+		(at 308.61 60.96)
+		(uuid "dc7ad583-2886-479c-8340-4847c9c18f5e")
+	)
+	(no_connect
+		(at 308.61 73.66)
+		(uuid "e1eaebd1-d2d0-4457-b974-e7ef698f4450")
+	)
+	(no_connect
 		(at 38.1 148.59)
 		(uuid "e9936e6a-2767-4622-a404-f7f5cded50a8")
+	)
+	(no_connect
+		(at 308.61 58.42)
+		(uuid "f93f83ec-3c38-454c-9300-191e204476ea")
+	)
+	(wire
+		(pts
+			(xy 316.23 133.35) (xy 326.39 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "068ace2c-66c8-47c0-8ddc-b233f5c55e8a")
 	)
 	(wire
 		(pts
@@ -8166,6 +8882,16 @@
 			(type default)
 		)
 		(uuid "08c847aa-b922-464b-b93b-7442dc43efa1")
+	)
+	(wire
+		(pts
+			(xy 308.61 63.5) (xy 369.57 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0b8be1ef-ac4b-4d95-9166-2147472ed26a")
 	)
 	(wire
 		(pts
@@ -8229,6 +8955,16 @@
 	)
 	(wire
 		(pts
+			(xy 172.72 146.05) (xy 170.18 146.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "22a1c47b-fe35-485d-bf31-ae731c50eef1")
+	)
+	(wire
+		(pts
 			(xy 45.72 133.35) (xy 38.1 133.35)
 		)
 		(stroke
@@ -8259,6 +8995,16 @@
 	)
 	(wire
 		(pts
+			(xy 313.69 121.92) (xy 309.88 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "32bfafbb-375d-4ea7-a719-c8595c31a1e6")
+	)
+	(wire
+		(pts
 			(xy 210.82 135.89) (xy 219.71 135.89)
 		)
 		(stroke
@@ -8269,6 +9015,16 @@
 	)
 	(wire
 		(pts
+			(xy 308.61 66.04) (xy 369.57 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "331f62b4-9d67-4292-a4af-b621139da8fb")
+	)
+	(wire
+		(pts
 			(xy 185.42 118.11) (xy 200.66 118.11)
 		)
 		(stroke
@@ -8276,6 +9032,16 @@
 			(type default)
 		)
 		(uuid "3a6ceb93-db8c-41b6-8be5-8720318e6489")
+	)
+	(wire
+		(pts
+			(xy 172.72 143.51) (xy 190.5 143.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3ce61cd4-85bd-45c7-ab88-20435ed36227")
 	)
 	(wire
 		(pts
@@ -8299,6 +9065,26 @@
 	)
 	(wire
 		(pts
+			(xy 172.72 143.51) (xy 172.72 146.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4479b502-40e2-43d9-900e-aa066ab3eec3")
+	)
+	(wire
+		(pts
+			(xy 336.55 133.35) (xy 346.71 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "46c4271e-b66c-4b4d-94ab-3a38018cdd5c")
+	)
+	(wire
+		(pts
 			(xy 186.69 55.88) (xy 186.69 63.5)
 		)
 		(stroke
@@ -8319,13 +9105,13 @@
 	)
 	(wire
 		(pts
-			(xy 161.29 143.51) (xy 190.5 143.51)
+			(xy 172.72 140.97) (xy 190.5 140.97)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "5d49b46b-7726-4f43-8789-498912ead989")
+		(uuid "56dba201-5ac4-4aa4-a00c-3ab1b2133f02")
 	)
 	(wire
 		(pts
@@ -8356,16 +9142,6 @@
 			(type default)
 		)
 		(uuid "690553c5-0fa6-4989-bf39-cbef357c65b7")
-	)
-	(wire
-		(pts
-			(xy 146.05 140.97) (xy 170.18 140.97)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "70fc6b03-9fbe-4365-bede-e1e2450df021")
 	)
 	(polyline
 		(pts
@@ -8420,16 +9196,6 @@
 	)
 	(wire
 		(pts
-			(xy 166.37 156.21) (xy 170.18 156.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "822967f0-cff1-4572-98c8-abeb1a22b0e0")
-	)
-	(wire
-		(pts
 			(xy 200.66 50.8) (xy 204.47 50.8)
 		)
 		(stroke
@@ -8437,6 +9203,17 @@
 			(type default)
 		)
 		(uuid "84727f87-4913-482d-8d0d-b787dc01ef84")
+	)
+	(polyline
+		(pts
+			(xy 284.48 87.63) (xy 407.67 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+			(color 132 132 132 1)
+		)
+		(uuid "856c5fbe-06f7-4119-b224-02091a281cfb")
 	)
 	(wire
 		(pts
@@ -8470,7 +9247,7 @@
 	)
 	(wire
 		(pts
-			(xy 161.29 156.21) (xy 166.37 156.21)
+			(xy 160.02 138.43) (xy 160.02 142.24)
 		)
 		(stroke
 			(width 0)
@@ -8480,13 +9257,13 @@
 	)
 	(wire
 		(pts
-			(xy 146.05 143.51) (xy 161.29 143.51)
+			(xy 308.61 55.88) (xy 369.57 55.88)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "8f6a9feb-4db8-4185-a9f7-f6dbf4a54181")
+		(uuid "91fc5896-ecaf-4895-a5f8-74f02634062d")
 	)
 	(wire
 		(pts
@@ -8497,6 +9274,16 @@
 			(type default)
 		)
 		(uuid "93446745-98a0-454c-a559-a8711f4cbf66")
+	)
+	(wire
+		(pts
+			(xy 330.2 50.8) (xy 330.2 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "957b770e-9ed0-42b3-89d9-986bc7ff5b26")
 	)
 	(wire
 		(pts
@@ -8518,16 +9305,6 @@
 		)
 		(uuid "9cd24690-27d0-4d16-84dd-c40a9b382f8a")
 	)
-	(wire
-		(pts
-			(xy 166.37 156.21) (xy 166.37 161.29)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9dfb7cee-a1cd-43d9-ac11-8790d2830f07")
-	)
 	(polyline
 		(pts
 			(xy 127 87.63) (xy 284.48 87.63)
@@ -8541,6 +9318,26 @@
 	)
 	(wire
 		(pts
+			(xy 351.79 119.38) (xy 344.17 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f858ec1-79a8-4cb5-a82d-d66955c88f8b")
+	)
+	(wire
+		(pts
+			(xy 351.79 121.92) (xy 347.98 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a14fec2d-8351-4690-863e-71c71de50f53")
+	)
+	(wire
+		(pts
 			(xy 186.69 50.8) (xy 190.5 50.8)
 		)
 		(stroke
@@ -8548,6 +9345,26 @@
 			(type default)
 		)
 		(uuid "ae54a705-6801-4ed2-8142-3789a9cc0ace")
+	)
+	(wire
+		(pts
+			(xy 156.21 142.24) (xy 160.02 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aff38af7-c0a5-40c9-bbc7-5d76bf549738")
+	)
+	(wire
+		(pts
+			(xy 308.61 68.58) (xy 369.57 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b146d683-ce10-4183-be57-6b2b19009aba")
 	)
 	(wire
 		(pts
@@ -8632,13 +9449,13 @@
 	)
 	(wire
 		(pts
-			(xy 170.18 140.97) (xy 170.18 146.05)
+			(xy 160.02 142.24) (xy 160.02 146.05)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d3001806-76af-4820-bbfe-3beba90b6aa9")
+		(uuid "cf4cf27b-1e82-49f5-ba47-b282a194971d")
 	)
 	(wire
 		(pts
@@ -8712,6 +9529,16 @@
 	)
 	(wire
 		(pts
+			(xy 172.72 138.43) (xy 172.72 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e297e41a-396b-479b-9800-cd03cb49ae37")
+	)
+	(wire
+		(pts
 			(xy 204.47 58.42) (xy 227.33 58.42)
 		)
 		(stroke
@@ -8740,6 +9567,17 @@
 		)
 		(uuid "e90a8fa0-dc9b-4cf1-b0e9-c0f265c10ffb")
 	)
+	(polyline
+		(pts
+			(xy 284.48 12.7) (xy 284.48 198.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+			(color 132 132 132 1)
+		)
+		(uuid "e93f0cdf-eed5-4d1a-9382-f1bf70110734")
+	)
 	(wire
 		(pts
 			(xy 96.52 138.43) (xy 104.14 138.43)
@@ -8749,16 +9587,6 @@
 			(type default)
 		)
 		(uuid "ec992840-1f65-4b8f-9a0b-9be29ad295f6")
-	)
-	(wire
-		(pts
-			(xy 170.18 140.97) (xy 190.5 140.97)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ed44f6ef-3441-4a38-bbe2-7986f420802e")
 	)
 	(wire
 		(pts
@@ -8782,6 +9610,26 @@
 	)
 	(wire
 		(pts
+			(xy 308.61 71.12) (xy 316.23 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f2f1a872-eac2-45e4-a748-e8fdf720a5ff")
+	)
+	(wire
+		(pts
+			(xy 369.57 71.12) (xy 361.95 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f31dc563-5992-46c0-a015-8d678f2b48c4")
+	)
+	(wire
+		(pts
 			(xy 227.33 130.81) (xy 247.65 130.81)
 		)
 		(stroke
@@ -8792,13 +9640,13 @@
 	)
 	(wire
 		(pts
-			(xy 161.29 143.51) (xy 161.29 146.05)
+			(xy 313.69 119.38) (xy 306.07 119.38)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f5eeec41-62b5-46d7-9288-f343eb3e402a")
+		(uuid "f5e206a6-e290-4575-81c4-c78a00aae68f")
 	)
 	(wire
 		(pts
@@ -8820,6 +9668,16 @@
 		)
 		(uuid "fb44fec0-9142-4782-a42c-00f1ac3cafb1")
 	)
+	(wire
+		(pts
+			(xy 170.18 138.43) (xy 172.72 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fc24c97e-2e9c-4dbe-abe2-c506b6b6d2f1")
+	)
 	(label "ADDR_IN"
 		(at 38.1 31.75 180)
 		(effects
@@ -8839,6 +9697,16 @@
 			(justify right)
 		)
 		(uuid "16556555-f4a7-4fe1-be98-74bf57721560")
+	)
+	(label "ADDR_IN"
+		(at 361.95 71.12 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1cb103ad-ffcd-4f77-a2a5-3a4bd9d1a340")
 	)
 	(label "RS485_P"
 		(at 208.28 66.04 180)
@@ -8920,16 +9788,6 @@
 		)
 		(uuid "53726663-ffec-43d1-b811-aa8574bc05f2")
 	)
-	(label "RE"
-		(at 146.05 140.97 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "5734f5f4-ce92-4c4d-9ced-3b87c6d464ac")
-	)
 	(label "RS485_RX"
 		(at 38.1 92.71 180)
 		(effects
@@ -8990,15 +9848,25 @@
 		)
 		(uuid "b10d8eff-09a6-43ea-bde5-aa32a3956996")
 	)
-	(label "DE"
-		(at 146.05 143.51 0)
+	(label "RS485_P"
+		(at 340.36 66.04 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "b86505fe-9da0-444d-b874-90c2af9e8dc0")
+		(uuid "b2f5decb-27e7-4df0-96c3-6ce0486b6a8b")
+	)
+	(label "ADDR_BACK_OUT"
+		(at 316.23 71.12 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b9709db4-25cd-41e2-8c39-fdc603f6cd60")
 	)
 	(label "ADDR_N1_N2"
 		(at 104.14 82.55 0)
@@ -9019,6 +9887,16 @@
 			(justify right bottom)
 		)
 		(uuid "ccba8544-f8b9-463e-924c-46f9efe75c3e")
+	)
+	(label "RS485_N"
+		(at 340.36 68.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fcd7d873-6eef-4736-a959-c399e6950b69")
 	)
 	(symbol
 		(lib_id "JLCPCB:CL05B104KO5NNNC")
@@ -9422,7 +10300,432 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB:BM08B-GHS-TBT")
+		(lib_name "SH-SM08B-GHS-TB_1")
+		(lib_id "JLCPCB:SH-SM08B-GHS-TB")
+		(at 304.8 64.77 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "15d56532-5067-4479-8a61-4f22333cf1fa")
+		(property "Reference" "J7"
+			(at 297.942 64.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SH-SM08B-GHS-TB"
+			(at 313.944 79.248 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "JLCPCB:CONN-SMD_SH-SM08B-GHS-TB"
+			(at 304.8 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C42376901.pdf"
+			(at 304.8 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Wire To Board Connector, Surface Mount, Vertical"
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "SHOU HAN"
+			(at 304.8 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SH-SM08B-GHS-TB(LF)(SN)"
+			(at 304.8 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part" "C42376901"
+			(at 304.8 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "capacitance" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "capacity" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "current" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "dielectric" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "esr" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "freq_stability" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "frequency" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "load_capacitance" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "material" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "power" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "resistance" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "temp_coefficient" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "tolerance" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "voltage" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "xdata1" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "xdata2" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "z_height_max" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LSCS Part" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "manufacturer_pn" "SH-SM08B-GHS-TB(LF)(SN)"
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "package" "SMD,P=1.25mm"
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "manufacturer" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "packaging" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "packaging_qty" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "part_uid" ""
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLCPCB Parts Type" "Extended"
+			(at 304.8 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "7"
+			(uuid "ac36ed49-bc20-4877-a6f6-4446221bf824")
+		)
+		(pin "6"
+			(uuid "d2e75139-de71-4a37-97c3-4fda06dcb99b")
+		)
+		(pin "5"
+			(uuid "8f55958c-8732-4ced-841c-79605d55da60")
+		)
+		(pin "4"
+			(uuid "dc7c8907-c9f9-44a5-9e6d-562787d02ce2")
+		)
+		(pin "3"
+			(uuid "372da1ca-8a7d-4033-8a30-6d8d39234325")
+		)
+		(pin "10"
+			(uuid "5a68ad3d-0069-46e5-b58b-71e5c55e2a5a")
+		)
+		(pin "9"
+			(uuid "ee6fa445-80df-4509-a286-c012ff09630f")
+		)
+		(pin "1"
+			(uuid "fcda3f08-7fb6-4528-a357-5d8395cac2b9")
+		)
+		(pin "2"
+			(uuid "2f45bf85-0d73-46a6-8ac7-4d68d9fcd11b")
+		)
+		(pin "8"
+			(uuid "04d13d64-82e9-4fea-b002-574f44bcfda5")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "J7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_name "SH-SM08B-GHS-TB_1")
+		(lib_id "JLCPCB:SH-SM08B-GHS-TB")
 		(at 162.56 64.77 0)
 		(mirror y)
 		(unit 1)
@@ -9434,28 +10737,26 @@
 		(dnp no)
 		(uuid "19366674-bcf0-4b4a-ae1c-f11dc87644df")
 		(property "Reference" "J2"
-			(at 156.21 63.4999 0)
+			(at 155.702 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "BM08B-GHS-TBT(LF)(SN)"
-			(at 156.464 78.232 0)
+		(property "Value" "SH-SM08B-GHS-TB"
+			(at 171.704 79.248 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "JLCPCB:CONN-SMD_BM08B-GHS-TBT-LF-SN"
+		(property "Footprint" "JLCPCB:CONN-SMD_SH-SM08B-GHS-TB"
 			(at 162.56 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -9466,7 +10767,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Wire-To-Board-Wire-To-Wire-Connector_JST-Sales-America-BM08B-GHS-TBT-LF-SN_C133062.html"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C42376901.pdf"
 			(at 162.56 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -9488,7 +10789,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "JST"
+		(property "Manufacturer" "SHOU HAN"
 			(at 162.56 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -9499,7 +10800,7 @@
 				)
 			)
 		)
-		(property "MPN" "BM08B-GHS-TBT(LF)(SN)"
+		(property "MPN" "SH-SM08B-GHS-TB(LF)(SN)"
 			(at 162.56 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -9510,7 +10811,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C133062"
+		(property "LCSC Part" "C42376901"
 			(at 162.56 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -9730,7 +11031,7 @@
 				)
 			)
 		)
-		(property "manufacturer_pn" "BM08B-GHS-TBT(LF)(SN)"
+		(property "manufacturer_pn" "SH-SM08B-GHS-TB(LF)(SN)"
 			(at 162.56 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -9841,6 +11142,83 @@
 			(project "cluster-pcb"
 				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
 					(reference "J2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 375.92 50.8 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1e28b5d8-e34f-475a-bbfe-e543af6aacc6")
+		(property "Reference" "#PWR320"
+			(at 375.92 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 375.92 46.863 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 375.92 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 375.92 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 375.92 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "dd445df9-3e12-449e-ab55-01a2beb61e0b")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#PWR320")
 					(unit 1)
 				)
 			)
@@ -9996,6 +11374,154 @@
 			(project "cluster-pcb"
 				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
 					(reference "#PWR316")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "JLCPCB:2060-452_998-404")
+		(at 355.6 120.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "2844cb7a-856d-4a1d-8818-e31bd45f02e4")
+		(property "Reference" "J9"
+			(at 360.68 119.3799 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2060-452/998-404"
+			(at 360.68 121.9199 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "JLCPCB:CONN-SMD_2060-452"
+			(at 355.6 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C2765055.pdf"
+			(at 355.6 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Spring Clamp System Terminal Block"
+			(at 355.6 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "WAGO"
+			(at 355.6 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "2060-452/998-404"
+			(at 355.6 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part" "C2765055"
+			(at 355.6 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "manufacturer_pn" "2060-452/998-404"
+			(at 355.6 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "package" "SMD,P=4mm"
+			(at 355.6 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLCPCB Parts Type" "Extended"
+			(at 355.6 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3c1719bd-76ca-4cd6-811f-6f3122cf9d39")
+		)
+		(pin "2"
+			(uuid "3162e0c3-bb78-4006-a760-62f594f0ee98")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "J9")
 					(unit 1)
 				)
 			)
@@ -10403,8 +11929,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 166.37 161.29 0)
+		(lib_id "power:PWR_FLAG")
+		(at 318.77 133.35 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10412,9 +11938,10 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "35d99c4e-6dd3-47b3-82b3-40fa7973f958")
-		(property "Reference" "#PWR303"
-			(at 166.37 167.64 0)
+		(fields_autoplaced yes)
+		(uuid "34aaef84-372d-4359-90b7-fe3c8408fd09")
+		(property "Reference" "#FLG304"
+			(at 313.05 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10424,18 +11951,19 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 166.37 165.227 0)
+		(property "Value" "PWR_FLAG"
+			(at 318.77 138.43 0)
 			(show_name no)
-			(do_not_autoplace yes)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 166.37 161.29 0)
+			(at 314.96 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10446,7 +11974,84 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 166.37 161.29 0)
+			(at 314.96 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 314.96 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f6ec3d1a-15b4-4fb7-afe6-d6e33219def5")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#FLG304")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 156.21 142.24 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "35d99c4e-6dd3-47b3-82b3-40fa7973f958")
+		(property "Reference" "#PWR303"
+			(at 149.86 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 152.273 142.24 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 156.21 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 156.21 142.24 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10457,7 +12062,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 166.37 161.29 0)
+			(at 156.21 142.24 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10559,6 +12164,430 @@
 		)
 	)
 	(symbol
+		(lib_id "JLCPCB:SH-SM08B-GHS-TB")
+		(at 373.38 64.77 0)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4ec05932-235f-485b-81a6-388b9e76eff6")
+		(property "Reference" "J6"
+			(at 379.476 64.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SH-SM08B-GHS-TB"
+			(at 387.858 78.486 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "JLCPCB:CONN-SMD_SH-SM08B-GHS-TB"
+			(at 373.38 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C42376901.pdf"
+			(at 373.38 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Wire To Board Connector, Surface Mount, Vertical"
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "SHOU HAN"
+			(at 373.38 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SH-SM08B-GHS-TB(LF)(SN)"
+			(at 373.38 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part" "C42376901"
+			(at 373.38 33.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "capacitance" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "capacity" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "current" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "dielectric" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "esr" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "freq_stability" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "frequency" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "load_capacitance" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "material" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "power" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "resistance" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "temp_coefficient" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "tolerance" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "voltage" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "xdata1" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "xdata2" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "z_height_max" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LSCS Part" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "manufacturer_pn" "SH-SM08B-GHS-TB(LF)(SN)"
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "package" "SMD,P=1.25mm"
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "manufacturer" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "packaging" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "packaging_qty" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "part_uid" ""
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLCPCB Parts Type" "Extended"
+			(at 373.38 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "7"
+			(uuid "b139c422-2511-46eb-ae10-933a3ae95354")
+		)
+		(pin "6"
+			(uuid "ce8c5fe7-8cff-49b6-8821-5b71fdade220")
+		)
+		(pin "5"
+			(uuid "4ae4cd39-95b7-4b05-a4d0-196d082c82f4")
+		)
+		(pin "4"
+			(uuid "86a32080-acde-4533-b28d-f7433fa55966")
+		)
+		(pin "3"
+			(uuid "ca4b018b-aca8-463c-9db1-c7d2101ff131")
+		)
+		(pin "10"
+			(uuid "3ef4be2e-4383-4e76-b7fb-98d053250c43")
+		)
+		(pin "9"
+			(uuid "1cb2cae9-b9bb-4424-83ce-df750c108861")
+		)
+		(pin "1"
+			(uuid "a94841c3-0604-47af-a453-187c693a7ec1")
+		)
+		(pin "2"
+			(uuid "f028be83-445e-4e04-864c-1df4ffaf250b")
+		)
+		(pin "8"
+			(uuid "936e8a39-28c8-4fce-97d5-44e280aa86eb")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "J6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 233.68 78.74 0)
 		(unit 1)
@@ -10636,7 +12665,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB:BM08B-GHS-TBT")
+		(lib_id "JLCPCB:SH-SM08B-GHS-TB")
 		(at 231.14 64.77 0)
 		(mirror x)
 		(unit 1)
@@ -10648,7 +12677,7 @@
 		(dnp no)
 		(uuid "58280d4f-8a54-47a9-8088-0a8f97bdfb31")
 		(property "Reference" "J3"
-			(at 237.49 66.0401 0)
+			(at 237.236 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10658,18 +12687,17 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BM08B-GHS-TBT(LF)(SN)"
-			(at 238.76 78.232 0)
+		(property "Value" "SH-SM08B-GHS-TB"
+			(at 245.618 78.486 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "JLCPCB:CONN-SMD_BM08B-GHS-TBT-LF-SN"
+		(property "Footprint" "JLCPCB:CONN-SMD_SH-SM08B-GHS-TB"
 			(at 231.14 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -10680,7 +12708,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Wire-To-Board-Wire-To-Wire-Connector_JST-Sales-America-BM08B-GHS-TBT-LF-SN_C133062.html"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C42376901.pdf"
 			(at 231.14 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -10702,7 +12730,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "JST"
+		(property "Manufacturer" "SHOU HAN"
 			(at 231.14 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -10713,7 +12741,7 @@
 				)
 			)
 		)
-		(property "MPN" "BM08B-GHS-TBT(LF)(SN)"
+		(property "MPN" "SH-SM08B-GHS-TB(LF)(SN)"
 			(at 231.14 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -10724,7 +12752,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C133062"
+		(property "LCSC Part" "C42376901"
 			(at 231.14 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -10944,7 +12972,7 @@
 				)
 			)
 		)
-		(property "manufacturer_pn" "BM08B-GHS-TBT(LF)(SN)"
+		(property "manufacturer_pn" "SH-SM08B-GHS-TB(LF)(SN)"
 			(at 231.14 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -11055,6 +13083,83 @@
 			(project "cluster-pcb"
 				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
 					(reference "J3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 375.92 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5c62031f-cc9a-4657-bb23-3f29a07051a0")
+		(property "Reference" "#PWR321"
+			(at 375.92 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 375.92 82.55 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 375.92 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 375.92 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 375.92 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c65751db-9dd4-4b83-afcd-439b9a290f32")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#PWR321")
 					(unit 1)
 				)
 			)
@@ -11463,6 +13568,160 @@
 	)
 	(symbol
 		(lib_id "power:GND")
+		(at 309.88 121.92 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "656aa5de-0aac-4e83-b6de-2f432fa21433")
+		(property "Reference" "#PWR323"
+			(at 309.88 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 309.88 125.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 309.88 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 309.88 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 309.88 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6703090f-8aed-44fe-beb8-173037d912dd")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#PWR323")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VBUS")
+		(at 316.23 133.35 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "689a8a0d-fe0f-496b-bbcf-89df6804c0f1")
+		(property "Reference" "#PWR326"
+			(at 316.23 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V_TRUNK"
+			(at 316.23 129.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 316.23 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 316.23 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 316.23 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "acb7cef9-66ca-49a7-804a-ef60fe661e57")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#PWR326")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
 		(at 217.17 114.3 0)
 		(mirror x)
 		(unit 1)
@@ -11573,7 +13832,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_5mm_Pad"
+		(property "Footprint" "MountingHole:MountingHole_5mm"
 			(at 96.52 180 0)
 			(hide yes)
 			(show_name no)
@@ -11771,6 +14030,160 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 347.98 121.92 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "86404b0c-276a-4004-9ec3-e8189dd3d5bc")
+		(property "Reference" "#PWR325"
+			(at 347.98 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 347.98 125.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 347.98 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 347.98 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 347.98 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4513d9cc-9bec-4921-a632-12c39cb23c61")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#PWR325")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 302.26 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8a3b9ec3-b0a9-41a0-a07f-9fcfc8d9d81c")
+		(property "Reference" "#PWR319"
+			(at 302.26 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 302.26 82.55 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 302.26 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 302.26 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 302.26 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a9adb23f-e720-48fb-990f-067e95996a54")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#PWR319")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:VBUS")
 		(at 200.66 115.57 0)
 		(unit 1)
@@ -11881,7 +14294,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_5mm_Pad"
+		(property "Footprint" "MountingHole:MountingHole_5mm"
 			(at 30.48 180 0)
 			(hide yes)
 			(show_name no)
@@ -11918,6 +14331,151 @@
 			(project "cluster-pcb"
 				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
 					(reference "H1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "JLCPCB:SMD1206B110TFT")
+		(at 331.47 133.35 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "974747b7-fc01-4f56-aaf5-265ef1ff3c10")
+		(property "Reference" "F1"
+			(at 331.47 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SMD1206B110TFT"
+			(at 331.47 129.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "JLCPCB:F1206"
+			(at 331.47 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://lcsc.com/product-detail/Others_Brightking-Elec-TAIWAN-SMD1206B110TFT_C269119.html"
+			(at 331.47 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resettable Fuse"
+			(at 331.47 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Brightking"
+			(at 331.47 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SMD1206B110TFT"
+			(at 331.47 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part" "C269119"
+			(at 331.47 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLCPCB Parts Type" "Extended"
+			(at 331.47 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "manufacturer_pn" "SMD1206B110TFT"
+			(at 331.47 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "package" "1206"
+			(at 331.47 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "993c6c43-7bf6-43ac-959e-625af0bba810")
+		)
+		(pin "2"
+			(uuid "8ec22c17-4b25-4510-9250-15b50a8ee153")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "F1")
 					(unit 1)
 				)
 			)
@@ -11995,6 +14553,83 @@
 			(project "cluster-pcb"
 				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
 					(reference "#PWR310")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 330.2 50.8 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a7c9302f-bfa3-454b-8c26-b1cb25a0a852")
+		(property "Reference" "#PWR317"
+			(at 330.2 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 330.2 46.863 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 330.2 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 330.2 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 330.2 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7e81bc4f-5433-4b47-b253-ef231414ab3b")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#PWR317")
 					(unit 1)
 				)
 			)
@@ -12394,6 +15029,154 @@
 			(project "cluster-pcb"
 				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
 					(reference "C16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "JLCPCB:2060-452_998-404")
+		(at 317.5 120.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "acb78a61-312a-4844-b125-35b41970fd61")
+		(property "Reference" "J8"
+			(at 322.58 119.3799 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2060-452/998-404"
+			(at 322.58 121.9199 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "JLCPCB:CONN-SMD_2060-452"
+			(at 317.5 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C2765055.pdf"
+			(at 317.5 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Spring Clamp System Terminal Block"
+			(at 317.5 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "WAGO"
+			(at 317.5 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "2060-452/998-404"
+			(at 317.5 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part" "C2765055"
+			(at 317.5 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "manufacturer_pn" "2060-452/998-404"
+			(at 317.5 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "package" "SMD,P=4mm"
+			(at 317.5 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLCPCB Parts Type" "Extended"
+			(at 317.5 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7628c226-b93e-482f-b628-3019cfec0710")
+		)
+		(pin "2"
+			(uuid "be32e0bd-4933-4198-a614-b2faddf32726")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "J8")
 					(unit 1)
 				)
 			)
@@ -12918,6 +15701,83 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 302.26 50.8 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e5128714-9b30-454a-bf64-a6f55c542d5c")
+		(property "Reference" "#PWR318"
+			(at 302.26 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 302.26 46.863 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 302.26 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 302.26 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 302.26 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a96198f7-cc86-40e7-bf38-a0f7b8a96f57")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#PWR318")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:VBUS")
 		(at 182.88 153.67 180)
 		(unit 1)
@@ -13028,7 +15888,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_5mm_Pad"
+		(property "Footprint" "MountingHole:MountingHole_5mm"
 			(at 52.07 180 0)
 			(hide yes)
 			(show_name no)
@@ -13071,6 +15931,83 @@
 		)
 	)
 	(symbol
+		(lib_id "power:VBUS")
+		(at 344.17 119.38 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f087416c-1d55-45b0-b921-01e9fddef0da")
+		(property "Reference" "#PWR324"
+			(at 344.17 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V_TRUNK"
+			(at 344.17 115.57 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 344.17 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 344.17 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 344.17 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "494e01b7-ae65-4281-9719-193e2b5a2f2d")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#PWR324")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Mechanical:MountingHole")
 		(at 73.66 180 0)
 		(unit 1)
@@ -13104,7 +16041,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_5mm_Pad"
+		(property "Footprint" "MountingHole:MountingHole_5mm"
 			(at 73.66 180 0)
 			(hide yes)
 			(show_name no)
@@ -13147,8 +16084,8 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB:0402WGF1002TCE")
-		(at 170.18 151.13 270)
+		(lib_id "power:VBUS")
+		(at 306.07 119.38 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13156,32 +16093,183 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "fb317e13-a52d-4055-b8ca-805487c74e8f")
-		(property "Reference" "R10"
-			(at 172.72 149.8599 90)
+		(uuid "f7d7daae-393a-4126-81c8-9100ac5a9622")
+		(property "Reference" "#PWR322"
+			(at 306.07 113.03 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+			)
+		)
+		(property "Value" "+5V_TRUNK"
+			(at 306.07 115.57 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 306.07 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 306.07 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 306.07 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a781ae16-5619-428d-907c-d0c28e7bd143")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#PWR322")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VBUS")
+		(at 346.71 133.35 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f9991d5b-444f-4eb9-92aa-c37ca6530720")
+		(property "Reference" "#PWR327"
+			(at 346.71 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V_BUS"
+			(at 346.71 129.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 346.71 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 346.71 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 346.71 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fe3856e3-15cc-43dc-a8f6-a7c1f514972f")
+		)
+		(instances
+			(project "cluster-pcb"
+				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
+					(reference "#PWR327")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "JLCPCB:0402WGF1002TCE")
+		(at 165.1 146.05 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fb317e13-a52d-4055-b8ca-805487c74e8f")
+		(property "Reference" "R10"
+			(at 165.1 148.59 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "10k"
-			(at 172.72 152.3999 90)
+			(at 165.1 151.13 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" "JLCPCB:R0402"
-			(at 162.56 151.13 0)
+			(at 165.1 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13192,7 +16280,7 @@
 			)
 		)
 		(property "Datasheet" "https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount-UniOhm_10KR-1002-1_C25744.html"
-			(at 160.02 151.13 0)
+			(at 165.1 135.89 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13203,7 +16291,7 @@
 			)
 		)
 		(property "Description" "Thick Film Resistor, SMD"
-			(at 170.18 151.13 0)
+			(at 165.1 146.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13214,7 +16302,7 @@
 			)
 		)
 		(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
-			(at 157.48 151.13 0)
+			(at 165.1 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13225,7 +16313,7 @@
 			)
 		)
 		(property "MPN" "0402WGF1002TCE"
-			(at 154.94 151.13 0)
+			(at 165.1 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13236,7 +16324,7 @@
 			)
 		)
 		(property "LCSC Part" "C25744"
-			(at 152.4 151.13 0)
+			(at 165.1 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13247,7 +16335,7 @@
 			)
 		)
 		(property "capacitance" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13258,7 +16346,7 @@
 			)
 		)
 		(property "capacity" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13269,7 +16357,7 @@
 			)
 		)
 		(property "current" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13280,7 +16368,7 @@
 			)
 		)
 		(property "dielectric" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13291,7 +16379,7 @@
 			)
 		)
 		(property "esr" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13302,7 +16390,7 @@
 			)
 		)
 		(property "freq_stability" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13313,7 +16401,7 @@
 			)
 		)
 		(property "frequency" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13324,7 +16412,7 @@
 			)
 		)
 		(property "load_capacitance" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13335,7 +16423,7 @@
 			)
 		)
 		(property "material" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13346,7 +16434,7 @@
 			)
 		)
 		(property "power" "62.5mW"
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13357,7 +16445,7 @@
 			)
 		)
 		(property "resistance" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13368,7 +16456,7 @@
 			)
 		)
 		(property "temp_coefficient" "±100ppm/℃"
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13379,7 +16467,7 @@
 			)
 		)
 		(property "tolerance" "± 1%"
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13390,7 +16478,7 @@
 			)
 		)
 		(property "voltage" "50V"
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13401,7 +16489,7 @@
 			)
 		)
 		(property "xdata1" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13412,7 +16500,7 @@
 			)
 		)
 		(property "xdata2" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13423,7 +16511,7 @@
 			)
 		)
 		(property "z_height_max" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13434,7 +16522,7 @@
 			)
 		)
 		(property "LCSC Part #" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13445,7 +16533,7 @@
 			)
 		)
 		(property "LSCS Part" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13456,7 +16544,7 @@
 			)
 		)
 		(property "manufacturer_pn" "0402WGF1002TCE"
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13467,7 +16555,7 @@
 			)
 		)
 		(property "package" "0402"
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13478,7 +16566,7 @@
 			)
 		)
 		(property "manufacturer" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13489,7 +16577,7 @@
 			)
 		)
 		(property "packaging" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13500,7 +16588,7 @@
 			)
 		)
 		(property "packaging_qty" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13511,7 +16599,7 @@
 			)
 		)
 		(property "part_uid" ""
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13522,7 +16610,7 @@
 			)
 		)
 		(property "JLCPCB Parts Type" "Basic"
-			(at 170.18 151.13 90)
+			(at 165.1 146.05 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13549,7 +16637,7 @@
 	)
 	(symbol
 		(lib_id "JLCPCB:0402WGF1002TCE")
-		(at 161.29 151.13 270)
+		(at 165.1 138.43 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13560,29 +16648,27 @@
 		(fields_autoplaced yes)
 		(uuid "fbd803d5-7f64-4f09-931b-45fa075f99bc")
 		(property "Reference" "R9"
-			(at 163.83 149.8599 90)
+			(at 165.1 132.715 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "10k"
-			(at 163.83 152.3999 90)
+			(at 165.1 135.255 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" "JLCPCB:R0402"
-			(at 153.67 151.13 0)
+			(at 165.1 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13593,7 +16679,7 @@
 			)
 		)
 		(property "Datasheet" "https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount-UniOhm_10KR-1002-1_C25744.html"
-			(at 151.13 151.13 0)
+			(at 165.1 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13604,7 +16690,7 @@
 			)
 		)
 		(property "Description" "Thick Film Resistor, SMD"
-			(at 161.29 151.13 0)
+			(at 165.1 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13615,7 +16701,7 @@
 			)
 		)
 		(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
-			(at 148.59 151.13 0)
+			(at 165.1 125.73 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13626,7 +16712,7 @@
 			)
 		)
 		(property "MPN" "0402WGF1002TCE"
-			(at 146.05 151.13 0)
+			(at 165.1 123.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13637,7 +16723,7 @@
 			)
 		)
 		(property "LCSC Part" "C25744"
-			(at 143.51 151.13 0)
+			(at 165.1 120.65 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13648,7 +16734,7 @@
 			)
 		)
 		(property "capacitance" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13659,7 +16745,7 @@
 			)
 		)
 		(property "capacity" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13670,7 +16756,7 @@
 			)
 		)
 		(property "current" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13681,7 +16767,7 @@
 			)
 		)
 		(property "dielectric" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13692,7 +16778,7 @@
 			)
 		)
 		(property "esr" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13703,7 +16789,7 @@
 			)
 		)
 		(property "freq_stability" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13714,7 +16800,7 @@
 			)
 		)
 		(property "frequency" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13725,7 +16811,7 @@
 			)
 		)
 		(property "load_capacitance" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13736,7 +16822,7 @@
 			)
 		)
 		(property "material" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13747,7 +16833,7 @@
 			)
 		)
 		(property "power" "62.5mW"
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13758,7 +16844,7 @@
 			)
 		)
 		(property "resistance" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13769,7 +16855,7 @@
 			)
 		)
 		(property "temp_coefficient" "±100ppm/℃"
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13780,7 +16866,7 @@
 			)
 		)
 		(property "tolerance" "± 1%"
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13791,7 +16877,7 @@
 			)
 		)
 		(property "voltage" "50V"
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13802,7 +16888,7 @@
 			)
 		)
 		(property "xdata1" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13813,7 +16899,7 @@
 			)
 		)
 		(property "xdata2" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13824,7 +16910,7 @@
 			)
 		)
 		(property "z_height_max" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13835,7 +16921,7 @@
 			)
 		)
 		(property "LCSC Part #" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13846,7 +16932,7 @@
 			)
 		)
 		(property "LSCS Part" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13857,7 +16943,7 @@
 			)
 		)
 		(property "manufacturer_pn" "0402WGF1002TCE"
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13868,7 +16954,7 @@
 			)
 		)
 		(property "package" "0402"
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13879,7 +16965,7 @@
 			)
 		)
 		(property "manufacturer" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13890,7 +16976,7 @@
 			)
 		)
 		(property "packaging" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13901,7 +16987,7 @@
 			)
 		)
 		(property "packaging_qty" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13912,7 +16998,7 @@
 			)
 		)
 		(property "part_uid" ""
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13923,7 +17009,7 @@
 			)
 		)
 		(property "JLCPCB Parts Type" "Basic"
-			(at 161.29 151.13 90)
+			(at 165.1 138.43 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
