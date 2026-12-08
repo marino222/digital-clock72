@@ -264,7 +264,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": "v1.0"
+      "sch_revision": "v2.0"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -925,7 +925,7 @@
     "last_paths": {
       "gencad": "",
       "idf": "",
-      "netlist": "",
+      "netlist": "./",
       "plot": "gerbers",
       "pos_files": "gerbers",
       "specctra_dsn": "",
@@ -1280,13 +1280,25 @@
         "uuid": "8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
       }
     ],
-    "used_designators": "#FLG1-3,#PWR1-65,C1-22,CN1-2,D1-2,FPC1,H1-2,J1-6,JP1,P1,PCB1,Q1-2,R1-17,SBREV1,SW1,TP1-8,U1-5,USB1,USBC1,VARIANT1,Y1",
+    "used_designators": "#FLG1-3,#PWR1-65,C1-22,CN1-2,D1-2,FPC1,H1-4,J1-6,JP1,P1,PCB1,Q1-2,R1-17,SBREV1,SW1,TP1-8,U1-5,USB1,USBC1,VARIANT1,Y1",
     "variants": []
   },
   "sheets": [
     [
       "8c0b3d8b-46d3-4173-ab1e-a61765f77d61",
       "cluster-pcb"
+    ],
+    [
+      "5bd86def-f6ac-45f4-8d37-215a1eaba476",
+      "Node0"
+    ],
+    [
+      "5ceb74dd-3593-48d8-8000-ed3fef97dee6",
+      "Node1"
+    ],
+    [
+      "a47700b4-a5f6-4f8b-8b3c-14c28298c322",
+      "Node2"
     ]
   ],
   "text_variables": {},

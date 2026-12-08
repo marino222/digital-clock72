@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "cluster-pcb")(type "KiCad")(uri "${KIPRJMOD}/cluster-pcb.kicad_sym")(options "")(descr "Project symbols of the cluster PCB"))
+)
