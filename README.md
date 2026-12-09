@@ -25,7 +25,16 @@ The goal is an array of round LCD displays that act together as one big synchron
 
 At first, the array will simply show the time. Since every spot is a real screen, more features like widgets or a snake game can be added easily.
 
-Two sizes are planned: a **24-node desktop version** and a **72-node wall version**. One central controller decides what should be shown and sends it to every display. Each display then draws its own part of the picture.
+Two version are planned:
+
+| Product | Grid | Status |
+|---|---|---|
+| **Desktop version** | 8 × 3 = 24 nodes | First goal of the project |
+| **Wall version** | 12 × 6 = 72 nodes | Later, optional |
+
+Both use the same electronics and the same software. They differ in the mechanics and the power wiring ([mechanical/](mechanical/README.md)).
+
+One central controller decides what should be shown and sends it to every display. Each display then draws its own part of the picture.
 
 ---
 
@@ -114,9 +123,11 @@ The approach is to test cheap, risky parts first before committing to PCB produc
 | 5.1 | Design the node PCB, order 5 boards, bring up and measure one | ✅ Completed |
 | 5.2a | Mechanical assembly: brackets, cover rings, front plate. The clip mechanism moves to PCB revision 2 | ✅ Completed |
 | 5.2b | Firmware on the 2×2: slave firmware (auto-addressing, clock, widgets), master v1 on ESP32-S3 with firmware updates over the bus, sync | ⚙ In progress |
-| 5.3 | PCB revision 2: node PCB (single or cluster of 3, decided by price) and connector PCB, ordered together and tested on a small array | ⬜ Not started |
-| 6 | Scale to the 24-node desktop version, then the 72-node wall version | ⬜ Not started |
+| 5.3 | PCB revision 2: cluster PCB (3 nodes per board) and master PCB, ordered together, enough for the desktop version plus spares | ⚙ In progress |
+| 6 | Build the 24-node desktop version: printed front plate, enclosure, master on the back | ⬜ Not started |
 | 7 | Add applications and the web UI: patterns, Snake, widgets | ⬜ Not started |
+
+**Later, optional:** the 72-node wall version. It reuses the cluster PCB, the master PCB and the software. New are the front plate, the wall mounting and the power wiring for 12 rows.
 
 ---
 
