@@ -45,6 +45,7 @@ artifacts/
 *.kicad_pcb-bak
 *.kicad_sch-bak
 *.kicad_prl
+*.lck
 fp-info-cache
 *.000
 *.net
