@@ -2,22 +2,22 @@
 
 > **Revision 2, in design (phase 5.3).** Replaces the [node PCB v1](../node-pcb/README.md) for new orders. All boards and the shared connector pinouts: [PCB overview](../README.md).
 
-Three nodes on one board. Each node is one RP2040 driving one round display. A cluster also carries the T-junction to the trunk and the power feed for its row, so no extra connector boards are needed.
+Three nodes on one board. Each node is one RP2040 driving one round display. The cluster also carries the connectors for its power and data.
 
 <p align="center">
-  <img src="/docs/images/cluster-pcb-render-top.png" alt="Render of the cluster PCB, top side" width="800">
+  <img src="../../docs/images/cluster-pcb-render-top.png" alt="Render of the cluster PCB, top side" width="800">
 </p>
-
-| | |
-| --- | --- |
-| Size | 134 × 44 mm, node pitch 45 mm |
-| Layers | 4, 1.6 mm, same stackup as v1 |
-| Nodes | 3, numbered 0, 1, 2 from the input edge |
-| Assembly | All parts on the top side, assembled by JLCPCB |
 
 ## Reference design: node PCB v1
 
-Each node is the v1 node, minus what is removed or shared. The GPIO pinout stays, so the same [slave firmware](/software/slave/README.md) runs on both boards. The design choices of v1 still hold and are explained in the [v1 README](../node-pcb/README.md): power path, flash, RS485 transceiver, display and backlight. This README covers only what is different.
+The cluster is based on the [node PCB v1](../node-pcb/README.md). It puts three v1 nodes on one board to lower the production cost. The three nodes can share some parts like one RS485 transceiver instead of three or two bus connectors instead of six.
+
+However, the design choices made in [node-pcb](../node-pcb/README.md) are still valid.
+
+<p align="center">
+  <img src="../../docs/images/pcb-render-top.png" alt="3D render of the node PCB, top view" /><br>
+  <sub>Node PCB v1</sub>
+</p>
 
 ## What the board contains
 
@@ -35,19 +35,18 @@ Per cluster, compared with three v1 boards:
 | --- | --- | --- | --- |
 | RP2040, flash, crystal, D1, LDO, backlight | 3 | 3 | Unchanged |
 | Display connector | Vertical ZIF | Right-angle ZIF | Lower profile. Same pin mapping |
-| RS485 transceiver | 3 | 1, receive only | Nodes never transmit |
-| Bus connectors | 6 × JST GH | 2 × FFC ZIF | Copper between the nodes instead of cables |
-| Trunk connectors | 0 | 2 × FFC ZIF | T-junction on the board |
+| RS485 transceiver | 3 | 1, receive only | Nodes never transmit. One receiver output feeds the RX pin of all three nodes |
+| Bus connectors | 6 × JST GH | 2 × FPC ZIF | Copper between the nodes instead of cables. Fewer connectors, lower cost |
+| Trunk connectors | 0 | 2 × FPC ZIF | The trunk plugs into the board. No separate connector needed |
 | Power terminals and fuse | 0 | 2 × WAGO + 1 PTC | Power feed for the row on the board |
-| Termination (120 Ω + jumper) | 3 | 1 | One bus segment per board |
-| USB-C, D2, USB resistors, BOOTSEL | 3 | 0 | Flashing over SWD, updates over the bus |
-| SWD header J4 | 2.54 mm, 5 pins | 1.27 mm, 5 pins | Smaller |
+| Termination (120 Ω + jumper) | 3 | 1 | Only the end of the bus needs one. JP1 picks the cluster |
+| USB-C, D2, USB resistors, BOOTSEL | 3 | 0 | Saves cost. Flashing goes over SWD |
 
 ## List of components
 
-Resistors and capacitors are left out. Node parts appear three times.
+Resistors and capacitors are not listed.
 
-| Part | Manufacturer number | LCSC | Per cluster | New in rev 2 |
+| Part | Manufacturer number | JLCPCB | Per cluster | New in rev 2 |
 | --- | --- | --- | --- | --- |
 | MCU | RP2040 | C2040 | 3 | |
 | Flash, 4 MB | W25Q32JVSSIQ | C179173 | 3 | |
@@ -63,78 +62,81 @@ Resistors and capacitors are left out. Node parts appear three times.
 
 ## Schematic
 
-The schematic has a root sheet and one node sheet, used three times. The root sheet holds everything shared: connectors, power trunk, fuse and RS485. Node designators follow the sheet: node 0 uses 1–99, node 1 uses 101–199, node 2 uses 201–299.
+The schematic has a root sheet and one node sheet. The root sheet holds the shared parts like connectors, power and RS485. The node sheet is used three times.
 
-### Power
+### Row power
 
-Power comes over the power trunk, not over the bus. J8 (in) and J9 (out) are WAGO push-in terminals for AWG 18. Pin 1 is +5V_TRUNK, pin 2 is GND.
+<p align="center">
+  <img src="../../docs/images/cluster-sch-power.png" alt="Schematic of the row power: WAGO terminals J8 and J9 on +5V_TRUNK, F1 from +5V_TRUNK to +5V_BUS" width="480">
+</p>
+
+The power trunk enters at J8 and leaves at J9. Both are WAGO push-in terminals for AWG 18, rated for 9 A. With 72 nodes, the first cluster after the PSU carries the current of the whole array, up to 6 A. See [power](../../power/README.md).
 
 | Net | Path | Current |
 | --- | --- | --- |
-| +5V_TRUNK | J8 → copper → J9, on to the next row | Up to 6.1 A on the wall, about 2 A on the desktop |
-| +5V_BUS | F1 → the three nodes, and over J2 to the next cluster of the row | Up to about 0.5 A (one wall row) |
+| +5V_TRUNK | J8 → J9, on to the next row | Up to 6 A with 72 nodes |
+| +5V_BUS | F1 → the three nodes, and over J2 to the next cluster of the row | Up to about 500 mA |
 
-F1 is a PTC fuse between +5V_TRUNK and +5V_BUS. A short in one row trips only that row's fuse. C16 (10 µF) is the bulk capacitor on +5V_BUS.
+F1, a PTC fuse, separates +5V_BUS from +5V_TRUNK. +5V_BUS feeds only one row: two clusters with 72 nodes, one cluster with 24 nodes. F1 has a hold current of 1.1 A. It protects the rest of the array, if one row draws too much current and the FPC connectors of this row, rated for 1 A.
+
+In normal operation a row draws at most 500 mA, see [power](../../power/README.md). F1 never trips then.
 
 On the wall, J8 and J9 of the second cluster in a row stay empty. That cluster gets +5V_BUS over J3, from F1 of the first cluster.
 
-From +5V_BUS on, each node has the [v1 power path](../node-pcb/README.md#power-supply) without USB and D2: D1, then the LDO.
-
-D1 no longer separates two sources, but it stays. Its drop is part of the backlight current: the 47 Ω of R11 and the measured 39 mA at 5.09 V include D1. Without D1 the LEDs would draw about 43 mA at 5.0 V, above their 40 mA rating.
-
 ### Bus and trunk
 
-The `ADDR` chain runs J3 → node 0 → 1 → 2 → J2 in copper. Only node 0 connects to the trunk, so a row can only start at node 0. Every row length is a multiple of 3.
+<p align="center">
+  <img src="../../docs/images/cluster-sch-bus-trunk.png" alt="Schematic of the bus connectors J2 and J3 and the trunk connectors J7 and J6" width="100%">
+</p>
 
-The T-junction of the [trunk](../README.md#trunk-connector) sits at node 0's short edge. J6 is the trunk input, J7 the output. Their RS485 and GND are connected to the bus copper.
+Both use the [shared pinout](../README.md#bus-pinout). The trunk connects to the bus copper: same RS485 pair, same GND, same `ADDR_IN`.
+
+`ADDR_IN` of node 0 comes from J3 pin 2 or J6 pin 2. Which one is plugged depends on the position of the cluster:
 
 | Position of the cluster | J6, J7 | J3 |
 | --- | --- | --- |
 | First cluster of a row | Trunk in and out | Empty |
-| Further cluster of a row (wall only) | Empty | From J2 of the cluster before it |
+| Further cluster of a row | Empty | From J2 of the cluster before it |
 
-On the desktop every cluster is a row of its own (one column of 3). On the wall a row is 2 clusters.
+The `ADDR` chain then runs node 0 → 1 → 2 → J2 pin 7 in copper. Only node 0 connects to the trunk, so a row can only start at node 0. Every row length is a multiple of 3.
 
-Only node 0 can start a row, so only node 0 sends on `ADDR_BACK`. Its `ADDR_BACK_OUT` goes to J7 pin 7. The `ADDR_BACK` pins of nodes 1 and 2, J3 pin 1 and J2 pin 8 stay unconnected.
+Only node 0 sends on `ADDR_BACK`. Its `ADDR_BACK_OUT` goes to J7 pin 7. The `ADDR_BACK` pins of nodes 1 and 2, J3 pin 1 and J2 pin 8 stay unconnected.
 
 ### RS485
 
-One transceiver (U4), receive only. `RO` drives the RX pin (GPIO13) of all three RP2040s. R9 and R10 pull `RE` and `DE` low, so the receiver is always on and the driver always off. U4 runs from node 0's 3.3 V.
+<p align="center">
+  <img src="../../docs/images/cluster-sch-rs485.png" alt="Schematic of the RS485 transceiver U4, receive only, with termination R8 and JP1" width="590">
+</p>
 
-GPIO12 (TX), GPIO14 (DE) and GPIO15 (RE) stay unconnected. The slave still drives them, which is harmless. No node can transmit on this board. The slave never transmits ([slave README](/software/slave/README.md)), so nothing is lost today.
+U4 only receives. R9 and R10 pull `RE` and `DE` low, so the receiver is always on and the driver always off. `RO` drives `RS485_RX`, the RX pin (GPIO13) of all three nodes. U4 runs from node 0's 3.3 V (`+3V3_RS485`).
 
-The termination (R8, 120 Ω) sits at J2 and is only in circuit when JP1 is bridged. Which clusters get JP1 bridged is still open, see [Open points](#open-points-before-ordering).
+GPIO12 (TX), GPIO14 (DE) and GPIO15 (RE) stay unconnected. No node can transmit on this board. 
 
-### Display connector
+R8 (120 Ω) terminates the bus. It is only in circuit when JP1 is bridged. Which clusters get JP1 bridged is still open, see [Open points](#open-points-before-ordering).
 
-The vertical ZIF of v1 is replaced by a right-angle Hirose FH34SRJ. The pins are mapped 1:1, see the [v1 pin table](../node-pcb/README.md#spi-display). Backlight: unchanged, R11 stays 47 Ω. With the PSU at 5.0 V the LEDs stay below 40 mA. See [power](/power/README.md#brightness).
+### Node sheet
 
-### Flashing and debugging
+The node sheet is the [node-pcb schematic](../node-pcb/README.md#adjusting-schematic) with these changes:
 
-There is no USB. A blank RP2040 is flashed over SWD, then the [bus update](/software/slave/README.md#firmware-update) takes over. Each node has its own J4 and three test points.
-
-| J4 pin | Net |
+| v1 block | On the cluster |
 | --- | --- |
-| 1 | +3V3 |
-| 2 | SWDIO |
-| 3 | SWCLK |
-| 4 | RUN |
-| 5 | GND |
+| [Power supply](../node-pcb/README.md#power-supply) | USB-C and D2 removed. D1 and the LDO stay |
+| [RS485 communication](../node-pcb/README.md#rs485-communication) | Moved to the root sheet. One transceiver for three nodes |
+| [Daisy chain connector](../node-pcb/README.md#daisy-chain-connector) | Moved to the root sheet as the bus connector |
+| [SPI display](../node-pcb/README.md#spi-display) | Right-angle Hirose FH34SRJ instead of the vertical ZIF. Pins mapped 1:1. R11 stays 47 Ω |
+| [SWD Debug](../node-pcb/README.md#swd-debug) | Unchanged. It is now the only way to flash a blank RP2040. Then the [bus update](/software/slave/README.md#firmware-update) takes over |
+| Flash, crystal, decoupling | Unchanged |
 
-| Test point | Net |
-| --- | --- |
-| TP1 | +5V (`5V_LOCAL`, after D1) |
-| TP2 | +3V3 |
-| TP3 | +1V1 |
+D1 no longer separates two sources, but it stays. Its drop is part of the backlight current: the 47 Ω of R11 and the measured 39 mA at 5.09 V include D1. Without D1 the LEDs would draw about 43 mA at 5.0 V, above their 40 mA rating.
 
-The cluster has no log output: USB is gone and J4 has no UART pin.
+Test points per node: TP1 on `5V_LOCAL` (after D1), TP2 on +3V3, TP3 on +1V1.
 
 ## PCB layout
 
 <table>
     <tr>
-        <td align="center" width="50%"><img src="/docs/images/cluster-pcb-render-top.png" alt="Render of the cluster PCB, top side" /></td>
-        <td align="center" width="50%"><img src="/docs/images/cluster-pcb-render-bottom.png" alt="Render of the cluster PCB, bottom side" /></td>
+        <td align="center" width="50%"><img src="../../docs/images/cluster-pcb-render-top.png" alt="Render of the cluster PCB, top side" /></td>
+        <td align="center" width="50%"><img src="../../docs/images/cluster-pcb-render-bottom.png" alt="Render of the cluster PCB, bottom side" /></td>
     </tr>
     <tr>
         <td align="center"><sub><b>Top:</b> all parts. Bus left and right, power in the middle</sub></td>
@@ -144,39 +146,46 @@ The cluster has no log output: USB is gone and J4 has no UART pin.
 
 ### Layer stackup
 
-Same build as v1 (JLC04161H-7628). The inner layers changed use:
+Same stackup as v1 (JLC04161H-7628). The images under [Routing](#routing) show what each layer carries.
 
 | Layer | Name | Copper | Use |
 | --- | --- | --- | --- |
-| 1 | `Toplayer` | 1 oz | All parts, almost all routing, +5V_TRUNK and GND zones at the terminals |
-| 2 | `GND` | 0.5 oz | Solid GND plane, one piece across the whole board |
-| 3 | `+3V3` | 0.5 oz | One +3V3 zone per node, +5V_BUS pour, +5V_TRUNK zone |
-| 4 | `Bottomlayer` | 1 oz | RS485 pair across the board, crossovers |
+| 1 | `Toplayer` | 1 oz | Parts, signals |
+| 2 | `GND` | 0.5 oz | GND plane |
+| 3 | `+3V3` | 0.5 oz | Power planes |
+| 4 | `Bottomlayer` | 1 oz | Signals |
 
-### Placement
+### Component Placement
 
-The three nodes have the same placement, repeated at 45 mm pitch. The shared parts sit along the lower edge:
+The three nodes have the same placement, repeated at 45 mm pitch. The shared parts sit along the lower edge.
 
-| Place | Parts |
-| --- | --- |
-| Input edge (node 0) | J3 bus in, J6/J7 trunk, U4 transceiver |
-| Middle | J8/J9 power terminals, F1 |
-| Output edge (node 2) | J2 bus out, R8 + JP1 termination |
+<p align="center">
+  <img src="../../docs/images/cluster-pcb-layout-description.png" alt="Top render of the cluster PCB with the blocks of node 0 and the shared parts outlined" width="100%">
+</p>
 
 ### Routing
 
-<p align="center">
-  <img src="/docs/images/cluster-pcb-copper-top.png" alt="Top copper of the cluster PCB, with the +5V_TRUNK zones in the middle" width="800">
-</p>
+All four copper layers, seen from the top:
 
-| Rule | Reason |
-| --- | --- |
-| +5V_TRUNK runs as zones on F.Cu and In2, joined by 16 vias. No tracks | It carries the current of all following rows |
-| F1 bridges the +5V_TRUNK zone and +5V_BUS | All current of the row passes the fuse |
-| RS485 pair on B.Cu, routed as a differential pair | The power terminals block the top side |
-| `RS485_RX` on F.Cu, no vias | One clean signal to three nodes |
-| In1 stays one solid GND plane with no tracks | Return path for every signal, also across node boundaries |
-| Each RP2040 pad (EP, pin 57) has 5 vias to GND | The EP is the RP2040's only GND |
+<table>
+    <tr>
+        <td align="center" width="50%"><img src="../../docs/images/cluster-pcb-copper-top.png" alt="Layer 1, top copper of the cluster PCB" /></td>
+        <td align="center" width="50%"><img src="../../docs/images/cluster-pcb-copper-in1.png" alt="Layer 2, inner GND plane of the cluster PCB" /></td>
+    </tr>
+    <tr>
+        <td align="center"><sub><b>1 Top:</b> almost all routing. +5V_TRUNK zones at the terminals</sub></td>
+        <td align="center"><sub><b>2 GND:</b> one solid plane across the whole board</sub></td>
+    </tr>
+    <tr>
+        <td align="center"><img src="../../docs/images/cluster-pcb-copper-in2.png" alt="Layer 3, inner power layer of the cluster PCB" /></td>
+        <td align="center"><img src="../../docs/images/cluster-pcb-copper-bottom.png" alt="Layer 4, bottom copper of the cluster PCB" /></td>
+    </tr>
+    <tr>
+        <td align="center"><sub><b>3 +3V3:</b> one +3V3 zone per node, +5V_BUS around them, +5V_TRUNK at the terminals</sub></td>
+        <td align="center"><sub><b>4 Bottom:</b> RS485 pair across the board and short crossovers</sub></td>
+    </tr>
+</table>
+
 
 ## Design verification
 
@@ -187,7 +196,20 @@ The three nodes have the same placement, repeated at 45 mm pitch. The shared par
 
 ## Manufacturing
 
-Production files go into [`jlcpcb/production_files/`](jlcpcb/production_files/). They are not generated yet. Order settings as [v1](../node-pcb/README.md#manufacturing).
+The boards are made and assembled by JLCPCB. Everything needed for an order is in [`jlcpcb/production_files/`](jlcpcb/production_files/):
+
+| File | Upload as |
+| --- | --- |
+| `GERBER-cluster-pcb.zip` | Gerber files |
+| `BOM-cluster-pcb.csv` | Bill of materials |
+| `CPL-cluster-pcb.csv` | Pick and place file |
+
+Order settings that differ from the defaults:
+
+- **Layers:** 4
+- **Stackup:** JLC04161H-7628 (see [Layer stackup](#layer-stackup))
+- **Solder mask:** black. The board is visible through the translucent back of the desktop.
+- **PCB assembly:** yes, top side, **standard**. Economic assembly cannot do black boards or the WAGO terminals J8 and J9.
 
 ## Open points before ordering
 
@@ -198,9 +220,3 @@ Production files go into [`jlcpcb/production_files/`](jlcpcb/production_files/).
 | RS485 termination | Which clusters get JP1 bridged. Desktop and wall differ |
 | Node pitch | The board uses 45 mm, the [mechanical design](/mechanical/README.md#pcb-outline) says 44 mm |
 
-## Ideas for the next revision
-
-| Item | Note |
-| --- | --- |
-| Smaller flash | W25Q16 (2 MB) is enough, see [v1 known issues](../node-pcb/README.md#known-issues-and-ideas-for-revision-2) |
-| UART TX on J4 | A sixth pin on GPIO0 would give log output without USB |
