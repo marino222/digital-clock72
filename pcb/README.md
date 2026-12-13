@@ -1,9 +1,9 @@
 # PCB
 
-The boards of the array. Each board has its own folder and README. This page covers only what boards share: the board list and the connectors between boards.
+Each board has its own folder and README. This image shows how the boards will be connected. It presents two possible arrangements.
 
 <p align="center">
-  <img src="/docs/images/array-wiring.svg" alt="Wiring of the cluster PCBs seen from the back: desktop with 8 rows of 1 cluster, wall with 12 rows of 2 clusters. Trunk, bus and power trunk" width="100%">
+  <img src="../docs/images/array-wiring.svg" alt="Wiring of the cluster PCBs seen from the back: desktop with 8 rows of 1 cluster, wall with 12 rows of 2 clusters. Trunk, bus and power trunk" width="100%">
 </p>
 
 The master feeds data over the **trunk** and power over the **power trunk**. Both reach the first cluster of every row. Inside a row, the **bus** links one cluster to the next and also carries the power.
@@ -18,11 +18,32 @@ The master feeds data over the **trunk** and power over the **power trunk**. Bot
 
 Every node keeps the GPIO pinout of v1. One [slave firmware](/software/slave/README.md) runs on all node boards.
 
-## Bus connector
+## Connectors
 
-All boards use the same 8-pin pinout. The connector type is a board choice, see the board README. v1 uses JST GH cables, the cluster uses 0.5 mm FFC cables. The two don't plug into each other.
+| Connection | Connectors | Type | Carries |
+| --- | --- | --- | --- |
+| Trunk | J6 in, J7 out | 8-pin FPC, 0.5 mm | Data |
+| Power trunk | J8, J9 | WAGO wire terminal | 5 V |
+| Bus | J3 in, J2 out | 8-pin FPC, 0.5 mm | Data and 5 V |
 
-A board has one input (J3) and one output (J2). J3 is numbered mirrored: J3 pin k carries what J2 pin 9 − k carries. A straight cable connects J2 pin k to J3 pin 9 − k, so the cable needs no crossing. An FFC must be **type A** (contacts on the same side at both ends). Type B reverses the order and puts +5V_BUS on the `ADDR` pins.
+Data and power need separate trunks. The power trunk carries the current of all rows, up to 6 A. The FPC can carry 1 A at most. The bus carries the current of one row only, so it can share the FPC with the data. See [power](/power/README.md).
+
+### From JST GH to FPC
+
+v1 links every node to the next with a JST GH cable. The cluster links its three nodes with copper. Between clusters it uses an FPC cable.
+
+| | JST GH (v1) | FPC (cluster) |
+| --- | --- | --- |
+| Shortest cable | 50 mm, the shortest on the market | 40 mm, stock length |
+| Between two boards 0.9 mm apart | Long loop over the boards | Small flat arch |
+
+The desktop may get a translucent back. A loop of GH cable behind every cluster would show through it.
+
+The FPC carries enough current. One contact is rated 0.5 A. The bus uses two contacts for 5 V, so 1 A. The highest bus current is 0.25 A. The second cluster of a row, 3 nodes × 84 mA worst case. On a 24 node arrangement the bus carries no current, because every row has only one cluster.
+
+## Bus pinout
+
+J3 is numbered mirrored to J2, so a straight cable connects them. v1 uses the same pinout.
 
 | J2 pin (out) | J3 pin (in) | Net | Notes |
 | --- | --- | --- | --- |
@@ -33,9 +54,9 @@ A board has one input (J3) and one output (J2). J3 is numbered mirrored: J3 pin 
 | 7 | 2 | ADDR | Point to point, from the last node of one board to the first node of the next |
 | 8 | 1 | ADDR_BACK | Optional. Only a board that can start a row uses it |
 
-## Trunk connector
+## Trunk pinout
 
-The trunk connects the master to the first board of every row. Connector and cable are the same as on the bus of the cluster. J6 is the input and is numbered like J3. J7 is the output and is numbered like J2.
+J6 is numbered like J3, J7 like J2.
 
 | J7 pin (out) | J6 pin (in) | Net | Notes |
 | --- | --- | --- | --- |
@@ -45,7 +66,5 @@ The trunk connects the master to the first board of every row. Connector and cab
 | 6 | 3 | RS485_B | Same pair as on the bus |
 | 7 | 2 | ADDR | `ADDR_BACK` of row k arrives as `ADDR` of row k + 1 |
 | 8 | 1 | – | Unconnected |
-
-There is no 5 V on the trunk. It would carry the current of all rows. Power has its own trunk on wire terminals, see [power](/power/README.md).
 
 `ADDR` and `ADDR_BACK` carry the addressing frames, described in the [slave README](/software/slave/README.md#addressing).
