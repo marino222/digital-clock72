@@ -73,8 +73,8 @@ The first step is to adjust the [schematic](/docs/datasheets/rp2040-design-examp
         <td><b>Before</b></td>
         <td><b>After</b></td>
     <tr>
-        <td><img src="/docs/images/minimal-example-power.png" alt="Minimal design example power block" /></td>
-        <td><img src="/docs/images/schematic-power.png" alt="schematic power block" /></td>
+        <td><img src="../../docs/images/minimal-example-power.png" alt="Minimal design example power block" /></td>
+        <td><img src="../../docs/images/schematic-power.png" alt="schematic power block" /></td>
     </tr>
 </table>
 
@@ -101,8 +101,8 @@ Figure 1 shows a simplified version of our power supply circuit. The standard ca
 
 <table>
     <tr>
-        <td><img src="/docs/images/psu-simplified-circuit.png" alt="Simplified power path of one node: VBUS and USB-C each feed the LDO through their own Schottky diode" height="230" /></td>
-        <td><img src="/docs/images/schottky-diode-voltage-drop.png" alt="Forward current over forward voltage of the B5819W Schottky diode" height="230" /></td>
+        <td><img src="../../docs/images/psu-simplified-circuit.png" alt="Simplified power path of one node: VBUS and USB-C each feed the LDO through their own Schottky diode" height="230" /></td>
+        <td><img src="../../docs/images/schottky-diode-voltage-drop.png" alt="Forward current over forward voltage of the B5819W Schottky diode" height="230" /></td>
     </tr>
     <tr>
         <td><b>Figure 1:</b> Simplified power path of one node. Both inputs reach the LDO through their own Schottky diode, so whichever drives the input, one diode drop is always in the way.</td>
@@ -142,8 +142,8 @@ How the boards are chained, how much voltage is left at the last board of a row,
         <td><b>After</b></td>
     </tr>
     <tr>
-        <td><img src="/docs/images/minimal-example-flash.png" alt="Minimal design example flash block" /></td>
-        <td><img src="/docs/images/schematic-flash.png" alt="schematic flash block" /></td>
+        <td><img src="../../docs/images/minimal-example-flash.png" alt="Minimal design example flash block" /></td>
+        <td><img src="../../docs/images/schematic-flash.png" alt="schematic flash block" /></td>
     </tr>
 </table>
 
@@ -170,7 +170,7 @@ This follows the layout guidelines in the chip's [datasheet](/docs/datasheets/th
 
 ![Schematic daisy chain connector](/docs/images/schematic-connector.png)
 
-Boards are linked with 8-pin JST GH connectors (BM08B-GHS-TBT), one in (J3) and one out (J2). The pinout is shared by all boards and described in the [PCB overview](../README.md#bus-connector).
+Boards are linked with 8-pin JST GH connectors (BM08B-GHS-TBT), one in (J3) and one out (J2). The pinout is shared by all boards and described in the [PCB overview](../README.md#bus-pinout).
 
 The last two lines are wired differently from the rest. Power, ground and the RS485 pair passed straight through the board, `ADDR` and `SPARE` are not. `ADDR_IN`/`SPARE_IN` on J3 and `ADDR_OUT`/`SPARE_OUT` on J2 are four separate nets going to four separate GPIOs. `ADDR` is used for the auto adressing feature. `SPARE` is the same arrangement with nothing assigned to it yet, wired up proactively so a future feature can use it without a board change. `ADDR` and `SPARE` are directly wired to the MCU's GPIO pins, which could in theory be damaged by too large current delivery. Therefore, four 1 kΩ resistors are wired in series.
 
@@ -233,8 +233,8 @@ The board follows the outline, which was defined in the [mechanical design](/mec
 
 <table>
     <tr>
-        <td align="center" width="50%"><img src="/docs/images/pcb-render-top.png" alt="3D render of the node PCB, top view" /></td>
-        <td align="center" width="50%"><img src="/docs/images/pcb-render-bottom.png" alt="3D render of the node PCB, bottom view" /></td>
+        <td align="center" width="50%"><img src="../../docs/images/pcb-render-top.png" alt="3D render of the node PCB, top view" /></td>
+        <td align="center" width="50%"><img src="../../docs/images/pcb-render-bottom.png" alt="3D render of the node PCB, bottom view" /></td>
     </tr>
     <tr>
         <td align="center"><sub>Top</sub></td>
@@ -260,7 +260,7 @@ A 4-layer board was chosen over a 2-layer one. The RP2040 needs a lot of short, 
 Placement follows the blocks from the [schematic](/pcb/node-pcb/schematic.pdf). The image below tries to classify each area of the pcb.
 
 <p align="center">
-  <img src="/docs/images/pcb-layout-description.png" alt="Top view of the layout with the functional blocks outlined" width="520">
+  <img src="../../docs/images/pcb-layout-description.png" alt="Top view of the layout with the functional blocks outlined" width="520">
 </p>
 
 
@@ -276,8 +276,8 @@ These two main design principles were followed:
 
 <table>
     <tr>
-        <td align="center" width="50%"><img src="/docs/images/pcb-routing-top.png" alt="Top side of the node PCB" /></td>
-        <td align="center" width="50%"><img src="/docs/images/pcb-routing-bottom.png" alt="Routing on the bottom copper layer" /></td>
+        <td align="center" width="50%"><img src="../../docs/images/pcb-routing-top.png" alt="Top side of the node PCB" /></td>
+        <td align="center" width="50%"><img src="../../docs/images/pcb-routing-bottom.png" alt="Routing on the bottom copper layer" /></td>
     </tr>
     <tr>
         <td align="center"><sub><b>Top side:</b> all components and nearly all routing</sub></td>
