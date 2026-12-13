@@ -531,8 +531,8 @@ There is no bench supply with a current limit, so the unpowered checks (step B) 
 Fill in the result column as you go. Tick a step with ✅ or ❌ and note the measured value.
 
 <p align="center">
-  <img src="/docs/images/pcb-v1.0-top.jpeg" alt="PCB v1.0 prototype, top side" width="49%">
-  <img src="/docs/images/pcb-v1.0-bottom.jpeg" alt="PCB v1.0 prototype, bottom side" width="49%">
+  <img src="../docs/images/pcb-v1.0-top.jpeg" alt="PCB v1.0 prototype, top side" width="49%">
+  <img src="../docs/images/pcb-v1.0-bottom.jpeg" alt="PCB v1.0 prototype, bottom side" width="49%">
 </p>
 <p align="center"><em>The assembled v1.0 prototype: top (left) and bottom (right)</em></p>
 
@@ -804,15 +804,15 @@ The CAD model of the prototype is in this [Onshape document](https://cad.onshape
 Each node is a stack of five parts (Figure 1, front to back): the cover ring, the front plate, the display, the bracket and the PCB. The passes through slots in the front plate and clips into joints on the back plate. In this prototype the PCB is simply taped to the back plate, since the planned clipping mechanism was difficult to print.
 
 <p align="center">
-  <img src="/docs/images/prototype-exploded-view.png" alt="Exploded view of the 2x2 prototype" width="600"><br>
+  <img src="../docs/images/prototype-exploded-view.png" alt="Exploded view of the 2x2 prototype" width="600"><br>
   <sub><b>Figure 1:</b> Exploded view of one node in the 2×2 front plate</sub>
 </p>
 
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="/docs/images/prototype-assembled-front.jpeg" alt="Assembled prototype, front" width="380"></td>
-    <td align="center" width="50%"><img src="/docs/images/prototype-assembled-back.jpeg" alt="Assembled prototype, back" width="380"></td>
+    <td align="center" width="50%"><img src="../docs/images/prototype-assembled-front.jpeg" alt="Assembled prototype, front" width="380"></td>
+    <td align="center" width="50%"><img src="../docs/images/prototype-assembled-back.jpeg" alt="Assembled prototype, back" width="380"></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Figure 2:</b> Assembled 2×2 prototype, front</sub></td>

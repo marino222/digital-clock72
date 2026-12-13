@@ -28,7 +28,7 @@ All 3D models are made in OnShape. The current document holds the 2×2 prototype
 The clock is a grid of round displays with a pitch of 44 mm, aligned vertically (Figure 1). A software change could tilt this alignment instead.
 
 <p align="center">
-  <img src="/docs/images/mechanical-concept.jpg" alt="Concept sketch" height="380"><br>
+  <img src="../docs/images/mechanical-concept.jpg" alt="Concept sketch" height="380"><br>
   <sub><b>Figure 1:</b> Concept sketch of the wall version (12 x 6)</sub>
 </p>
 
@@ -85,7 +85,7 @@ The wall version has constraints the desktop version doesn't have:
 The display's [technical drawing](/docs/datasheets/HZ0128QVPHGWS01N-AA.pdf) gives an outer diameter of ≈36 mm. A pitch of 44 mm between displays looks good, so each PCB must fit within **44 x 44 mm** (Figure 2).
 
 <p align="center">
-  <img src="/docs/images/pcb-outer-dimensions.png" alt="PCB outer dimensions" height="380"><br>
+  <img src="../docs/images/pcb-outer-dimensions.png" alt="PCB outer dimensions" height="380"><br>
   <sub><b>Figure 2:</b> PCB outer dimensions (44 x 44 mm)</sub>
 </p>
 
@@ -97,8 +97,8 @@ The FPC contacts face away from the display (Figure 4, from the [technical drawi
 
 <table>
   <tr>
-    <td align="center" width="45%"><img src="/docs/images/pcb-stack-concept.jpg" alt="PCB stack concept" width="360"></td>
-    <td align="center" width="55%"><img src="/docs/images/fpc-contact-side.png" alt="FPC contact side" width="420"></td>
+    <td align="center" width="45%"><img src="../docs/images/pcb-stack-concept.jpg" alt="PCB stack concept" width="360"></td>
+    <td align="center" width="55%"><img src="../docs/images/fpc-contact-side.png" alt="FPC contact side" width="420"></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Figure 3:</b> Node assembly: display, PCB and FPC tail</sub></td>
@@ -113,7 +113,7 @@ Different suppliers of the same display use different tail lengths, so the routi
 The neighboring PCBs leave no room in X and Y, so the tail must not stick out to the side. A **vertical ZIF connector** solves this: any excess tail forms a loop in the Z direction. That leaves three routing options (Figure 5).
 
 <p align="center">
-  <img src="/docs/images/fpc-tail-routing-options.png" alt="FPC tail routing options" width="380"><br>
+  <img src="../docs/images/fpc-tail-routing-options.png" alt="FPC tail routing options" width="380"><br>
   <sub><b>Figure 5:</b> Three FPC tail routing options (side view)</sub>
 </p>
 
@@ -135,14 +135,14 @@ The PCB is mounted on a 3D printed bracket, with the display on the back of the 
 - **Top:** a slot. A clip on the bracket grips the board here.
 
 <p align="center">
-  <img src="/docs/images/node-bracket-concept.png" alt="PCB bracket concept" width="340"><br>
+  <img src="../docs/images/node-bracket-concept.png" alt="PCB bracket concept" width="340"><br>
   <sub><b>Figure 6:</b> Bracket concept: pins at the bottom, clip at the top</sub>
 </p>
 
 ### Resulting outline
 
 <p align="center">
-  <img src="/docs/images/pcb-outline.png" alt="PCB outline" width="340"><br>
+  <img src="../docs/images/pcb-outline.png" alt="PCB outline" width="340"><br>
   <sub><b>Figure 7:</b> PCB outline with cutouts for the FPC tail and the bracket</sub>
 </p>
 
