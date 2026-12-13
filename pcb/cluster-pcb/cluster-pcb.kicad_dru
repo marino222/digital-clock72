@@ -192,7 +192,7 @@
 
 (rule "JLCPCB: Trace Spacing"
 	(condition "A.Type == 'Track' && B.Type == 'Track'")
-	(constraint clearance (min 0.09mm))
+	(constraint clearance (min 0.15mm))
 )
 
 # As of KiCad 9.0.8, this incorrectly flags any kind of connection
