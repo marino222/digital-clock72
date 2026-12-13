@@ -8915,7 +8915,7 @@
 		)
 		(uuid "437fa936-af99-4e0e-ac40-51acdfd317c8")
 	)
-	(text "Daisy chain connector\n"
+	(text "Bus connector\n"
 		(exclude_from_sim no)
 		(at 180.086 29.972 0)
 		(effects
