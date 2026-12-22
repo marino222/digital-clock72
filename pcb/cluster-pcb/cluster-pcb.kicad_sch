@@ -3117,171 +3117,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "JLCPCB:2060-452_998-404"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "U"
-				(at 0 6.35 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "2060-452/998-404"
-				(at 0 -6.35 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "EasyEDA:CONN-SMD_2060-452"
-				(at 0 -8.89 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.lcsc.com/datasheet/C2765055.pdf"
-				(at 0 -11.43 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer" "WAGO(万可)"
-				(at 0 -13.97 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "MPN" "2060-452/998-404"
-				(at 0 -16.51 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "LCSC Part" "C2765055"
-				(at 0 -19.05 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "Screw terminal"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "2060-452_998-404_0_1"
-				(rectangle
-					(start -1.27 3.81)
-					(end 3.81 -3.81)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(circle
-					(center 0 2.54)
-					(radius 0.38)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin unspecified line
-					(at -3.81 1.27 0)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -3.81 -1.27 0)
-					(length 2.54)
-					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "JLCPCB:ABM8-272-T3_C20625731"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -4959,6 +4794,171 @@
 				)
 				(pin passive line
 					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "JLCPCB:HDGC4001SMD-S-2P"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "CN"
+				(at 0 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "HDGC4001SMD-S-2P"
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "EasyEDA:CONN-SMD_2P-P4.00_HDGC4001SMD-S-2P"
+				(at 0 -8.89 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/datasheet/C5197184.pdf"
+				(at 0 -11.43 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "HDGC(华德共创)"
+				(at 0 -13.97 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "HDGC4001SMD-S-2P"
+				(at 0 -16.51 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "LCSC Part" "C5197184"
+				(at 0 -19.05 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "Wire To Board / Wire To Wire Connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "HDGC4001SMD-S-2P_0_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 3.81 -3.81)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(circle
+					(center 0 2.54)
+					(radius 0.38)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -3.81 1.27 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -3.81 -1.27 0)
 					(length 2.54)
 					(name "2"
 						(effects
@@ -10814,7 +10814,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB:2060-452_998-404")
+		(lib_id "JLCPCB:HDGC4001SMD-S-2P")
 		(at 355.6 120.65 0)
 		(unit 1)
 		(body_style 1)
@@ -10836,7 +10836,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2060-452/998-404"
+		(property "Value" "HDGC4001SMD-S-2P"
 			(at 360.68 121.9199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10847,7 +10847,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "JLCPCB:CONN-SMD_2060-452"
+		(property "Footprint" "JLCPCB:CONN-SMD_2P-P4.00_HDGC4001SMD-S-2P"
 			(at 355.6 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -10858,7 +10858,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C2765055.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C5197184.pdf"
 			(at 355.6 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -10869,7 +10869,7 @@
 				)
 			)
 		)
-		(property "Description" "Spring Clamp System Terminal Block"
+		(property "Description" "Push-in terminal block, 2 poles, 4 mm pitch, SMD"
 			(at 355.6 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -10880,7 +10880,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "WAGO"
+		(property "Manufacturer" "HDGC"
 			(at 355.6 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -10891,7 +10891,7 @@
 				)
 			)
 		)
-		(property "MPN" "2060-452/998-404"
+		(property "MPN" "HDGC4001SMD-S-2P"
 			(at 355.6 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -10902,7 +10902,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C2765055"
+		(property "LCSC Part" "C5197184"
 			(at 355.6 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -10913,7 +10913,7 @@
 				)
 			)
 		)
-		(property "manufacturer_pn" "2060-452/998-404"
+		(property "current" "9 A"
 			(at 355.6 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -13895,7 +13895,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB:2060-452_998-404")
+		(lib_id "JLCPCB:HDGC4001SMD-S-2P")
 		(at 317.5 120.65 0)
 		(unit 1)
 		(body_style 1)
@@ -13917,7 +13917,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2060-452/998-404"
+		(property "Value" "HDGC4001SMD-S-2P"
 			(at 322.58 121.9199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13928,7 +13928,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "JLCPCB:CONN-SMD_2060-452"
+		(property "Footprint" "JLCPCB:CONN-SMD_2P-P4.00_HDGC4001SMD-S-2P"
 			(at 317.5 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -13939,7 +13939,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C2765055.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C5197184.pdf"
 			(at 317.5 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -13950,7 +13950,7 @@
 				)
 			)
 		)
-		(property "Description" "Spring Clamp System Terminal Block"
+		(property "Description" "Push-in terminal block, 2 poles, 4 mm pitch, SMD"
 			(at 317.5 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -13961,7 +13961,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "WAGO"
+		(property "Manufacturer" "HDGC"
 			(at 317.5 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -13972,7 +13972,7 @@
 				)
 			)
 		)
-		(property "MPN" "2060-452/998-404"
+		(property "MPN" "HDGC4001SMD-S-2P"
 			(at 317.5 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -13983,7 +13983,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C2765055"
+		(property "LCSC Part" "C5197184"
 			(at 317.5 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -13994,7 +13994,7 @@
 				)
 			)
 		)
-		(property "manufacturer_pn" "2060-452/998-404"
+		(property "current" "9 A"
 			(at 317.5 120.65 0)
 			(hide yes)
 			(show_name no)

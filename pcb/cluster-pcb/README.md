@@ -38,27 +38,29 @@ Per cluster, compared with three v1 boards:
 | RS485 transceiver | 3 | 1, receive only | Nodes never transmit. One receiver output feeds the RX pin of all three nodes |
 | Bus connectors | 6 × JST GH | 2 × FPC ZIF | Copper between the nodes instead of cables. Fewer connectors, lower cost |
 | Trunk connectors | 0 | 2 × FPC ZIF | The trunk plugs into the board. No separate connector needed |
-| Power terminals and fuse | 0 | 2 × WAGO + 1 PTC | Power feed for the row on the board |
+| Power terminals and fuse | 0 | 2 × push-in terminal + 1 PTC | Power feed for the row on the board |
 | Termination (120 Ω + jumper) | 3 | 1 | Only the end of the bus needs one. JP1 picks the cluster |
 | USB-C, D2, USB resistors, BOOTSEL | 3 | 0 | Saves cost. Flashing goes over SWD |
 
 ## List of components
 
-Resistors and capacitors are not listed.
+Resistors and capacitors are not listed. They are all JLC Basic parts.
 
-| Part | Manufacturer number | JLCPCB | Per cluster | New in rev 2 |
-| --- | --- | --- | --- | --- |
-| MCU | RP2040 | C2040 | 3 | |
-| Flash, 4 MB | W25Q32JVSSIQ | C179173 | 3 | |
-| Crystal, 12 MHz | ABM8-272-T3 | C20625731 | 3 | |
-| LDO, 3.3 V | AP2112K-3.3TRG1 | C51118 | 3 | |
-| Schottky diode | B5819W SL | C8598 | 3 | |
-| Backlight transistor | S8050 | C2146 | 3 | |
-| Display ZIF, 12 pins, right angle | Hirose FH34SRJ-12S-0.5SH | C424659 | 3 | ✅ |
-| RS485 transceiver | THVD1450DR | C2671361 | 1 | |
-| Bus and trunk ZIF, 8 pins | JUSHUO AFC01-S08FCA-00 | C262657 | 4 | ✅ |
-| Power terminal | WAGO 2060-452/998-404 | C2765055 | 2 | ✅ |
-| PTC fuse, 1.1 A hold | Brightking SMD1206B110TFT | C269119 | 1 | ✅ |
+| Part | Manufacturer number | JLCPCB | JLC type | Per cluster | New in rev 2 |
+| --- | --- | --- | --- | --- | --- |
+| MCU | RP2040 | C2040 | Extended | 3 | |
+| Flash, 4 MB | W25Q32JVSSIQ | C179173 | Extended | 3 | |
+| Crystal, 12 MHz | ABM8-272-T3 | C20625731 | Extended | 3 | |
+| LDO, 3.3 V | AP2112K-3.3TRG1 | C51118 | Extended | 3 | |
+| Schottky diode | B5819W SL | C8598 | Basic | 3 | |
+| Backlight transistor | S8050 | C2146 | Basic | 3 | |
+| Display ZIF, 12 pins, right angle | Hirose FH34SRJ-12S-0.5SH | C424659 | Extended | 3 | ✅ |
+| RS485 transceiver | THVD1450DR | C2671361 | Extended | 1 | |
+| Bus and trunk ZIF, 8 pins | JUSHUO AFC01-S08FCA-00 | C262657 | Extended | 4 | ✅ |
+| Push-in terminal, 2 poles | HDGC4001SMD-S-2P | C5197184 | Extended | 2 | ✅ |
+| PTC fuse, 1.1 A hold | Brightking SMD1206B110TFT | C269119 | Extended | 1 | ✅ |
+
+Every part on the board can be assembled with JLC's Economic and Standard PCBA. Keep it that way when a part changes, see [Ordering at JLC](../README.md#ordering-at-jlc).
 
 ## Schematic
 
@@ -67,10 +69,10 @@ The schematic has a root sheet and one node sheet. The root sheet holds the shar
 ### Row power
 
 <p align="center">
-  <img src="../../docs/images/cluster-sch-power.png" alt="Schematic of the row power: WAGO terminals J8 and J9 on +5V_TRUNK, F1 from +5V_TRUNK to +5V_BUS" width="480">
+  <img src="../../docs/images/cluster-sch-power.png" alt="Schematic of the row power: push-in terminals J8 and J9 on +5V_TRUNK, F1 from +5V_TRUNK to +5V_BUS" width="480">
 </p>
 
-The power trunk enters at J8 and leaves at J9. Both are WAGO push-in terminals for AWG 18, rated for 9 A. With 72 nodes, the first cluster after the PSU carries the current of the whole array, up to 6 A. See [power](../../power/README.md).
+The power trunk enters at J8 and leaves at J9. Both are HDGC4001SMD-S-2P push-in terminals for AWG 18 to 24, rated for 9 A. They have the same footprint as the WAGO 2060-452. Don't swap in the WAGO: JLC assembles it only with Standard PCBA. With 72 nodes, the first cluster after the PSU carries the current of the whole array, up to 6 A. See [power](../../power/README.md).
 
 | Net | Path | Current |
 | --- | --- | --- |
@@ -191,8 +193,8 @@ All four copper layers, seen from the top:
 
 | Check | Result |
 | --- | --- |
-| KiCad DRC against [`cluster-pcb.kicad_dru`](cluster-pcb.kicad_dru) (JLCPCB 4-layer rules), with schematic parity | 0 violations, 0 unconnected, 0 parity errors (2026-12-12) |
-| JLCPCB DFM analysis | Not run yet |
+| KiCad DRC against [`cluster-pcb.kicad_dru`](cluster-pcb.kicad_dru) (JLCPCB 4-layer rules), with schematic parity | 0 violations, 0 unconnected, 0 parity errors (2026-12-15) |
+| JLCPCB DFM analysis | Passed |
 
 ## Manufacturing
 
@@ -208,8 +210,11 @@ Order settings that differ from the defaults:
 
 - **Layers:** 4
 - **Stackup:** JLC04161H-7628 (see [Layer stackup](#layer-stackup))
-- **Solder mask:** black. The board is visible through the translucent back of the desktop.
-- **PCB assembly:** yes, top side, **standard**. Economic assembly cannot do black boards or the WAGO terminals J8 and J9.
+- **Solder mask:** black, to match the black housing (24 nodes)
+- **Surface finish:** HASL
+- **PCB assembly:** yes, top side, **Standard**. Economic makes 4-layer boards only in green
+
+Green with Economic PCBA needs no design change and saves about $50 on 10 clusters. Which setup gets which: [Ordering at JLC](../README.md#ordering-at-jlc).
 
 ## Open points before ordering
 

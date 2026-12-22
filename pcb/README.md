@@ -23,7 +23,7 @@ Every node keeps the GPIO pinout of v1. One [slave firmware](/software/slave/REA
 | Connection | Connectors | Type | Carries |
 | --- | --- | --- | --- |
 | Trunk | J6 in, J7 out | 8-pin FPC, 0.5 mm | Data |
-| Power trunk | J8, J9 | WAGO wire terminal | 5 V |
+| Power trunk | J8, J9 | Push-in wire terminal | 5 V |
 | Bus | J3 in, J2 out | 8-pin FPC, 0.5 mm | Data and 5 V |
 
 Data and power need separate trunks. The power trunk carries the current of all rows, up to 6 A. The FPC can carry 1 A at most. The bus carries the current of one row only, so it can share the FPC with the data. See [power](/power/README.md).
@@ -40,6 +40,31 @@ v1 links every node to the next with a JST GH cable. The cluster links its three
 The desktop may get a translucent back. A loop of GH cable behind every cluster would show through it.
 
 The FPC carries enough current. One contact is rated 0.5 A. The bus uses two contacts for 5 V, so 1 A. The highest bus current is 0.25 A. The second cluster of a row, 3 nodes × 84 mA worst case. On a 24 node arrangement the bus carries no current, because every row has only one cluster.
+
+## Ordering at JLC
+
+JLCPCB makes and assembles both boards. Each board README lists its order settings under "Manufacturing". JLC has two assembly tiers (from the JLC docs, 2026-12-14):
+
+| | Economic | Standard |
+| --- | --- | --- |
+| Setup and stencil | about $10 | about $34 |
+| Fee per part type | $3 per Extended part. Basic parts are free | $1.50 per part type, Basic or Extended |
+| Solder mask | 2 layers: all colors. 4 layers: green only | All colors |
+| Surface finish | HASL. OSP blocks Economic | All |
+| Assembled sides | Top only | Top and bottom |
+
+Rules for parts:
+
+- Every part must be Economic-capable. Then a board can change tier and color without a design change.
+- Prefer Basic parts. On Economic, every Extended part type costs a fee.
+- Don't swap a working part only to save a fee. A swap means checking its ratings again, for a few dollars per order.
+
+Color and tier per setup:
+
+| Board | 24 nodes | 72 nodes |
+| --- | --- | --- |
+| Cluster, 4 layers | Black, Standard. The boards show through the translucent back | Green, Economic. The boards are hidden |
+| Master, 2 layers | Black, Economic | Black, Economic |
 
 ## Bus pinout
 
