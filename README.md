@@ -103,7 +103,7 @@ Because every node hears the same packet at the same time, the array stays in sy
 | [`mechanical/`](mechanical/README.md) | Onshape | Brackets, front plate, PCB outline constraints | 2×2 prototype in progress |
 | [`power/`](power/README.md) | — | Power supply and wiring, based on measured values | Measured, wiring defined |
 | [`tests/`](tests/README.md) | — | Test procedures and results, one section per phase | Ongoing |
-| [`tools/`](tools/) | HTML | Helper tools, e.g. a to-scale [mockup](tools/clock-grid-mockup.html) of the front with clock-hand animations | Draft |
+| [`tools/`](tools/README.md) | HTML, Python | Helper tools: a to-scale [mockup](tools/clock-grid-mockup.html) of the front with clock-hand animations, a light STEP export of a PCB for interference checks in CAD | Draft |
 | `docs/` | — | Datasheets and images | — |
 
 ---
