@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(general
-		(thickness 1.6)
+		(thickness 1)
 		(legacy_teardrops no)
 	)
 	(paper "A4")
@@ -34,6 +34,50 @@
 		(45 "User.4" user)
 	)
 	(setup
+		(stackup
+			(layer "F.SilkS"
+				(type "Top Silk Screen")
+				(color "White")
+			)
+			(layer "F.Paste"
+				(type "Top Solder Paste")
+			)
+			(layer "F.Mask"
+				(type "Top Solder Mask")
+				(color "Green")
+				(thickness 0.01)
+			)
+			(layer "F.Cu"
+				(type "copper")
+				(thickness 0.035)
+			)
+			(layer "dielectric 1"
+				(type "core")
+				(color "FR4 natural")
+				(thickness 0.91)
+				(material "FR4")
+				(epsilon_r 4.5)
+				(loss_tangent 0.02)
+			)
+			(layer "B.Cu"
+				(type "copper")
+				(thickness 0.035)
+			)
+			(layer "B.Mask"
+				(type "Bottom Solder Mask")
+				(color "Green")
+				(thickness 0.01)
+			)
+			(layer "B.Paste"
+				(type "Bottom Solder Paste")
+			)
+			(layer "B.SilkS"
+				(type "Bottom Silk Screen")
+				(color "White")
+			)
+			(copper_finish "HAL lead-free")
+			(dielectric_constraints no)
+		)
 		(pad_to_mask_clearance 0)
 		(allow_soldermask_bridges_in_footprints no)
 		(tenting
@@ -33374,6 +33418,14 @@
 		(uuid "e6697520-53a4-4b58-8d17-63ba36b5802d")
 	)
 	(segment
+		(start 134.4 72.32)
+		(end 134.4 69.6)
+		(width 0.3)
+		(layer "F.Cu")
+		(net "Net-(Q1-G)")
+		(uuid "8295826e-0f93-4239-8e7d-d88e089ae22a")
+	)
+	(segment
 		(start 158.3 67)
 		(end 157 67)
 		(width 0.5)
@@ -33716,14 +33768,6 @@
 		(layer "F.Cu")
 		(net "/RS485_P")
 		(uuid "d0a37b89-0f01-4693-99ab-b69c312eb8f1")
-	)
-	(segment
-		(start 134.4 72.32)
-		(end 134.4 69.6)
-		(width 0.3)
-		(layer "F.Cu")
-		(net "Net-(Q1-G)")
-		(uuid "8295826e-0f93-4239-8e7d-d88e089ae22a")
 	)
 	(zone
 		(net "/+5V_IN")
