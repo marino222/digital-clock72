@@ -9122,10 +9122,6 @@
 		(uuid "2dcf0f88-4c11-4da1-9ab9-e4007b50c240")
 	)
 	(no_connect
-		(at 104.14 138.43)
-		(uuid "2f33fd4b-fe32-4fd0-8ae8-a02e0ab3f4f9")
-	)
-	(no_connect
 		(at 369.57 58.42)
 		(uuid "3aed971c-ca60-46b4-9cb9-d0d207fe8875")
 	)
@@ -9134,20 +9130,12 @@
 		(uuid "5f371f3b-00e1-41b6-a6c3-1c4975ade795")
 	)
 	(no_connect
-		(at 104.14 87.63)
-		(uuid "6c75f6bf-47aa-4757-9799-13fd1c8ba767")
-	)
-	(no_connect
 		(at 369.57 60.96)
 		(uuid "787eb70b-2030-4b99-bb60-769507684929")
 	)
 	(no_connect
 		(at 38.1 138.43)
 		(uuid "c3e46759-df0c-4614-9521-f62b84745502")
-	)
-	(no_connect
-		(at 104.14 36.83)
-		(uuid "c6ce9924-0b28-417d-b08c-c3ce3d68c1bd")
 	)
 	(no_connect
 		(at 308.61 60.96)
@@ -9234,16 +9222,6 @@
 			(type default)
 		)
 		(uuid "12e057c4-e198-4b1e-9997-d8dffaa23277")
-	)
-	(wire
-		(pts
-			(xy 96.52 36.83) (xy 104.14 36.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "14e11297-fc6d-4b3e-b4e6-e3f8ff82a721")
 	)
 	(wire
 		(pts
@@ -9690,16 +9668,6 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 87.63) (xy 104.14 87.63)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c0795deb-d655-4861-b86c-0e0711d159f7")
-	)
-	(wire
-		(pts
 			(xy 219.71 135.89) (xy 219.71 130.81)
 		)
 		(stroke
@@ -9869,16 +9837,6 @@
 			(color 132 132 132 1)
 		)
 		(uuid "e93f0cdf-eed5-4d1a-9382-f1bf70110734")
-	)
-	(wire
-		(pts
-			(xy 96.52 138.43) (xy 104.14 138.43)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ec992840-1f65-4b8f-9a0b-9be29ad295f6")
 	)
 	(wire
 		(pts
@@ -16602,16 +16560,6 @@
 				(justify right)
 			)
 		)
-		(pin "ADDR_BACK_IN" input
-			(at 96.52 36.83 0)
-			(uuid "730be9fa-577d-45cd-99e0-93e0d941bdf1")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 		(instances
 			(project "cluster-pcb"
 				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
@@ -16708,16 +16656,6 @@
 				(justify right)
 			)
 		)
-		(pin "ADDR_BACK_IN" input
-			(at 96.52 87.63 0)
-			(uuid "e831bea9-77c5-404e-a33a-bd63b1284f68")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 		(instances
 			(project "cluster-pcb"
 				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61"
@@ -16807,16 +16745,6 @@
 		(pin "ADDR_OUT" output
 			(at 96.52 133.35 0)
 			(uuid "b3da3e60-a0cb-4c3a-bc7e-8de8537062e7")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "ADDR_BACK_IN" input
-			(at 96.52 138.43 0)
-			(uuid "d0955aba-9340-427d-a504-b60d2d9a86c1")
 			(effects
 				(font
 					(size 1.27 1.27)

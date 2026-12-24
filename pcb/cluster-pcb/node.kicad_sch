@@ -8691,6 +8691,10 @@
 		(uuid "ba08b986-3c32-479f-b5ab-4cbc1fa6c226")
 	)
 	(no_connect
+		(at 217.17 133.35)
+		(uuid "c6724cb2-ef52-423b-ad40-c3bd6f0dd156")
+	)
+	(no_connect
 		(at 278.13 125.73)
 		(uuid "e6596e44-cb33-4155-acf8-93313eae9a50")
 	)
@@ -8721,16 +8725,6 @@
 			(type default)
 		)
 		(uuid "006d6b2d-0253-4ad1-869b-7fc6d58af723")
-	)
-	(wire
-		(pts
-			(xy 200.66 129.54) (xy 200.66 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00922647-2052-4034-9fd1-0de98f0bf5f2")
 	)
 	(wire
 		(pts
@@ -8861,16 +8855,6 @@
 			(type default)
 		)
 		(uuid "1829b103-f286-4d09-a719-aa55d67abb73")
-	)
-	(wire
-		(pts
-			(xy 184.15 129.54) (xy 200.66 129.54)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "192f8857-3447-4877-8022-da2e2de5111b")
 	)
 	(wire
 		(pts
@@ -9677,16 +9661,6 @@
 	)
 	(wire
 		(pts
-			(xy 200.66 133.35) (xy 217.17 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "84e65d0f-e59b-4c80-b269-b004be41c4da")
-	)
-	(wire
-		(pts
 			(xy 295.91 222.25) (xy 314.96 222.25)
 		)
 		(stroke
@@ -10278,16 +10252,6 @@
 			(type default)
 		)
 		(uuid "d59ebd5a-4b05-4204-99fe-e8e089738a73")
-	)
-	(wire
-		(pts
-			(xy 170.18 129.54) (xy 173.99 129.54)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d5dca850-a6c3-4588-a672-263790ee82ed")
 	)
 	(polyline
 		(pts
@@ -10925,17 +10889,6 @@
 			(justify right bottom)
 		)
 		(uuid "a2ef1198-b6c7-45a0-a9a6-054fd90c9d74")
-	)
-	(hierarchical_label "ADDR_BACK_IN"
-		(shape input)
-		(at 170.18 129.54 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "af2a9793-3fb9-4ee9-b223-a10924f16262")
 	)
 	(hierarchical_label "ADDR_OUT"
 		(shape output)
@@ -26887,247 +26840,6 @@
 				)
 				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61/a47700b4-a5f6-4f8b-8b3c-14c28298c322"
 					(reference "#PWR260")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "JLCPCB:0402WGF1001TCE")
-		(at 179.07 129.54 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "fa9f910e-1c0c-404a-bd1f-14e3ef0dc847")
-		(property "Reference" "R15"
-			(at 179.07 125.222 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "1k"
-			(at 179.07 127.254 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "JLCPCB:R0402"
-			(at 179.07 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount-UniOhm_1KR-1001-1_C11702.html"
-			(at 179.07 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Thick Film Resistor, SMD"
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
-			(at 179.07 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "0402WGF1001TCE"
-			(at 179.07 144.78 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC Part" "C11702"
-			(at 179.07 147.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "manufacturer_pn" "0402WGF1001TCE"
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "package" "0402"
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "power" "62.5mW"
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "temp_coefficient" "±100ppm/℃"
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "tolerance" "± 1%"
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "voltage" "50V"
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "manufacturer" ""
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "packaging" ""
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "packaging_qty" ""
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "part_uid" ""
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "JLCPCB Parts Type" "Basic"
-			(at 179.07 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "6b1a4153-29e1-4c74-bc09-5cd1cdba2f00")
-		)
-		(pin "1"
-			(uuid "09f1b5be-23f8-4b36-9a15-4ba6eae09c96")
-		)
-		(instances
-			(project "cluster-pcb"
-				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61/5bd86def-f6ac-45f4-8d37-215a1eaba476"
-					(reference "R15")
-					(unit 1)
-				)
-				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61/5ceb74dd-3593-48d8-8000-ed3fef97dee6"
-					(reference "R115")
-					(unit 1)
-				)
-				(path "/8c0b3d8b-46d3-4173-ab1e-a61765f77d61/a47700b4-a5f6-4f8b-8b3c-14c28298c322"
-					(reference "R215")
 					(unit 1)
 				)
 			)

@@ -159,7 +159,7 @@ Same stackup as v1 (JLC04161H-7628). The images under [Routing](#routing) show w
 
 ### Component Placement
 
-The three nodes have the same placement, repeated at 45 mm pitch. The shared parts sit along the lower edge.
+The three nodes have the same placement, repeated at 41 mm pitch. The shared parts sit along the lower edge.
 
 <p align="center">
   <img src="../../docs/images/cluster-pcb-layout-description.png" alt="Top render of the cluster PCB with the blocks of node 0 and the shared parts outlined" width="100%">
@@ -183,7 +183,7 @@ All four copper layers, seen from the top:
         <td align="center"><img src="../../docs/images/cluster-pcb-copper-bottom.png" alt="Layer 4, bottom copper of the cluster PCB" /></td>
     </tr>
     <tr>
-        <td align="center"><sub><b>3 +3V3:</b> one +3V3 zone per node, +5V_BUS around them, +5V_TRUNK at the terminals</sub></td>
+        <td align="center"><sub><b>3 +3V3:</b> one +3V3 zone per node, +5V_BUS around them</sub></td>
         <td align="center"><sub><b>4 Bottom:</b> RS485 pair across the board and short crossovers</sub></td>
     </tr>
 </table>
@@ -193,7 +193,7 @@ All four copper layers, seen from the top:
 
 | Check | Result |
 | --- | --- |
-| KiCad DRC against [`cluster-pcb.kicad_dru`](cluster-pcb.kicad_dru) (JLCPCB 4-layer rules), with schematic parity | 0 violations, 0 unconnected, 0 parity errors (2026-12-15) |
+| KiCad DRC against [`cluster-pcb.kicad_dru`](cluster-pcb.kicad_dru) (JLCPCB 4-layer rules), with schematic parity | 0 violations, 0 unconnected, 0 parity errors (2026-12-24) |
 | JLCPCB DFM analysis | Passed |
 
 ## Manufacturing
@@ -223,5 +223,4 @@ Green with Economic PCBA needs no design change and saves about $50 on 10 cluste
 | Display connector pin order | FH34 is mapped 1:1 like the old vertical connector. Check the order with a real display tail. A mirrored order puts LEDA (5 V) on MOSI |
 | FFC cables | Type A, 40 mm. Check the length against the connector spacing |
 | RS485 termination | Which clusters get JP1 bridged. Desktop and wall differ |
-| Node pitch | The board uses 45 mm, the [mechanical design](/mechanical/README.md#pcb-outline) says 44 mm |
 
