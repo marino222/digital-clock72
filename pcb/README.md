@@ -14,7 +14,7 @@ The master feeds data over the **trunk** and power over the **power trunk**. Bot
 | --- | --- | --- |
 | Node PCB v1: one node per board | [`node-pcb/`](node-pcb/README.md) | Built and verified. Frozen, no new orders. The 2×2 development rig runs on it |
 | Cluster PCB: three nodes per board, with the T-junction and power feed on the board | [`cluster-pcb/`](cluster-pcb/README.md) | In design (phase 5.3). Replaces v1 for new orders |
-| Master PCB: power entry, master and start of the trunk, on the back of the array | `master-pcb/` | Planned (phase 5.3) |
+| Master PCB: power entry, master and start of the trunk, on the back of the array | [`master-pcb/`](master-pcb/README.md) | In design (phase 5.3) |
 
 Every node keeps the GPIO pinout of v1. One [slave firmware](/software/slave/README.md) runs on all node boards.
 
