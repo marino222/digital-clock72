@@ -220,7 +220,5 @@ Green with Economic PCBA needs no design change and saves about $50 on 10 cluste
 
 | Item | Note |
 | --- | --- |
-| Display connector pin order | FH34 is mapped 1:1 like the old vertical connector. Check the order with a real display tail. A mirrored order puts LEDA (5 V) on MOSI |
-| FFC cables | Type A, 40 mm. Check the length against the connector spacing |
 | RS485 termination | Which clusters get JP1 bridged. Desktop and wall differ |
 

@@ -68,7 +68,7 @@ Only J1 is protected. J2 connects straight to +5V_TRUNK. Connect the PSU to J1, 
 
 The XIAO's 5V pin is its USB VBUS. D1 feeds it from +5V_TRUNK and stops USB from feeding the trunk. C2 buffers XIAO_5V.
 
-Keep the PSU at 5.0 V at the master, as the [wiring rules](../../power/README.md#wiring-rules) say. Then USB and the PSU can be plugged at the same time. Above about 5.0 V, D1 could feed current into the USB host.
+Keep the PSU at 5.0 V at the master, see the [power open points](../../power/README.md#open-points). Then USB and the PSU can be plugged at the same time. Above about 5.0 V, D1 could feed current into the USB host.
 
 | XIAO pin | GPIO | Net | Use |
 | --- | --- | --- | --- |
