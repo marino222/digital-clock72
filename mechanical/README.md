@@ -1,166 +1,192 @@
 # Mechanical Design
 
-The mechanical design covers the enclosure, the front plate and the 3D printed parts that hold the node PCBs in place. It also sets the constraints for the PCB outline.
-
-There are two products. They share everything behind the front plate and differ in the front, the mounting and the power wiring.
-
-All 3D models are made in OnShape. The current document holds the 2×2 prototype: [public link](https://cad.onshape.com/documents/53aa7c255b66f5562a1ca156/w/211967f8d6f687de7cb12e88/e/a9185ed7945d5b9016d4c432?renderMode=0&uiState=6acfdefbca73a9d6ca868085).
+This page describes the mechanics of the 24-node version: a slim enclosure with 8 × 3 round displays, for a desk or a wall. The [72-node version](#72-nodes) is a separate, optional design at the end of this page.
 
 ## Contents
 
-- [Concept](#concept)
-  - [Two products](#two-products)
-  - [Shared parts](#shared-parts)
-  - [Constraints of the wall version](#constraints-of-the-wall-version)
-- [PCB outline](#pcb-outline)
-  - [Summary](#summary)
-  - [Outer dimensions](#outer-dimensions)
-  - [Display mounting](#display-mounting)
-  - [FPC tail routing](#fpc-tail-routing)
-  - [Bracket mounting](#bracket-mounting)
-  - [Resulting outline](#resulting-outline)
-- [Front plate and enclosure](#front-plate-and-enclosure)
-  - [Desktop version](#desktop-version)
-  - [Wall version](#wall-version)
+- [Overview](#overview)
+- [Structure](#structure)
+- [Front](#front)
+- [Boards](#boards)
+- [Back cover](#back-cover)
+- [Setup](#setup)
+  - [On a desk](#on-a-desk)
+  - [On a wall](#on-a-wall)
+  - [Cable exit](#cable-exit)
+- [72 nodes](#72-nodes)
 
-## Concept
-
-The clock is a grid of round displays with a pitch of 44 mm, aligned vertically (Figure 1). A software change could tilt this alignment instead.
+## Overview
 
 <p align="center">
-  <img src="../docs/images/mechanical-concept.jpg" alt="Concept sketch" height="380"><br>
-  <sub><b>Figure 1:</b> Concept sketch of the wall version (12 x 6)</sub>
+  <img src="../docs/images/clock-24-desk.jpg" alt="Render of the 24-node clock on its feet" width="52%">
+  <img src="../docs/images/clock-24-wall.jpg" alt="Render of the 24-node clock on a wall" width="44.6%"><br>
+  <sub>The clock on its feet and on a wall (renders)</sub>
 </p>
 
-### Two products
-
-| | Desktop version | Wall version |
-| --- | --- | --- |
-| Grid | 8 x 3 = 24 nodes | 12 x 6 = 72 nodes |
-| Display area | 352 x 132 mm | 528 x 264 mm |
-| Front plate | 3D printed, one pocket per display | Lasercut acrylic, one cover ring per display |
-| Display surface | Almost flush with the front | Behind the plate, edge hidden by the ring |
-| Mounting | Stands on a desk | Hangs on a wall |
-| Status | First goal | Later, optional |
-
-### Shared parts
-
-Everything behind the front plate is the same in both products. A change to these parts must suit both front plates.
-
-| Part | Value |
+| | |
 | --- | --- |
-| Display | Round, ≈36 mm outer diameter, 44 mm pitch |
-| Node board | [Cluster PCB](/pcb/cluster-pcb/README.md), 3 nodes, 132 x 44 mm |
-| Board holding | Pins and clip on the board edges ([Bracket mounting](#bracket-mounting)) |
-| Master | On the back of the array, behind the start of row 0 |
+| Grid | 8 × 3 = 24 displays, 41 mm pitch |
+| Display | Round, ≈36 mm outer diameter ([technical drawing](/docs/datasheets/HZ0128QVPHGWS01N-AA.pdf)) |
+| Enclosure | 351 × 146 × 16 mm, without the feet and the cable |
+| On its feet | 152 mm high, 72 mm deep, tilted 5° backwards |
+| Setup | On two detachable feet, or on two screws in the wall |
+| CAD | [OnShape, 24-node version](https://cad.onshape.com/documents/a9cba12c98234079cf16d77d/w/be43a9035c84ccba2d5e0570/e/abca2df6749867a65c3ba62e) |
 
-### Constraints of the wall version
+<p align="center">
+  <img src="../docs/images/enclosure-dimensions-front.png" alt="Front view of the enclosure without feet, with dimensions" width="100%"><br>
+  <sub>Front view of the enclosure, without feet</sub>
+</p>
 
-The wall version has constraints the desktop version doesn't have:
+<p align="center">
+  <img src="../docs/images/enclosure-dimensions-side.png" alt="Side view of the clock on its feet, with dimensions" width="350"><br>
+  <sub>Side view on the feet</sub>
+</p>
+
+## Structure
+
+<p align="center">
+  <img src="../docs/images/enclosure-exploded.png" alt="Exploded view from behind: enclosure, display with folded cable, bracket, clips and cluster PCB" width="800"><br>
+  <sub>Seen from behind: enclosure (grey), display with its folded cable (yellow), bracket (orange), clips (white), cluster PCB (red, simplified model)</sub>
+</p>
+
+<p align="center">
+  <img src="../docs/images/enclosure-back-exploded.png" alt="Exploded view of the back: back cover, master PCB, and the enclosure with the cluster PCBs in place" width="800"><br>
+  <sub>Back cover (light green in the model, transparent in reality), master PCB, and the enclosure with the cluster PCBs in place. FFC cables link the clusters</sub>
+</p>
+
+From front to back:
+
+| Part | Count | Job | Made of |
+| --- | --- | --- | --- |
+| Enclosure | 1 | Front and side walls in one part, with a pocket for every display. Vent slots in the two long walls | PA12S-HP nylon, black |
+| Display | 24 | | |
+| Bracket | 8 | Holds three displays in their pockets and carries one cluster PCB | FDM print |
+| Clip | 32 | Holds the cluster PCB on the bracket, four per board | FDM print |
+| [Cluster PCB](/pcb/cluster-pcb/README.md) | 8 | Drives three displays | |
+| [Master PCB](/pcb/master-pcb/README.md) | 1 | Controls the clock. Sits in the back cover | |
+| Back cover | 1 | Closes the enclosure, with vent slots | Transparent SLA resin |
+
+The feet and the parts for the cable exit are FDM prints too, see [Setup](#setup). The material of these small parts is not critical. Resin or nylon also works.
+
+**Why nylon for the enclosure.** SLA resin lets too much light through: the backlight of the displays would show through the front. *This still has to be verified with the printed samples.*
+
+The enclosure is sized to fit the build volume of the printer, so it is printed in one piece.
+
+## Front
+
+Each display sits in a pocket of the enclosure. The brackets clip into the enclosure from behind and stop the displays from falling out. One bracket spans three displays.
+
+<p align="center">
+  <img src="../docs/images/enclosure-section.png" alt="Section through one display, from the enclosure front at the bottom to the back cover at the top" width="800"><br>
+  <sub>Section through one display, front at the bottom: enclosure (green), display (black and grey), display cable (yellow), bracket (orange), cluster PCB (red), clip (white, right), back cover (light blue)</sub>
+</p>
+
+## Boards
+
+The eight cluster PCBs stand upright, side by side. Each one covers a column of three displays.
+
+<p align="center">
+  <img src="../docs/images/enclosure-inside.png" alt="The open enclosure from behind: eight cluster PCBs, FFC cables and the master PCB" width="800"><br>
+  <sub>Seen from behind, without the back cover: the eight cluster PCBs, the FFC cables of the trunk along the top, and the master PCB (light green) over the rightmost cluster</sub>
+</p>
+
+The shape of the cluster PCB follows from the mechanics:
+
+| Feature | Value | Why |
+| --- | --- | --- |
+| Outline | 122 × 40 mm | Three nodes at 41 mm pitch, with a 1 mm gap to the next board |
+| Holes | 4 × 5 mm | The clips sit in the holes of the bracket. The board is pushed onto them |
+| Slots | 3, each 2 × 10 mm. The one at the board edge is open | One per display, for the display cable |
+
+**Display cable.** The flat cable of the display is longer than needed. It is folded once and runs back behind the display. Then it passes through a slot in the bracket and the matching slot in the board, and plugs into the connector on the other side. The section under [Front](#front) shows this route.
+
+## Back cover
+
+<p align="center">
+  <img src="../docs/images/enclosure-back.png" alt="The closed clock from behind: back cover with vent slots, master PCB, mounting points and cable hole" width="800"><br>
+  <sub>The closed back: vent slots, the master PCB in its window, the two wall mounting points at the top and the cable hole at the bottom. The cover is light green in the model, transparent in reality</sub>
+</p>
+
+The second image under [Structure](#structure) shows the cover from the inside.
+
+- **Snap connections** along the edge hold the cover on the enclosure. It needs no screws.
+- **Vent slots** let the heat out, together with the slots in the long walls of the enclosure. They carry no weight.
+- **The cover is transparent**, so the black boards are visible.
+- **The master PCB** sits in a window of the cover and snaps into lips around it. Its printed side faces out and sits about 1 mm deeper than the surface.
+- **Two cutouts** at the top leave room for the wall mounting points. These belong to the enclosure, not to the cover.
+
+The clock must never hang on the back cover. All weight goes into the enclosure.
+
+## Setup
+
+The same clock works on a desk and on a wall. Switching needs no change to the enclosure.
+
+### On a desk
+
+Two detachable feet carry the clock. Each foot has two tabs that go into the vent slots in the bottom wall of the enclosure. The tabs only keep the clock in position. The weight rests on the feet. A support on each foot stands up behind the enclosure.
+
+<p align="center">
+  <img src="../docs/images/enclosure-foot.png" alt="One foot below the enclosure, with its two tabs and the vent slots in the bottom wall" width="560"><br>
+  <sub>One foot (purple), pulled down from the enclosure. Its two tabs go into the slots in the bottom wall</sub>
+</p>
+
+### On a wall
+
+The enclosure has two mounting points at its upper wall, visible in the image under [Boards](#boards). The clock hangs on two standard 4 mm screws in the wall, 205 mm apart. The mounting points allow some tolerance in this distance. Leave a gap of about 3.5 mm between the wall and the screw head. The screw heads sit behind a small recess, so the clock can't slip off.
+
+<p align="center">
+  <img src="../docs/images/enclosure-wall-mount.png" alt="Section through a wall mounting point with a screw" width="480"><br>
+  <sub>Section through a mounting point, front on the left, wall on the right. The screw head sits behind the back wall of the mounting point</sub>
+</p>
+
+### Cable exit
+
+The power cable can leave the clock through one of two holes:
+
+| Setup | Cable leaves through |
+| --- | --- |
+| Desk | The back cover, at the bottom centre |
+| Wall | The bottom of the enclosure |
+
+A clip-in part guides and protects the cable in the hole that is used. A plug closes the other hole. Inside, three hooks at the lower wall guide the cable from the hole to the master PCB, see the image under [Boards](#boards). The cable itself is described in [power](/power/README.md#feed).
+
+<p align="center">
+  <img src="../docs/images/enclosure-cable-exit.png" alt="The clip-in part in front of the cable hole in the back cover" width="480"><br>
+  <sub>The clip-in part (blue) in front of the hole in the back cover. The cable runs through the ring</sub>
+</p>
+
+## 72 nodes
+
+The 72-node version is a separate design with 12 × 6 displays. It is optional and comes later. It uses the same displays, cluster PCBs and master PCB, but has no enclosure: everything is mounted on an acrylic plate.
+
+The design comes from the 2×2 prototype. CAD: OnShape, [2×2 prototype](https://cad.onshape.com/documents/d55b10068fb33a524e8c4e4d/w/84b95b0ccae9089db622bf7f/e/f4772f66619908edfe1659af) and [72-node draft](https://cad.onshape.com/documents/53aa7c255b66f5562a1ca156/w/211967f8d6f687de7cb12e88/e/f46f9ff76302323575a94d73).
+
+<p align="center">
+  <img src="../docs/images/prototype-exploded-view.png" alt="Exploded view of the 2×2 prototype: cover ring, front plate, display, bracket and node PCB" width="640"><br>
+  <sub>One node of the 2×2 prototype. From front to back: cover ring, front plate, display, bracket, PCB. The prototype uses the node PCB v1</sub>
+</p>
+
+How it works:
+
+- **Front plate:** lasercut acrylic with one opening per display. A lasercut plate is a flat 2D cut, so it can't form a pocket for the display.
+- **Cover ring:** hides the edge of the opening. It goes through the plate from the front and clips into the bracket.
+- **Bracket:** sits behind the plate and holds the display between itself and the plate. It also carries the PCB.
+
+The prototype uses single node PCBs v1 at a pitch of 44 mm. The concept stays the same, but all parts have to be adapted to the cluster PCB and its pitch of 41 mm.
 
 | Constraint | Why |
 | --- | --- |
-| Front plate of ≈528 x 264 mm plus margin | Too large to print cheaply in one piece. Printed in parts, the seams would show. Lasercut acrylic is cheap and flat at this size. |
-| 72 cover rings | A lasercut plate is a flat 2D cut. It can't form a pocket around the display, so a ring hides the display edge. |
-| Flatness over 528 mm | The plate must not bow between the mounting points, or the gaps between displays change. |
-| Wall mounting | Hanging points that carry the weight and keep the plate flat. The desktop version stands on its own. |
-| Power wiring for 12 rows | About 6 A in total, against about 1.75 A for the desktop version. More feeds to route behind the plate. See [power](/power/README.md). |
+| Lasercut instead of printed | A plate of ≈492 × 246 mm plus margin is too large to print cheaply in one piece. Printed in parts, the seams would show |
+| Flat over 492 mm | If the plate bows between the mounting points, the gaps between the displays change |
+| Wall mounting | The mounting points carry the weight and keep the plate flat |
+| Power for 12 rows | About 6.4 A in total. See [power](/power/README.md#72-nodes) |
 
-## PCB outline
-
-> This section explains why the node PCB outline looks the way it does. It is the reference for the [PCB design](/pcb/README.md).
-
-### Summary
-
-| Requirement | Value | Reason |
-| --- | --- | --- |
-| Board size | Max. 44 x 44 mm | Display grid pitch |
-| FPC connector | Vertical ZIF, contacts facing the PCB center | Excess tail forms a loop in Z, not in X/Y |
-| Side cutouts | One on the left, one on the right | FPC tail can wrap around either edge |
-| Bottom cutouts | Two round cutouts | Bracket pins slide in here |
-| Top slot | One slot | Bracket clip grips the board here |
-
-### Outer dimensions
-
-The display's [technical drawing](/docs/datasheets/HZ0128QVPHGWS01N-AA.pdf) gives an outer diameter of ≈36 mm. A pitch of 44 mm between displays looks good, so each PCB must fit within **44 x 44 mm** (Figure 2).
-
-<p align="center">
-  <img src="../docs/images/pcb-outer-dimensions.png" alt="PCB outer dimensions" height="380"><br>
-  <sub><b>Figure 2:</b> PCB outer dimensions (44 x 44 mm)</sub>
-</p>
-
-### Display mounting
-
-The display panel sits behind the PCB. Its FPC tail wraps around the PCB edge to reach the connector (Figure 3). The tail needs a small cutout in the edge so it doesn't hit the neighboring PCBs.
-
-The FPC contacts face away from the display (Figure 4, from the [technical drawing](/docs/datasheets/HZ0128QVPHGWS01N-AA.pdf)). The connector must be oriented to match.
-
-<table>
-  <tr>
-    <td align="center" width="45%"><img src="../docs/images/pcb-stack-concept.jpg" alt="PCB stack concept" width="360"></td>
-    <td align="center" width="55%"><img src="../docs/images/fpc-contact-side.png" alt="FPC contact side" width="420"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>Figure 3:</b> Node assembly: display, PCB and FPC tail</sub></td>
-    <td align="center"><sub><b>Figure 4:</b> The FPC contacts face away from the display</sub></td>
-  </tr>
-</table>
-
-### FPC tail routing
-
-Different suppliers of the same display use different tail lengths, so the routing must work for a range of lengths.
-
-The neighboring PCBs leave no room in X and Y, so the tail must not stick out to the side. A **vertical ZIF connector** solves this: any excess tail forms a loop in the Z direction. That leaves three routing options (Figure 5).
-
-<p align="center">
-  <img src="../docs/images/fpc-tail-routing-options.png" alt="FPC tail routing options" width="380"><br>
-  <sub><b>Figure 5:</b> Three FPC tail routing options (side view)</sub>
-</p>
-
-| Option | Contacts face | Best for |
-| ------ | ------------- | -------- |
-| 1 | PCB center | Longer tails |
-| 2 | PCB center | Longer tails |
-| 3 | PCB edge | Short tails |
-
-**Decision: options 1 and 2, contacts facing the PCB center.** The connector can only face one way, so a choice had to be made. Very short tails will not reach.
-
-Options 1 and 2 wrap the tail around opposite edges, so the PCB needs a cutout on both sides.
-
-### Bracket mounting
-
-The PCB is mounted on a 3D printed bracket, with the display on the back of the bracket. The PCB clips on without screws (Figure 6):
-
-- **Bottom:** two round cutouts. Two inward-facing pins on the bracket slide into them.
-- **Top:** a slot. A clip on the bracket grips the board here.
-
-<p align="center">
-  <img src="../docs/images/node-bracket-concept.png" alt="PCB bracket concept" width="340"><br>
-  <sub><b>Figure 6:</b> Bracket concept: pins at the bottom, clip at the top</sub>
-</p>
-
-### Resulting outline
-
-<p align="center">
-  <img src="../docs/images/pcb-outline.png" alt="PCB outline" width="340"><br>
-  <sub><b>Figure 7:</b> PCB outline with cutouts for the FPC tail and the bracket</sub>
-</p>
-
-## Front plate and enclosure
-
-### Desktop version
-
-*In design.*
-
-- The front plate is 3D printed (JLC3DP). Each display sits in a pocket, almost flush with the front. There is no cover ring.
-- The holders for the cluster PCBs can be part of the front plate.
-- Material is open. Samples test colour, surface, pocket fit and flatness:
-  - Imagine Black resin
-  - White resin, painted matte black
-
-### Wall version
-
-*Later.*
-
-- The front plate is lasercut acrylic with a cover ring per display. The design is mostly done, from the 2×2 prototype (phase 5.2a).
-- The enclosure and the wall mounting are not started.
+| Part | Status |
+| --- | --- |
+| Front plate | Designed for the 2×2 at 44 mm pitch. Has to be redrawn for 12 × 6 at 41 mm |
+| Cover rings | Designed for the 2×2. Have to fit the 41 mm pitch |
+| Brackets, clips | Designed for the node PCB v1. Have to be adapted to the cluster PCB |
+| Border around the plate | Open |
+| Back cover | Open |
+| Position of the master PCB | Open |
+| Where the power wires enter | Open |

@@ -1,8 +1,8 @@
 # Master PCB
 
-> **In design (phase 5.3).** Ordered together with the [cluster PCB](../cluster-pcb/README.md). All boards and the shared connector pinouts: [PCB overview](../README.md).
+> **Design finished, not ordered yet (phase 5.3).** Ordered together with the [cluster PCB](../cluster-pcb/README.md). All boards and the shared connector pinouts: [PCB overview](../README.md). Firmware: [master](/software/master/README.md). Enclosure: [mechanical design](/mechanical/README.md).
 
-The single entry point of the array. The PSU plugs in here. The board starts the power trunk and the data trunk. It carries the master, a Seeed Studio XIAO ESP32-S3.
+The single entry point of the array. The power cable is wired to J1. It leaves the enclosure and ends in a 5.5 × 2.1 mm socket for the PSU, see [power](../../power/README.md#feed). The board starts the power trunk and the data trunk. It carries the master, a Seeed Studio XIAO ESP32-S3.
 
 <p align="center">
   <img src="../../docs/images/master-pcb-render-top.png" alt="Render of the master PCB, top side" width="800">
@@ -30,7 +30,7 @@ Resistors and capacitors are not listed. They are all JLC Basic parts.
 | Trunk ZIF, 8 pins | JUSHUO AFC01-S08FCA-00 | C262657 | Extended | 1 |
 | Push-in terminal, 2 poles | HDGC4001SMD-S-2P | C5197184 | Extended | 2 |
 
-The XIAO comes from Seeed or DigiKey. It is soldered by hand after assembly.
+The XIAO is soldered by hand after assembly.
 
 Every assembled part works with JLC's Economic PCBA. Keep it that way when a part changes, see [Ordering at JLC](../README.md#ordering-at-jlc).
 
@@ -110,6 +110,8 @@ The master is the only sender on the trunk. U2 runs from the XIAO's 3.3 V.
 
 82 × 20 mm, 2 layers, 1 oz copper, 1.0 mm thick.
 
+Snap-in lips in the back cover hold the board. Its bottom side faces outside, recessed about 1 mm. See [mechanical design](/mechanical/README.md).
+
 ### Component placement
 
 From left to right: data out, power, master.
@@ -147,7 +149,7 @@ Both copper layers, seen from the top:
 
 | Check | Result |
 | --- | --- |
-| KiCad DRC against [`master-pcb.kicad_dru`](master-pcb.kicad_dru) (JLCPCB 1–2 layer, 1 oz), with schematic parity | 0 violations, 0 unconnected, 0 parity errors (2026-12-25) |
+| KiCad DRC against [`master-pcb.kicad_dru`](master-pcb.kicad_dru) (JLCPCB 1–2 layer, 1 oz), with schematic parity | 0 violations, 0 unconnected, 0 parity errors (2026-12-30) |
 
 ## Manufacturing
 
@@ -168,11 +170,3 @@ Order settings that differ from the defaults:
 - **PCB assembly:** yes, top side, **Economic**
 
 U1 is in the CPL but not in the BOM. JLC flags it and skips it. That is intended: the XIAO is soldered by hand.
-
-## Open points before ordering
-
-| Item | Note |
-| --- | --- |
-| FFC to the cluster | J3 has the J7 pinout. Check the cable route to J6 in CAD, so every pin lands on its partner |
-| Black, 1.0 mm, Economic | Confirm in the JLC quote that this combination is offered |
-| Terminal contact resistance | Before 72 nodes, see [power open points](../../power/README.md#open-points) |

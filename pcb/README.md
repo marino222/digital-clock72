@@ -3,43 +3,39 @@
 Each board has its own folder and README. This image shows how the boards will be connected. It presents two possible arrangements.
 
 <p align="center">
-  <img src="../docs/images/array-wiring.svg" alt="Wiring of the cluster PCBs seen from the back: desktop with 8 rows of 1 cluster, wall with 12 rows of 2 clusters. Trunk, bus and power trunk" width="100%">
+  <img src="../docs/images/array-wiring.svg" alt="Wiring of the cluster PCBs seen from the back: 24 nodes with 8 rows of 1 cluster, 72 nodes with 12 rows of 2 clusters. Feed, trunk, bus and power trunk" width="100%">
 </p>
 
 The master feeds data over the **trunk** and power over the **power trunk**. Both reach the first cluster of every row. Inside a row, the **bus** links one cluster to the next and also carries the power.
+
+A **row** is a chain of clusters that starts at the trunk. With 24 nodes, a row is one cluster and stands upright: 8 rows side by side. Seen from behind, row 1 is on the right. With 72 nodes, a row is two clusters and lies flat: 12 rows on top of each other.
+
+How the boards are held is described in the [mechanical design](/mechanical/README.md).
 
 ## Boards
 
 | Board | Folder | Status |
 | --- | --- | --- |
 | Node PCB v1: one node per board | [`node-pcb/`](node-pcb/README.md) | Built and verified. Frozen, no new orders. The 2×2 development rig runs on it |
-| Cluster PCB: three nodes per board, with the T-junction and power feed on the board | [`cluster-pcb/`](cluster-pcb/README.md) | In design (phase 5.3). Replaces v1 for new orders |
-| Master PCB: power entry, master and start of the trunk, on the back of the array | [`master-pcb/`](master-pcb/README.md) | In design (phase 5.3) |
+| Cluster PCB: three nodes per board, with the T-junction and power feed on the board | [`cluster-pcb/`](cluster-pcb/README.md) | Design finished, not built yet (phase 5.3). Replaces v1 for new orders |
+| Master PCB: power entry, master and start of the trunk, on the back of the array | [`master-pcb/`](master-pcb/README.md) | Design finished, not built yet (phase 5.3) |
 
 Every node keeps the GPIO pinout of v1. One [slave firmware](/software/slave/README.md) runs on all node boards.
 
 ## Connectors
 
-| Connection | Connectors | Type | Carries |
-| --- | --- | --- | --- |
-| Trunk | J6 in, J7 out | 8-pin FPC, 0.5 mm | Data |
-| Power trunk | J8, J9 | Push-in wire terminal | 5 V |
-| Bus | J3 in, J2 out | 8-pin FPC, 0.5 mm | Data and 5 V |
+| Connection | Master | Cluster | Type | Carries |
+| --- | --- | --- | --- | --- |
+| Power entry | J1 in | – | Push-in wire terminal | 5 V from the PSU |
+| Power trunk | J2 out | J8 in, J9 out | Push-in wire terminal | 5 V |
+| Trunk | J3 out | J6 in, J7 out | 8-pin FPC, 0.5 mm | Data |
+| Bus | – | J3 in, J2 out | 8-pin FPC, 0.5 mm | Data and 5 V |
+
+Trunk and bus use the same cable: JUSHUO [JS05A-08P-040-3-4](/docs/datasheets/JS05A-08P-040-3-4-ffc-cable.pdf) (LCSC C53190733), 8 pins, 0.5 mm pitch, 40 mm, contacts on the same side at both ends. The 24-node version needs 8: one from the master to the first cluster and 7 between the clusters.
 
 Data and power need separate trunks. The power trunk carries the current of all rows, up to 6 A. The FPC can carry 1 A at most. The bus carries the current of one row only, so it can share the FPC with the data. See [power](/power/README.md).
 
-### From JST GH to FPC
-
-v1 links every node to the next with a JST GH cable. The cluster links its three nodes with copper. Between clusters it uses an FPC cable.
-
-| | JST GH (v1) | FPC (cluster) |
-| --- | --- | --- |
-| Shortest cable | 50 mm, the shortest on the market | 40 mm, stock length |
-| Between two boards 0.9 mm apart | Long loop over the boards | Small flat arch |
-
-The desktop may get a translucent back. A loop of GH cable behind every cluster would show through it.
-
-The FPC carries enough current. One contact is rated 0.5 A. The bus uses two contacts for 5 V, so 1 A. The highest bus current is 0.25 A. The second cluster of a row, 3 nodes × 84 mA worst case. On a 24 node arrangement the bus carries no current, because every row has only one cluster.
+The FPC carries enough current. One contact is rated 0.5 A. The bus uses two contacts for 5 V, so 1 A. The highest bus current is 0.25 A: the second cluster of a row, 3 nodes × 84 mA worst case. With 24 nodes the bus carries no current, because every row has only one cluster.
 
 ## Ordering at JLC
 
@@ -63,7 +59,7 @@ Color and tier per setup:
 
 | Board | 24 nodes | 72 nodes |
 | --- | --- | --- |
-| Cluster, 4 layers | Black, Standard. The boards show through the translucent back | Green, Economic. The boards are hidden |
+| Cluster, 4 layers | Black, Standard. Matches the black enclosure, and the transparent back cover shows the boards | Green, Economic. The boards are hidden |
 | Master, 2 layers | Black, Economic | Black, Economic |
 
 ## Bus pinout

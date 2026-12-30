@@ -1,140 +1,112 @@
-# Digital Kinetic Art Clock 
+# Digital Kinetic Art Clock
 
-This project is the digital successor to my [ClockClock24 Project](https://github.com/marino222/clockclock24-replica), a replica of the kinetic art piece by [Humans Since 1982](https://www.humanssince1982.com/en-int). The original features physical clock hands driven by stepper motors, which brings challenges around power supply and makes scaling difficult.
+<p align="center">
+  <img src="docs/images/clock-24-desk.jpg" alt="Render of the 24-node clock on its feet, showing 08:51" width="100%"><br>
+  <sub>The 24-node clock on a desk (render)</sub>
+</p>
 
-This version replaces the clock hands with round LCD displays, which opens up new possibilities beyond just showing the time.
+A clock made of 24 round displays. Each display shows a small clock face with two hands. Together, the hands form the digits of the time.
 
+It is the digital successor to my [ClockClock24 replica](https://github.com/marino222/clockclock24-replica), based on the kinetic art piece by [Humans Since 1982](https://www.humanssince1982.com/en-int). The original moves physical hands with stepper motors. Here every hand is drawn on a screen, so each spot can also show other content, like a widget.
 
----
+The repository is called `digital-clock72` because the project started as a clock with 72 displays. The current version has 24. A [72-node version](#72-node-version) can be built later.
 
 ## Table of contents
 
-- [Vision](#vision)
-- [Concept](#concept)
+- [The clock](#the-clock)
 - [How it works](#how-it-works)
-- [Repository layout & component status](#repository-layout)
+- [Repository](#repository)
 - [Roadmap](#roadmap)
-- [Open questions](#open-questions)
+- [72-node version](#72-node-version)
 
----
+## The clock
 
-<a id="vision"></a>
-## 🌅 Vision
+| | |
+| --- | --- |
+| Grid | 8 × 3 = 24 displays |
+| Size | 351 × 146 × 16 mm, without the feet and the cable |
+| Mounting | On a desk with two detachable feet, or on a wall with two screws |
+| Look | Black enclosure. The transparent back cover shows the black circuit boards |
+| Power | 5 V wall plug, 12 W at most |
+| Shows | Time, animated patterns, simple widgets |
+| Status | Hardware designed. The software runs on a 2×2 prototype |
 
-The goal is an array of round LCD displays that act together as one big synchronized screen. Each display sits in its own spot in a grid, similar to the clocks in the predecessor, but instead of physical hands every spot now has its own small screen.
+<p align="center">
+  <img src="docs/images/clock-24-wall.jpg" alt="Render of the 24-node clock on a wall, with the power cable leaving at the bottom" width="800"><br>
+  <sub>The same clock on a wall (render)</sub>
+</p>
 
-At first, the array will simply show the time. Since every spot is a real screen, more features like widgets or a snake game can be added easily.
+One master decides what is shown and sends it to all displays. Each display draws its own part.
 
-Two version are planned:
+A game like Snake is a possible later idea.
 
-| Product | Grid | Status |
-|---|---|---|
-| **Desktop version** | 8 × 3 = 24 nodes | First goal of the project |
-| **Wall version** | 12 × 6 = 72 nodes | Later, optional |
+## How it works
 
-Both use the same electronics and the same software. They differ in the mechanics and the power wiring ([mechanical/](mechanical/README.md)).
+A **node** is one display with its own microcontroller. The master broadcasts the state of the whole clock 60 times per second. Every node receives the same packet, picks out its own part and draws it.
 
-One central controller decides what should be shown and sends it to every display. Each display then draws its own part of the picture.
+```mermaid
+flowchart TB
+  M["Master, ESP32-S3<br>decides what is shown"]
+  M -- "RS485 bus, state packets at 60 Hz" --> A & B & C
+  A["Cluster PCB<br>3 nodes"]
+  B["Cluster PCB<br>3 nodes"]
+  C["… 8 cluster PCBs<br>24 nodes"]
+```
 
----
+The nodes draw their own pixels because the bus can't carry them:
 
-<a id="concept"></a>
-## 🧩 Concept 
+- **One frame is 112.5 KiB:** 240 × 240 pixels at 16-bit color.
+- **Streaming the pixels would need ≈ 1.3 Gbit/s** for 24 displays at 60 FPS. The bus carries 1 Mbit/s.
+- **One state packet is at most 296 bytes.** At 60 Hz it uses about 18 % of the bus. The packet always has room for 72 nodes, so its size doesn't depend on the clock.
+
+Every node hears the same packet at the same time. This keeps the displays in step.
+
+The packet format is defined in [`protocol.h`](software/shared/protocol.h).
 
 | Aspect | Choice | Why |
-|---|---|---|
-| Architecture | Master for calculation, slaves for rendering | Real-time pixel drawing and global logic need different hardware |
-| Master | ESP32-S3 in C++, broadcasts state at 60 Hz | Plenty for 72 nodes, exact timing, boots instantly, shares the protocol code with the nodes |
-| Node (slave) | 1× bare RP2040 + 1× GC9A01 round LCD, on a small custom PCB | One identical board, JLCPCB assembled, just replicated |
-| Bus | RS485 at 1 Mbaud, daisy chained node to node | Carries tiny state packets instead of full frames, so it scales cleanly |
-| Mechanics | 3D printed brackets, front plate printed or laser-cut acrylic | Cheap to iterate, no screws per node |
+| --- | --- | --- |
+| Architecture | The master calculates, the nodes draw | Drawing pixels in real time and global logic need different hardware |
+| Master | ESP32-S3 in C++ | Exact timing, boots instantly, shares the protocol code with the nodes |
+| Node | RP2040 and a round GC9A01 display | One identical circuit for every display |
+| Boards | [Cluster PCB](pcb/cluster-pcb/README.md) with three nodes, [master PCB](pcb/master-pcb/README.md) | One cluster per row. Fewer connectors and cables than one board per node |
+| Bus | RS485 at 1 Mbaud, one line through all boards | Carries small state packets instead of pixels |
+| Mechanics | 3D printed enclosure, displays in pockets | No screws per node |
 
----
+## Repository
 
-<a id="how-it-works"></a>
-## ⚙️ How it works
+| Path | Content | Status |
+| --- | --- | --- |
+| [`mechanical/`](mechanical/README.md) | Enclosure, mounting, CAD links | Designed, not built yet |
+| [`pcb/`](pcb/README.md) | Circuit boards in KiCad, connectors, pinouts | Cluster and master PCB designed, not built yet. Node PCB v1 runs in the 2×2 prototype |
+| [`power/`](power/README.md) | Power supply, wiring, voltage drop, brightness | Calculated from measured values |
+| [`software/`](software/README.md) | Principles for both firmwares, shared protocol | In use |
+| [`software/master/`](software/master/README.md) | Master firmware | v1 runs on a classic ESP32, controlled over USB. Clock digits, time sync, Wi-Fi and web UI are not started |
+| [`software/slave/`](software/slave/README.md) | Node firmware | Runs on the 2×2: addressing, clock hands, text widget, firmware update over the bus |
+| [`tests/`](tests/README.md) | Test procedures and results of every phase | Ongoing |
+| [`tools/`](tools/README.md) | [Mockup](tools/clock-grid-mockup.html) of the front, light PCB export for CAD | In use |
+| `docs/` | Datasheets and images | – |
 
-The master calculates what the whole array should show and broadcasts it as a small state packet. Each node receives the same packet, picks out its own part and renders its own pixels.
+## Roadmap
 
-```
-        ┌───────────────────────────────────────────────┐
-        │  MASTER (ESP32-S3)                            │
-        │  • C++    │
-        │  • Time sync, global vector math, game logic  │
-        │  • Web UI for control/config                  │ 
-        └───────────────────────┬───────────────────────┘
-                                │  RS485 bus (broadcast)
-                                │  tiny state packets @ 60 FPS
-        ┌───────────┬───────────┼───────────┬───────────┐
-        ▼           ▼           ▼           ▼           ▼
-     ┌──────┐    ┌──────┐    ┌──────┐    ┌──────┐    ┌──────┐
-     │ NODE │    │ NODE │    │ NODE │    │ NODE │    │ NODE │  
-     │RP2040│    │  +   │    │  +   │    │  +   │    │  +   │
-     │GC9A01│    │ LCD  │    │ LCD  │    │ LCD  │    │ LCD  │
-     └──────┘    └──────┘    └──────┘    └──────┘    └──────┘
-   Each node renders its own pixels locally from the shared global state.
-```
-
-Why the nodes have to render locally comes down to three numbers:
-
-- **One frame is 112.5 KiB.** 240 × 240 pixels at 16-bit color. The RP2040's 264 KiB of SRAM fits a double buffer for its own screen, but no more.
-- **Streaming pixels would need ≈ 475 MB/s** for 72 screens at 60 FPS. The RS485 bus carries about 1 Mbit/s, several hundred times too little.
-- **A state packet for all 72 nodes is at most 296 bytes.** At 60 Hz that uses about 18 % of the bus, no matter how many screens are listening.
-
-Because every node hears the same packet at the same time, the array stays in sync automatically. The packet format is described in [`tests/`](tests/README.md) (phase 3.1). The software principles are in [`software/README.md`](software/README.md), more on the master in [`software/master/README.md`](software/master/README.md), the nodes in [`software/slave/README.md`](software/slave/README.md), the hardware in [`pcb/README.md`](pcb/README.md) and the mechanics in [`mechanical/README.md`](mechanical/README.md).
-
-### What will be displayed
-
-- **Time:** the original purpose, digits and clock faces drawn across the grid.
-- **Geometric and animated patterns:** motion across the whole grid, with easing instead of sudden jumps.
-- **Small widgets:** controlled from the master's web page.
-
----
-
-<a id="repository-layout"></a>
-## 📦 Repository layout & component status
-
-| Path | Tech | Role | Status |
-|---|---|---|---|
-| [`software/`](software/README.md) | C++ (PlatformIO) | Base principles for master and slave, shared RS485 protocol | Principles defined |
-| [`software/master/`](software/master/README.md) | C++ (PlatformIO), ESP32-S3 | Global logic, time sync, animations, games, web UI, RS485 broadcast | Platform chosen, not started |
-| [`software/slave/`](software/slave/README.md) | C++ (PlatformIO), RP2040 | Framebuffer + SPI/DMA rendering, RS485 receive, auto-addressing | Test firmware in `tests/` |
-| [`pcb/`](pcb/README.md) | KiCad | Node boards (RP2040, display connector, RS485, power) and connector PCB | v1 built and verified, revision 2 (cluster of 3) in design |
-| [`mechanical/`](mechanical/README.md) | Onshape | Brackets, front plate, PCB outline constraints | 2×2 prototype in progress |
-| [`power/`](power/README.md) | — | Power supply and wiring, based on measured values | Measured, wiring defined |
-| [`tests/`](tests/README.md) | — | Test procedures and results, one section per phase | Ongoing |
-| [`tools/`](tools/README.md) | HTML, Python | Helper tools: a to-scale [mockup](tools/clock-grid-mockup.html) of the front with clock-hand animations, a light STEP export of a PCB for interference checks in CAD | Draft |
-| `docs/` | — | Datasheets and images | — |
-
----
-
-<a id="roadmap"></a>
-## 🗺️ Roadmap
-
-The approach is to test cheap, risky parts first before committing to PCB production. The prototype is a **2×2 (4-node)** array, large enough to validate the bus, addressing and power distribution without high cost. Details and results for each phase are in [`tests/`](tests/README.md).
+Risky parts are tested first and as cheaply as possible. The 2×2 prototype with 4 nodes checks the bus, the addressing and the power. Results are in [`tests/`](tests/README.md).
 
 | Phase | Goal | Status |
-|---|---|---|
+| --- | --- | --- |
 | 1 | Run a single display at 60 FPS and measure its power | ✅ Completed |
 | 2 | Prove the RS485 link with a disposable test sender | ✅ Completed |
-| 3 | Prove the state protocol and slave firmware on breadboards | ✅ Completed |
+| 3 | Prove the state protocol and the node firmware on breadboards | ✅ Completed |
 | 4 | Confirm the display hardware | ✅ Completed |
-| 5 | Build the 2×2 prototype | ⚙ In progress |
-| 5.1 | Design the node PCB, order 5 boards, bring up and measure one | ✅ Completed |
-| 5.2a | Mechanical assembly: brackets, cover rings, front plate. The clip mechanism moves to PCB revision 2 | ✅ Completed |
-| 5.2b | Firmware on the 2×2: slave firmware (auto-addressing, clock, widgets), master v1 on ESP32-S3 with firmware updates over the bus, sync | ⚙ In progress |
-| 5.3 | PCB revision 2: cluster PCB (3 nodes per board) and master PCB, ordered together, enough for the desktop version plus spares | ⚙ In progress |
-| 6 | Build the 24-node desktop version: printed front plate, enclosure, master on the back | ⬜ Not started |
-| 7 | Add applications and the web UI: patterns, Snake, widgets | ⬜ Not started |
+| 5.1 | Design the node PCB v1, bring up and measure it | ✅ Completed |
+| 5.2a | Build the mechanics of the 2×2 prototype | ✅ Completed |
+| 5.2b | Firmware on the 2×2: addressing, clock hands, widgets, updates over the bus | ✅ Completed |
+| 5.3 | Cluster PCB and master PCB | ⚙ Designed, not ordered yet |
+| 6 | Build the 24-node clock and run the master on the ESP32-S3 | ⚙ Enclosure designed, not built yet |
+| 7 | Clock digits, time sync, web UI, patterns and more widgets | ⬜ Not started |
 
-**Later, optional:** the 72-node wall version. It reuses the cluster PCB, the master PCB and the software. New are the front plate, the wall mounting and the power wiring for 12 rows.
+## 72-node version
 
----
+A separate, larger clock with 12 × 6 = 72 displays for the wall. It is optional and comes later. It reuses the cluster PCB, the master PCB and the software. The front plate, the mounting and the power wiring are new.
 
-<a id="open-questions"></a>
-## ❓ Open questions
+The data runs over a single RS485 line, as with 24 nodes. This still has to be tested at that size.
 
-Only questions that affect the whole project are listed here. Open points of a single component are in its own README, for example [power/](power/README.md#open-points).
-
-- **RS485 topology at 72 nodes.** Several branches from one master. Likely one transceiver per branch, so each branch stays a clean linear bus.
-- **Syncing.** How to make sure all displays run in sync.
+Details: [mechanical design](mechanical/README.md) and [power for 72 nodes](power/README.md#72-nodes).

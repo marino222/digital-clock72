@@ -1,6 +1,6 @@
 # Slave
 
-The firmware for one node: an RP2040 driving one round GC9A01 display. All nodes run the same binary. The base principles are in the [software README](../README.md).
+The firmware for one node: an RP2040 driving one round GC9A01 display. All nodes run the same binary, on the [cluster PCB](../../pcb/cluster-pcb/README.md) and on the [node PCB v1](../../pcb/node-pcb/README.md). The base principles are in the [software README](../README.md).
 
 ## Contents
 
@@ -127,7 +127,7 @@ Only the box of a changed element is redrawn, so the rest of the screen does not
 
 ## Addressing
 
-The address is the node's position in the ADDR chain. The master maps it to a place on the grid. The connector PCBs at the branch points are passive.
+The address is the node's position in the ADDR chain. The master maps it to a place on the grid. On the cluster PCB, the trunk plugs directly into the first cluster of every row (J6 in, J7 out).
 
 Three frames travel on the ADDR wire, as a `SerialPIO` UART at 9600 baud. All are COBS-encoded with an XOR checksum.
 
@@ -171,12 +171,12 @@ The address is not stored in flash. It is found again at every boot. A newer val
 
 **Pins**
 
-| Pin | GPIO | Connector | Job |
-| --- | --- | --- | --- |
-| `ADDR_IN` | 9 | J3 | Receives `TRUNK` or `ROW` |
-| `ADDR_OUT` | 10 | J2 | Sends `ROW` along the row |
-| `ADDR_ROW_OUT` | 11 | J3 | First node of a row only: sends `TRUNK` back to the trunk. Named `SPARE_IN` on PCB v1 |
-| `SPARE` | 8 | J2 | Not used, always an input. Named `SPARE_OUT` on PCB v1 |
+| Pin | GPIO | Cluster PCB | PCB v1 | Job |
+| --- | --- | --- | --- | --- |
+| `ADDR_IN` | 9 | Node 0: J3 or J6. Nodes 1 and 2: from the node before | J3 | Receives `TRUNK` or `ROW` |
+| `ADDR_OUT` | 10 | Nodes 0 and 1: to the next node. Node 2: J2 | J2 | Sends `ROW` along the row |
+| `ADDR_ROW_OUT` | 11 | Node 0: J7, net `ADDR_BACK_OUT`. Nodes 1 and 2: unconnected | J3, net `SPARE_IN` | First node of a row only: sends `TRUNK` to the next row |
+| `SPARE` | 8 | Unconnected | J2, net `SPARE_OUT` | Not used, always an input |
 
 ## Firmware update
 
@@ -201,14 +201,14 @@ The update frames (`UPDATE_CHUNK`, `UPDATE_INSTALL`) have a frozen format and th
 
 **Flash layout** (2 MB): OTA bootloader, ~1 MB firmware, 1 MB LittleFS for the image. The image is the gzip of `firmware.bin`, today ~126 KB.
 
-**Version:** the build time, e.g. `2026-12-01 21:49`, from `tools/build_stamp.py`. Shown on "..." and the diagnostic screen. After an update, the master waits ~10 s before normal frames, so the result stays on the wall: "..." with the new version, or "failed".
+**Version:** the build time, e.g. `2026-12-01 21:49`, from `tools/build_stamp.py`. Shown on "..." and the diagnostic screen. After an update, the master waits ~10 s before normal frames, so the result stays on the array: "..." with the new version, or "failed".
 
 ## Build and flash
 
 | Env | Upload |
 | --- | --- |
-| `pico` | USB (BOOTSEL) |
-| `pico_swd` | CMSIS-DAP on J4 |
+| `pico` | USB (BOOTSEL), PCB v1 only |
+| `pico_swd` | CMSIS-DAP on J4. On the cluster PCB one header per node: J4, J104, J204 |
 | `bus` | Over the bus, all nodes at once: [`tools/bus_update.py`](tools/bus_update.py) sends the image to the master over USB |
 
 ```

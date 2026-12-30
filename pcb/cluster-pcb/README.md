@@ -1,6 +1,6 @@
 # Cluster PCB
 
-> **Revision 2, in design (phase 5.3).** Replaces the [node PCB v1](../node-pcb/README.md) for new orders. All boards and the shared connector pinouts: [PCB overview](../README.md).
+> **Revision 2 (phase 5.3). Design finished, not ordered yet.** Replaces the [node PCB v1](../node-pcb/README.md) for new orders. All boards and the shared connector pinouts: [PCB overview](../README.md). The enclosure around the boards: [mechanical design](/mechanical/README.md).
 
 Three nodes on one board. Each node is one RP2040 driving one round display. The cluster also carries the connectors for its power and data.
 
@@ -10,7 +10,7 @@ Three nodes on one board. Each node is one RP2040 driving one round display. The
 
 ## Reference design: node PCB v1
 
-The cluster is based on the [node PCB v1](../node-pcb/README.md). It puts three v1 nodes on one board to lower the production cost. The three nodes can share some parts like one RS485 transceiver instead of three or two bus connectors instead of six.
+The cluster is based on the [node PCB v1](../node-pcb/README.md). It puts three v1 nodes on one board to lower the production cost. The three nodes can share some parts: one RS485 transceiver instead of three, and two bus connectors instead of six.
 
 However, the design choices made in [node-pcb](../node-pcb/README.md) are still valid.
 
@@ -84,7 +84,7 @@ F1, a PTC fuse, separates +5V_BUS from +5V_TRUNK. +5V_BUS feeds only one row: tw
 
 In normal operation a row draws at most 500 mA, see [power](../../power/README.md). F1 never trips then.
 
-On the wall, J8 and J9 of the second cluster in a row stay empty. That cluster gets +5V_BUS over J3, from F1 of the first cluster.
+With 72 nodes, J8 and J9 of the second cluster in a row stay empty. That cluster gets +5V_BUS over J3, from F1 of the first cluster.
 
 ### Bus and trunk
 
@@ -115,7 +115,7 @@ U4 only receives. R9 and R10 pull `RE` and `DE` low, so the receiver is always o
 
 GPIO12 (TX), GPIO14 (DE) and GPIO15 (RE) stay unconnected. No node can transmit on this board. 
 
-R8 (120 Ω) terminates the bus. It is only in circuit when JP1 is bridged. Which clusters get JP1 bridged is still open, see [Open points](#open-points-before-ordering).
+R8 (120 Ω) terminates the bus. It is only in circuit when JP1 is bridged. Which clusters get JP1 bridged is still open, see [Open points](#open-points).
 
 ### Node sheet
 
@@ -147,6 +147,8 @@ Test points per node: TP1 on `5V_LOCAL` (after D1), TP2 on +3V3, TP3 on +1V1.
         <td align="center"><sub><b>Bottom:</b> no parts</sub></td>
     </tr>
 </table>
+
+122 × 40 mm, 4 layers, 1.6 mm thick.
 
 ### Layer stackup
 
@@ -195,8 +197,8 @@ All four copper layers, seen from the top:
 
 | Check | Result |
 | --- | --- |
-| KiCad DRC against [`cluster-pcb.kicad_dru`](cluster-pcb.kicad_dru) (JLCPCB 4-layer rules), with schematic parity | 0 violations, 0 unconnected, 0 parity errors (2026-12-24) |
-| JLCPCB DFM analysis | Passed |
+| KiCad DRC against [`cluster-pcb.kicad_dru`](cluster-pcb.kicad_dru) (JLCPCB 4-layer rules), with schematic parity | 0 violations, 0 unconnected, 0 parity errors (2026-12-30) |
+| JLCPCB DFM analysis | Passed (2026-12-30) |
 
 ## Manufacturing
 
@@ -212,15 +214,15 @@ Order settings that differ from the defaults:
 
 - **Layers:** 4
 - **Stackup:** JLC04161H-7628 (see [Layer stackup](#layer-stackup))
-- **Solder mask:** black, to match the black housing (24 nodes)
+- **Solder mask:** black for 24 nodes, for looks. It matches the black enclosure, and the transparent back cover shows the boards
 - **Surface finish:** HASL
 - **PCB assembly:** yes, top side, **Standard**. Economic makes 4-layer boards only in green
 
 Green with Economic PCBA needs no design change and saves about $50 on 10 clusters. Which setup gets which: [Ordering at JLC](../README.md#ordering-at-jlc).
 
-## Open points before ordering
+## Open points
 
 | Item | Note |
 | --- | --- |
-| RS485 termination | Which clusters get JP1 bridged. Desktop and wall differ |
+| RS485 termination | Which clusters get JP1 bridged. Decided by a test once the boards arrive |
 

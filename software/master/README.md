@@ -1,6 +1,6 @@
 # Master
 
-The firmware of the master: an ESP32-S3 that decides what the whole array shows and broadcasts it to all nodes over RS485. It also runs on a classic ESP32. The base principles are in the [software README](../README.md).
+The firmware of the master: an ESP32-S3 that decides what the whole array shows and broadcasts it to all nodes over RS485. It also runs on a classic ESP32. Its board is the [master PCB](../../pcb/master-pcb/README.md). The base principles are in the [software README](../README.md).
 
 ## Contents
 
@@ -125,8 +125,8 @@ Two streams leave the mailbox. Both pass `grid_map`:
 | Case | Load in the gap |
 | --- | --- |
 | Normal: repeats for 72 nodes | ~100 B per frame |
-| Whole wall switches to the clock | 2 frames |
-| Whole wall switches to widgets (72 × ~410 B) | ~30 frames, 0.5 s until the last node has its widget |
+| Whole array switches to the clock | 2 frames |
+| Whole array switches to widgets (72 × ~410 B) | ~30 frames, 0.5 s until the last node has its widget |
 
 **What `scheduler` sends:**
 
@@ -183,7 +183,7 @@ The image comes over USB with its CRC32 (`u <size> <crc>`, sent by [`software/sl
 1. **Check.** The master computes the CRC32 of what arrived. A mismatch: `error crc`, nothing goes on the bus. Without this check, a byte broken on USB would be broadcast with a matching CRC, and the slaves would install it.
 2. **Rounds.** `update_tx` replaces all normal frames. 3 rounds of all chunks. After every 16 chunks (4 KB, one flash write on the slave): 238 ms pause, counted from the last byte on the wire. The pause is measured in [tests/README.md, OTA](../../tests/README.md). `TRUNK` keeps running.
 3. **Install.** `UPDATE_INSTALL` every 100 ms for 2 s.
-4. **Result.** 10 s silence: the wall shows "..." with the new version, or "failed".
+4. **Result.** 10 s silence: the array shows "..." with the new version, or "failed".
 5. **Back.** Every node counts as changed, the normal frames resume.
 
 The slave side is in the [slave README](../slave/README.md#firmware-update).
@@ -220,11 +220,11 @@ pio run -d software/master -e esp32s3 -t upload    # build and flash
 pio test -d software/master -e native              # unit tests on the PC
 ```
 
-The same binary works on any array: the layout is a setting, not a build option. For v1 the RS485 transceiver is the same breakout as for the test master. The pins are in `board.h`.
+The same binary works on any array: the layout is a setting, not a build option. The two dev boards use an RS485 breakout. The pins are in `board.h`.
 
 ## Open points
 
 - **NVS writes pause both cores** for a few ms. One frame can be late when a setting changes.
 - **RS485 polarity** of the master board: check it against the slaves once the board exists.
-- **PSRAM on the S3**: the `esp32s3` env does not enable it yet. It needs the exact variant (N8R2 quad, N16R8 octal), set when the board arrives. Without PSRAM the slave image is limited to ~150 KB (gzip), today it is 125 KB.
-- **Several RS485 branches at 72 nodes** are hardware only: one TX pin drives several transceivers. The software knows one bus.
+- **Env for the XIAO ESP32-S3**: the [master PCB](../../pcb/master-pcb/README.md#master) uses other pins than the `esp32s3` env, so it needs its own env. Added when the board arrives.
+- **PSRAM**: not enabled yet. The XIAO has 8 MB, so its env should enable it. Without PSRAM the slave image is limited to ~150 KB (gzip), today it is 125 KB.

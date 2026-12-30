@@ -19,9 +19,8 @@ The power path on an individual board is described in the PCB READMEs: [master](
 
 ```mermaid
 flowchart LR
-  PSU["PSU<br>in the wall socket"] -->|"1 m cable"| EXT["Extension<br>only if needed"]
-  EXT --> JACK["Jack<br>in the enclosure"]
-  JACK -->|"AWG 18"| M["Master<br>J1 → Q1 → J2"]
+  PSU["PSU<br>in the wall socket"] -->|"1 m cable"| PIG["Pigtail<br>socket outside the clock"]
+  PIG -->|"AWG 18"| M["Master<br>J1 → Q1 → J2"]
   M -->|"AWG 18"| R1["Row 1<br>J8 → J9"]
   R1 -->|"AWG 18"| R2["Row 2<br>J8 → J9"]
   R2 -.-> R8["Row 8<br>J8"]
@@ -39,16 +38,18 @@ On each cluster, the fuse F1 separates the row from the power trunk. Behind F1 t
 | Part | Choice | Why |
 | --- | --- | --- |
 | PSU | Mean Well [GST25E05-P1J](/docs/datasheets/GST25E-spec.pdf): 5 V, 4 A, Euro plug, 1 m cable (AWG 16) | Its overload limit is documented. The master has no fuse, so the PSU protects the power trunk |
-| Extension | 5.5 × 2.1 mm, AWG 18, at most 2 m, at least 5 A. Only if 1 m is too short | A thinner wire loses too much voltage |
-| Jack | [goobay 11638](/docs/datasheets/goobay-11638-dc-jack.pdf): 5.5 × 2.1 mm, 5 A | Fits the plug of the PSU. Centre is +, the metal body is GND |
-| Jack to J1 | AWG 18 wire, soldered to the jack | The largest wire that J1 takes |
+| Pigtail | AWG 18, 5.5 × 2.1 mm socket, at least 5 A, at most 2 m long | A thinner or longer wire loses too much voltage. J1 takes AWG 18 at most |
+
+The pigtail is a cable with a socket on one end and bare wires on the other. The bare wires go into J1 on the master. The socket hangs outside the clock, and the PSU plugs into it. Centre is +. Check the polarity with a multimeter before connecting it to J1.
+
+The enclosure has two holes for the pigtail: through the back cover when the clock stands on its feet, through the bottom when it hangs on the wall. See [mechanical](/mechanical/README.md).
 
 ### Power trunk
 
 The drawing shows the clusters from the back, for both versions.
 
 <p align="center">
-  <img src="../docs/images/array-wiring.svg" alt="Wiring of the cluster PCBs seen from the back, for 24 and 72 nodes. Trunk, bus and power trunk" width="100%">
+  <img src="../docs/images/array-wiring.svg" alt="Wiring of the cluster PCBs seen from the back, for 24 and 72 nodes. Feed, trunk, bus and power trunk" width="100%">
 </p>
 
 The wires are AWG 18. They plug into [HDGC4001SMD-S-2P](/docs/datasheets/HDGC4001SMD-S-2P-terminal.pdf) push-in terminals: J2 on the master, J8 (in) and J9 (out) on the clusters.
@@ -89,9 +90,9 @@ All calculations on this page use these values.
 | Master current | 0.35 A | Peak of the ESP32-S3 with Wi-Fi |
 | Contact resistance, expected | 3 mΩ per contact | Has the largest effect on the results |
 | Wire between two rows | 45 mm | |
-| Wire from the jack to J1 | 0.2 m | |
+| Pigtail, from J1 to the socket | 2 m | The longest allowed |
 
-The copper on the boards and the contacts of the plug and the jack are left out.
+The copper on the boards and the contact between the PSU plug and the pigtail are left out.
 
 ## Currents and ratings
 
@@ -111,7 +112,7 @@ The highest current in each part, against its rating:
 | Part | Datasheet | Rating | 24 nodes | 72 nodes |
 | --- | --- | --- | --- | --- |
 | PSU | [GST25E](/docs/datasheets/GST25E-spec.pdf) | 4 A | 2.4 A | Too small |
-| Jack | [goobay 11638](/docs/datasheets/goobay-11638-dc-jack.pdf) | 5 A | 2.4 A | Too small |
+| Pigtail | Product page | 5 A | 2.4 A | Too small |
 | Push-in terminal | [HDGC4001SMD-S-2P](/docs/datasheets/HDGC4001SMD-S-2P-terminal.pdf) | 9 A | 2.4 A | 6.4 A |
 | F1, PTC fuse | [SMD1206B110TFT](/docs/datasheets/SMD1206B110TFT-ptc-fuse.pdf) | Holds 1.1 A, trips at 2.2 A | 0.25 A | 0.50 A |
 | FPC bus link, 2 contacts | [AFC01-S08FCA-00](/docs/datasheets/AFC01-S08FCA-00-fpc-connector.pdf) | 1 A | Not used | 0.25 A |
@@ -120,7 +121,7 @@ The highest current in each part, against its rating:
 
 Every wire and every contact loses some voltage. The last row is at the end of the path, so it gets the least. A node needs at least **3.7 V** on +5V_BUS. Below that, its 3.3 V regulator can't keep up ([v1 README](/pcb/node-pcb/README.md#how-much-input-voltage-does-one-board-need)).
 
-The table follows the path for 24 nodes, with a 2 m extension:
+The table follows the path for 24 nodes, with a 2 m pigtail:
 
 - **Expected:** PSU at 5.0 V, 3 mΩ per terminal contact (assumed).
 - **Worst case:** PSU at 4.75 V, 20 mΩ per terminal contact (datasheet limit).
@@ -128,28 +129,27 @@ The table follows the path for 24 nodes, with a 2 m extension:
 | Step | Expected | Worst case |
 | --- | --- | --- |
 | PSU, at the plug | 5.00 V | 4.75 V |
-| Extension, 2 m | −0.20 V | −0.20 V |
-| Wire from the jack to J1 | −0.02 V | −0.02 V |
+| Pigtail, 2 m | −0.20 V | −0.20 V |
 | Terminal J1, 2 contacts | −0.01 V | −0.10 V |
 | Q1 | −0.02 V | −0.02 V |
-| **At the master output** | **4.75 V** | **4.41 V** |
+| **At the master output** | **4.77 V** | **4.43 V** |
 | Power trunk, 8 hops | −0.13 V | −0.74 V |
 | F1 | −0.05 V | −0.05 V |
-| **Last node** | **4.57 V** | **3.62 V** |
-| Margin to 3.7 V | 0.87 V | −0.08 V |
+| **Last node** | **4.59 V** | **3.64 V** |
+| Margin to 3.7 V | 0.89 V | −0.06 V |
 
 **How to read this:**
 
 - With the expected values, every node has plenty of margin.
 - In the worst case, the last node ends up slightly below the limit. This is pessimistic: all limits are hit at once, and each node is counted with 84 mA. In reality the backlight draws less at a lower voltage, so the drop is smaller too.
-- Without the extension, both results are 0.20 V higher.
+- Every metre less of pigtail adds 0.10 V to both results. At 1 m, the last node stays just above the limit even in the worst case.
 
 
 ## Brightness
 
 The backlight current is not regulated. It follows the voltage on +5V_BUS: about 2 mA less for every 0.1 V less. This has three effects:
 
-**1. The feed dims all displays equally.** A 2 m extension costs 0.20 V, about 4 mA. You see no difference between the displays.
+**1. The feed dims all displays equally.** A 2 m pigtail costs 0.20 V, about 4 mA. You see no difference between the displays.
 
 **2. The power trunk dims the later rows.** This one can be visible, because the rows then differ from each other:
 
@@ -188,6 +188,6 @@ A row has two clusters. The first one takes its power from the power trunk. The 
 | --- | --- |
 | Contact resistance of the HDGC terminals | Measure it on the first cluster, before the 24-node version is wired. The most important open value |
 | PSU voltage | Measure at the master under load. Must not be above 5.0 V |
-| Length of the feed | Measure the route from the wall socket to the clock. Decides if the extension is needed |
+| Length of the feed | Measure the route from the wall socket to the clock. Sets the length of the pigtail |
 | Inrush current | Not measured. Check that the PSU starts with all clusters connected |
 | Brightness difference at 72 nodes | If the measurement confirms it: feed the power trunk from both ends, or a regulated LED current in a later PCB revision |
