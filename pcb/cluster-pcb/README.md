@@ -33,7 +33,8 @@ Per cluster, compared with three v1 boards:
 
 | Block | 3 × v1 | Cluster | Why |
 | --- | --- | --- | --- |
-| RP2040, flash, crystal, D1, LDO, backlight | 3 | 3 | Unchanged |
+| RP2040, crystal, D1, LDO, backlight | 3 | 3 | Unchanged |
+| Flash | 3 × 4 MB | 3 × 2 MB | Same package. The slave firmware uses a 2 MB layout |
 | Display connector | Vertical ZIF | Right-angle ZIF | Lower profile. Same pin mapping |
 | RS485 transceiver | 3 | 1, receive only | Nodes never transmit. One receiver output feeds the RX pin of all three nodes |
 | Bus connectors | 6 × JST GH | 2 × FPC ZIF | Copper between the nodes instead of cables. Fewer connectors, lower cost |
@@ -49,7 +50,7 @@ Resistors and capacitors are not listed. They are all JLC Basic parts.
 | Part | Manufacturer number | JLCPCB | JLC type | Per cluster | New in rev 2 |
 | --- | --- | --- | --- | --- | --- |
 | MCU | RP2040 | C2040 | Extended | 3 | |
-| Flash, 4 MB | W25Q32JVSSIQ | C179173 | Extended | 3 | |
+| Flash, 2 MB | W25Q16JVSSIQ | C131025 | Extended | 3 | |
 | Crystal, 12 MHz | ABM8-272-T3 | C20625731 | Extended | 3 | |
 | LDO, 3.3 V | AP2112K-3.3TRG1 | C51118 | Extended | 3 | |
 | Schottky diode | B5819W SL | C8598 | Basic | 3 | |
@@ -127,7 +128,8 @@ The node sheet is the [node-pcb schematic](../node-pcb/README.md#adjusting-schem
 | [Daisy chain connector](../node-pcb/README.md#daisy-chain-connector) | Moved to the root sheet as the bus connector |
 | [SPI display](../node-pcb/README.md#spi-display) | Right-angle Hirose FH34SRJ instead of the vertical ZIF. Pins mapped 1:1. R11 stays 47 Ω |
 | [SWD Debug](../node-pcb/README.md#swd-debug) | Unchanged. It is now the only way to flash a blank RP2040. Then the [bus update](/software/slave/README.md#firmware-update) takes over |
-| Flash, crystal, decoupling | Unchanged |
+| Flash | 2 MB instead of 4 MB. Same package and pinout |
+| Crystal, decoupling | Unchanged |
 
 D1 no longer separates two sources, but it stays. Its drop is part of the backlight current: the 47 Ω of R11 and the measured 39 mA at 5.09 V include D1. Without D1 the LEDs would draw about 43 mA at 5.0 V, above their 40 mA rating.
 

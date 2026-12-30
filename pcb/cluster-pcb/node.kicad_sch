@@ -7354,7 +7354,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "http://www.winbond.com/resource-files/w25q32jv%20revg%2003272018%20plus.pdf"
+			(property "Datasheet" "https://www.lcsc.com/datasheet/C131025.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -26565,7 +26565,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "W25Q32JVSSIQ"
+		(property "Value" "W25Q16JVSSIQ"
 			(at 85.598 145.288 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26587,7 +26587,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.winbond.com/resource-files/w25q32jv%20revg%2003272018%20plus.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C131025.pdf"
 			(at 81.28 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -26598,7 +26598,7 @@
 				)
 			)
 		)
-		(property "Description" "32Mbit / 4MiB Serial Flash Memory"
+		(property "Description" "16Mbit / 2MiB Serial Flash Memory"
 			(at 81.28 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -26609,7 +26609,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C179173"
+		(property "LCSC Part" "C131025"
 			(at 81.28 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -26642,7 +26642,7 @@
 				)
 			)
 		)
-		(property "manufacturer_pn" "W25Q32JVSSIQ"
+		(property "manufacturer_pn" "W25Q16JVSSIQ"
 			(at 81.28 133.35 0)
 			(hide yes)
 			(show_name no)
