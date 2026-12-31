@@ -1,8 +1,8 @@
 # Digital Kinetic Art Clock
 
 <p align="center">
-  <img src="docs/images/clock-24-desk.jpg" alt="Render of the 24-node clock on its feet, showing 08:51" width="100%"><br>
-  <sub>The 24-node clock on a desk (render)</sub>
+  <img src="docs/images/clock-24-front.jpg" alt="Render of the 24-node clock on its feet, showing 10:42" width="100%"><br>
+  <sub>The 24-node clock on its feet (render)</sub>
 </p>
 
 A clock made of 24 round displays. Each display shows a small clock face with two hands. Together, the hands form the digits of the time.
@@ -16,6 +16,7 @@ The repository is called `digital-clock72` because the project started as a cloc
 - [The clock](#the-clock)
 - [How it works](#how-it-works)
 - [Repository](#repository)
+- [Cost](#cost)
 - [Roadmap](#roadmap)
 - [72-node version](#72-node-version)
 
@@ -28,12 +29,18 @@ The repository is called `digital-clock72` because the project started as a cloc
 | Mounting | On a desk with two detachable feet, or on a wall with two screws |
 | Look | Black enclosure. The transparent back cover shows the black circuit boards |
 | Power | 5 V wall plug, 12 W at most |
-| Shows | Time, animated patterns, simple widgets |
+| Shows | Working on the prototype: moving clock hands, text widgets. Planned: the time, patterns, more widgets |
 | Status | Hardware designed. The software runs on a 2×2 prototype |
 
 <p align="center">
   <img src="docs/images/clock-24-wall.jpg" alt="Render of the 24-node clock on a wall, with the power cable leaving at the bottom" width="800"><br>
   <sub>The same clock on a wall (render)</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/clock-24-back.jpg" alt="Render of the clock from behind, with the circuit boards visible through the back cover" width="49%">
+  <img src="docs/images/clock-24-boards.jpg" alt="Close-up render of the back cover with its vent slots, the cluster PCBs behind it and the master PCB in its window" width="49%"><br>
+  <sub>The back: cluster PCBs behind the transparent cover, master PCB in its window (renders)</sub>
 </p>
 
 One master decides what is shown and sends it to all displays. Each display draws its own part.
@@ -68,7 +75,7 @@ The packet format is defined in [`protocol.h`](software/shared/protocol.h).
 | Architecture | The master calculates, the nodes draw | Drawing pixels in real time and global logic need different hardware |
 | Master | ESP32-S3 in C++ | Exact timing, boots instantly, shares the protocol code with the nodes |
 | Node | RP2040 and a round GC9A01 display | One identical circuit for every display |
-| Boards | [Cluster PCB](pcb/cluster-pcb/README.md) with three nodes, [master PCB](pcb/master-pcb/README.md) | One cluster per row. Fewer connectors and cables than one board per node |
+| Boards | [Cluster PCB](pcb/cluster-pcb/README.md) with three nodes, [master PCB](pcb/master-pcb/README.md) | One cluster drives a column of three displays. Fewer connectors and cables than one board per node |
 | Bus | RS485 at 1 Mbaud, one line through all boards | Carries small state packets instead of pixels |
 | Mechanics | 3D printed enclosure, displays in pockets | No screws per node |
 
@@ -85,6 +92,25 @@ The packet format is defined in [`protocol.h`](software/shared/protocol.h).
 | [`tests/`](tests/README.md) | Test procedures and results of every phase | Ongoing |
 | [`tools/`](tools/README.md) | [Mockup](tools/clock-grid-mockup.html) of the front, light PCB export for CAD | In use |
 | `docs/` | Datasheets and images | – |
+
+## Cost
+
+Parts for one 24-node clock, in USD. **These are estimates.** Real prices follow once everything is ordered.
+
+| Part | Count | Cost | Based on |
+| --- | --- | --- | --- |
+| Cluster PCB, assembled | 8 | $215 | JLCPCB quote, December 2026: $268 for 10 boards, including shipping |
+| Master PCB, assembled | 1 | $8 | Rough estimate: $40 for 5 boards |
+| XIAO ESP32-S3 | 1 | $8 | Shop price |
+| Display, GC9A01 | 24 | $72 | Rough estimate: $3 each |
+| FFC cable | 8 | $1 | Shop price of similar cables |
+| Power supply, Mean Well GST25E05-P1J | 1 | $14 | Shop price |
+| Power cable and AWG 18 wire | 1 set | $15 | Rough estimate |
+| 3D printed parts | 1 set | $100 | Rough estimate |
+| **Total** | | **≈ $430** | |
+
+- **Boards come in minimum quantities.** The table counts only the boards in the clock. The full board order is about $310: 10 clusters and 5 masters.
+- **Not included:** shipping, except for the cluster PCBs, and import duties.
 
 ## Roadmap
 

@@ -168,6 +168,8 @@ The power path for 72 nodes isn't verified yet.
 
 A row has two clusters. The first one takes its power from the power trunk. The second one gets +5V_BUS from the first, over the FPC bus link. That link is counted with 60 mΩ: measured on v1 with a JST cable, assumed to be the same for the FPC.
 
+The table starts with 5.0 V at the output of the master. The losses before it, in the feed and in Q1, are not included.
+
 | | 3 mΩ per contact (assumed) | 20 mΩ per contact (datasheet limit) |
 | --- | --- | --- |
 | Power trunk, 12 hops | −0.55 V | −3.2 V |

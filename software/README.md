@@ -47,7 +47,7 @@ Both the ESP32-S3 and the RP2040 have two cores. On both sides, one core talks t
 
 ## Protocol compatibility
 
-The master will be flashed far more often than the 72 slaves, so the two sides can end up on different protocol versions.
+The master will be flashed far more often than the slaves, so the two sides can end up on different protocol versions.
 
 - **The protocol version is bumped whenever something changes. The version is a simple variable inside protocol.h**
 - **A slave that receives an unknown protocol version shows it visibly** (e.g. a red screen) instead of rendering garbage. 

@@ -61,6 +61,8 @@ Resistors and capacitors are not listed. They are all JLC Basic parts.
 | Push-in terminal, 2 poles | HDGC4001SMD-S-2P | C5197184 | Extended | 2 | ✅ |
 | PTC fuse, 1.1 A hold | Brightking SMD1206B110TFT | C269119 | Extended | 1 | ✅ |
 
+**Crystal:** JLC had no stock of C20625731 on 2026-12-30. Check the stock before you order. If it is out, order the ABM8-272-T3 through JLC Global Sourcing. It then gets its own JLC number. Select that number for Y1, Y101 and Y201 in the PCB order.
+
 Every part on the board can be assembled with JLC's Economic and Standard PCBA. Keep it that way when a part changes, see [Ordering at JLC](../README.md#ordering-at-jlc).
 
 ## Schematic

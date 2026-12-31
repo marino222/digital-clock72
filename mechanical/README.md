@@ -103,8 +103,8 @@ The shape of the cluster PCB follows from the mechanics:
 ## Back cover
 
 <p align="center">
-  <img src="../docs/images/enclosure-back.png" alt="The closed clock from behind: back cover with vent slots, master PCB, mounting points and cable hole" width="800"><br>
-  <sub>The closed back: vent slots, the master PCB in its window, the two wall mounting points at the top and the cable hole at the bottom. The cover is light green in the model, transparent in reality</sub>
+  <img src="../docs/images/clock-24-back.jpg" alt="Render of the closed clock from behind: transparent back cover with vent slots, master PCB, mounting points and power cable" width="800"><br>
+  <sub>The closed back (render): vent slots, the master PCB in its window on the right, the two wall mounting points at the top and the power cable at the bottom</sub>
 </p>
 
 The second image under [Structure](#structure) shows the cover from the inside.
@@ -158,6 +158,8 @@ A clip-in part guides and protects the cable in the hole that is used. A plug cl
 ## 72 nodes
 
 The 72-node version is a separate design with 12 × 6 displays. It is optional and comes later. It uses the same displays, cluster PCBs and master PCB, but has no enclosure: everything is mounted on an acrylic plate.
+
+<a id="pcb-outline"></a>
 
 The design comes from the 2×2 prototype. CAD: OnShape, [2×2 prototype](https://cad.onshape.com/documents/d55b10068fb33a524e8c4e4d/w/84b95b0ccae9089db622bf7f/e/f4772f66619908edfe1659af) and [72-node draft](https://cad.onshape.com/documents/53aa7c255b66f5562a1ca156/w/211967f8d6f687de7cb12e88/e/f46f9ff76302323575a94d73).
 
