@@ -8,7 +8,7 @@
 	)
 	(paper "A4")
 	(title_block
-		(title "Digital Clock 72 Cluster PCB")
+		(title "Kaleidoclock Cluster PCB")
 		(date "2026-07-03")
 		(rev "v2.0")
 		(company "Marino Zwyssig")

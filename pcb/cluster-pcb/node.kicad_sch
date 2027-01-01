@@ -5,7 +5,7 @@
 	(uuid "eae54c09-b040-4379-aaf5-84f725e64d98")
 	(paper "A3")
 	(title_block
-		(title "Digital Clock 72 Cluster PCB")
+		(title "Kaleidoclock Cluster PCB")
 		(date "2026-09-11")
 		(rev "v2.0")
 		(company "Marino Zwyssig")

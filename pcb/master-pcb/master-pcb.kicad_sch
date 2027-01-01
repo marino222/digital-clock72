@@ -5,7 +5,7 @@
 	(uuid "7c668e74-3f84-595a-b668-a881bb428eb4")
 	(paper "A4")
 	(title_block
-		(title "Digital Clock 72 Master PCB")
+		(title "Kaleidoclock Master PCB")
 		(date "2026-12-13")
 		(rev "v1.0")
 		(company "Marino Zwyssig")
