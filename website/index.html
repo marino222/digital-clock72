@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kaleidoclock</title>
+  <meta name="description" content="A digital clock made up of 24 analog clocks.">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body class="loading">
+  <canvas id="scene" role="img" aria-label="3D model of the Kaleidoclock, showing the current time"></canvas>
+  <img id="fallback" alt="Render of the Kaleidoclock on a desk" hidden>
+
+  <header>
+    <div>
+      <h1>Kaleidoclock</h1>
+      <p>A digital clock made up of 24 analog clocks</p>
+    </div>
+    <a href="https://github.com/marino222/kaleidoclock">GitHub</a>
+  </header>
+
+  <form id="controls">
+    <fieldset>
+      <legend>Place</legend>
+      <label><input type="radio" name="place" value="desk" checked><span>Desk</span></label>
+      <label><input type="radio" name="place" value="wall"><span>Wall</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Light</legend>
+      <label><input type="radio" name="light" value="day" checked><span>Day</span></label>
+      <label><input type="radio" name="light" value="night"><span>Night</span></label>
+    </fieldset>
+    <button type="button" id="turn">Turn hands</button>
+  </form>
+</body>
+</html>
