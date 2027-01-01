@@ -43,12 +43,13 @@ function fail(error) {
   const image = document.getElementById('fallback');
   image.src = 'model/fallback.jpg';
   image.hidden = false;
+  document.getElementById('poster')?.remove();
   canvas.hidden = form.hidden = true;
   document.body.classList.remove('loading', 'night');
 }
 
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (error) { fail(error); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: query.has('poster') }); } catch (error) { fail(error); }
 if (renderer) start().catch(fail);
 
 async function start() {
@@ -377,7 +378,11 @@ async function start() {
   document.getElementById('turn').addEventListener('click', () => {
     if (!hands.moving) hands.moveTo(hands.to, performance.now(), MOVE_MS, 1);
   });
-  document.body.classList.remove('loading');
+  faces.set(hands.now);
+  renderer.render(scene, camera);
+  document.body.classList.remove('loading');      // the scene fades in over the poster
+  setTimeout(() => document.getElementById('poster')?.remove(), 1000);
+  if (query.has('poster')) return;                // for taking the poster pictures: hands at rest
 
   // Draws only when something changed: saves battery
   renderer.setAnimationLoop(now => {

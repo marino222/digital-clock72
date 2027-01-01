@@ -9,10 +9,10 @@ body {
   transition: background .8s, color .8s;
 }
 
-#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; transition: opacity .9s; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; transition: opacity .6s; }
 #scene:active { cursor: grabbing; }
 .loading #scene { opacity: 0; }
-#fallback { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#poster, #fallback { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 #labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
 #labels.on { visibility: visible; opacity: 1; transition-duration: .5s; }

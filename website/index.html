@@ -9,9 +9,34 @@
   <script type="importmap">
     { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/addons/" } }
   </script>
+  <!-- Everything at once. Without these lines the browser finds the files one after the other. -->
+  <link rel="modulepreload" href="js/hands.js">
+  <link rel="modulepreload" href="vendor/three/build/three.module.js">
+  <link rel="modulepreload" href="vendor/three/build/three.core.js">
+  <link rel="modulepreload" href="vendor/three/addons/controls/OrbitControls.js">
+  <link rel="modulepreload" href="vendor/three/addons/loaders/GLTFLoader.js">
+  <link rel="modulepreload" href="vendor/three/addons/loaders/DRACOLoader.js">
+  <link rel="modulepreload" href="vendor/three/addons/utils/BufferGeometryUtils.js">
+  <link rel="modulepreload" href="vendor/three/addons/utils/SkeletonUtils.js">
+  <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
+  <link rel="preload" href="model/clock.glb" as="fetch" crossorigin>
+  <link rel="preload" href="vendor/three/draco/draco_wasm_wrapper.js" as="fetch" crossorigin>
+  <link rel="preload" href="vendor/three/draco/draco_decoder.wasm" as="fetch" crossorigin>
   <script type="module" src="js/main.js"></script>
 </head>
 <body class="loading">
+  <!-- First picture until the 3D model is ready: the same view, all hands at rest -->
+  <img id="poster" alt="" fetchpriority="high">
+  <script>
+    {
+      const query = new URLSearchParams(location.search), hour = new Date().getHours();
+      const light = query.get('light') ?? (hour >= 7 && hour < 19 ? 'day' : 'night');     // same hours as in main.js
+      const poster = document.getElementById('poster');
+      document.body.classList.toggle('night', light === 'night');
+      if (query.get('place') === 'wall') poster.remove();
+      else poster.src = `model/poster-${innerWidth / innerHeight < 1 ? 'tall' : 'wide'}-${light === 'night' ? 'night' : 'day'}.webp`;
+    }
+  </script>
   <canvas id="scene" role="img" aria-label="3D model of the Kaleidoclock, showing the current time"></canvas>
   <img id="fallback" alt="Render of the Kaleidoclock on a desk" hidden>
 
