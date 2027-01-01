@@ -1,4 +1,6 @@
-# Digital Kinetic Art Clock
+# Kaleidoclock
+
+A digital clock made up of 24 analog clocks.
 
 <p align="center">
   <img src="docs/images/clock-24-front.jpg" alt="Render of the 24-node clock on its feet, showing 10:42" width="100%"><br>
@@ -9,7 +11,7 @@ A clock made of 24 round displays. Each display shows a small clock face with tw
 
 It is the digital successor to my [ClockClock24 replica](https://github.com/marino222/clockclock24-replica), based on the kinetic art piece by [Humans Since 1982](https://www.humanssince1982.com/en-int). The original moves physical hands with stepper motors. Here every hand is drawn on a screen.
 
-The repository is called `digital-clock72` because the project started as a clock with 72 displays. The current version has 24. A [72-node version](#72-node-version) can be built later.
+The project was called `digital-clock72` before, because it started as a clock with 72 displays. The current version has 24. A [72-node version](#72-node-version) can be built later.
 
 ## Table of contents
 

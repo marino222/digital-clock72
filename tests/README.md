@@ -2,7 +2,7 @@
 
 Every risky part was tested before it went into the clock. This page shows what was tested and the results. What I learned from it is in the [design notes](../docs/design-notes.md).
 
-The complete log with wiring, steps and all measurements is kept under the tag `test-log`: [full test log](https://github.com/marino222/digital-clock72/blob/test-log/tests/README.md).
+The complete log with wiring, steps and all measurements is kept under the tag `test-log`: [full test log](https://github.com/marino222/kaleidoclock/blob/test-log/tests/README.md).
 
 ## Results
 
