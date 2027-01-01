@@ -22,6 +22,7 @@ The project was called `digital-clock72` before, because it started as a clock w
 - [Cost](#cost)
 - [Roadmap](#roadmap)
 - [72-node version](#72-node-version)
+- [License](#license)
 
 ## Why displays?
 
@@ -127,3 +128,16 @@ Risky parts are tested first and as cheaply as possible. The 2×2 prototype with
 In theory, the clock can be expanded to 12 × 6 = 72 displays. This was originally the main goal of this repository, but I scaled it down because such a large clock would be ridiculously expensive. It can still be built with the same PCBs and the same software. Parts of the mechanical design are already finished, but some additional engineering is needed.
 
 Details: [mechanical design](mechanical/README.md) and [power for 72 nodes](pcb/power.md#72-nodes).
+
+## License
+
+Copyright (c) 2026-2027 Marino Zwyssig
+
+| Part | License |
+| --- | --- |
+| [`pcb/`](pcb/), [`mechanical/`](mechanical/) | [CERN-OHL-S 2.0](pcb/LICENSE) |
+| Everything else | [GPL-3.0](LICENSE) |
+
+You can build, change and sell the clock. If you pass it on, changed or not, you have to provide the source files under the same license.
+
+Not covered: the datasheets in `docs/datasheets/` belong to their manufacturers. The Noto Sans fonts in the slave firmware are under the [SIL Open Font License 1.1](software/slave/include/fonts/OFL.txt).
