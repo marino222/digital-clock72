@@ -9,8 +9,21 @@ import { Hands, easeInOut, anglesForTime, COLUMNS, ROWS } from './hands.js';
 
 const MOVE_MS = 4000;            // one turn to the next time
 const DAY = [7, 19];             // hours that count as day
+const LIFT = 0.9;                // exploded on the desk: this much higher
+// Exploded view: how far each layer moves, + is towards the front
+const LAYERS = {
+  enclosure: 1.75, plug: 1.75, displays: 1.15, brackets: 0.65, clips: 0.35,
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map(n => [`board${n}`, 0])),
+  wires: -0.45, ffc: -0.45, master: -0.95, insert: -1.3, cover: -1.6,
+};
+// Their names: layer, text, where the line starts (on the clock, not exploded)
+const LABELS = [
+  ['enclosure', 'Enclosure', 0.4, 0.73, -0.08], ['displays', 'Displays', 1.435, 0.6, -0.04], ['brackets', 'Brackets', 1.435, 0.6, -0.03],
+  ['clips', 'Clips', 1.55, 0.2, -0.05], ['board8', 'Cluster PCBs', 1.1, 0.63, -0.05], ['ffc', 'Ribbon cables', 0.4, 0.58, -0.08],
+  ['master', 'Master PCB', -1.535, 0.63, -0.15], ['wires', 'Power wires', -0.7, 0.05, -0.095], ['cover', 'Back cover', 0.6, 0.718, -0.145],
+];
 const TILT = THREE.MathUtils.degToRad(-5);   // the feet lean the clock back
-const TRAVEL_MS = 2600;          // from the desk to the wall or back
+const TRAVEL_MS = 2600;          // desk to wall, or exploding, and back
 const WALL = { height: 8, far: -22, near: -0.162 };   // clock above the floor; wall behind the clock, at the start and the end
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -43,7 +56,7 @@ async function start() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
-  renderer.shadowMap.autoUpdate = false;   // the hands cast no shadow: only setPlace() changes it
+  renderer.shadowMap.autoUpdate = false;   // the hands cast no shadow: only pose() changes it
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color();
@@ -110,95 +123,188 @@ async function start() {
 
   const cableMaterial = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.45 });
   const y0 = -sole;
-  // Both seen from the clock, same number of points: one shape can turn into the other
+  // Power cable. It starts inside, where the two feed wires of the master PCB
+  // begin, runs along the bottom and leaves through the back cover (desk) or the
+  // bottom (wall). Seen from the clock, same number of points: one shape can turn
+  // into the other. The desk cable ends under the rising edge of the studio floor.
+  const INSIDE = [[-1.2, -0.655, -0.095], [-0.835, -0.66, -0.09], [-0.415, -0.66, -0.09], [-0.155, -0.655, -0.088]];
   const CABLE = {
-    desk: [[0, -0.64, -0.10], [0, -0.66, -0.3], [0.05, 0.08 - y0, -0.62], [0.3, 0.023 - y0, -1.1], [1.6, 0.023 - y0, -2.0], [5, 0.023 - y0, -3.2], [14, 0.023 - y0, -4.5]],
-    wall: [[0, -0.70, -0.08], [0, -0.85, -0.085], [0, -1.2, -0.13], [0, -2.2, -0.137], [0, -4, -0.137], [0, -8, -0.137], [0, -20, -0.137]],
+    desk: [...INSIDE, [0, -0.632, -0.15], [0, -0.632, -0.3], [0.05, 0.08 - y0, -0.66], [0.3, 0.023 - y0, -1.1], [1.6, 0.023 - y0, -2.0], [5, 0.023 - y0, -3.2], [26, 0.023 - y0, -6]],
+    wall: [...INSIDE, [-0.02, -0.675, -0.08], [0, -0.78, -0.08], [0, -1.2, -0.13], [0, -2.2, -0.137], [0, -4, -0.137], [0, -8, -0.137], [0, -20, -0.137]],
   };
   const cable = new THREE.Mesh(new THREE.BufferGeometry(), cableMaterial);
   cable.castShadow = cable.receiveShadow = true;
   scene.add(cable);
-  function shapeCable(k) {
-    const points = CABLE.desk.map((p, i) => new THREE.Vector3(...p).lerp(new THREE.Vector3(...CABLE.wall[i]), k));
+  function shapeCable(wallness, open, lift, tilt, behind) {
+    const X = new THREE.Vector3(1, 0, 0), inner = LAYERS.wires * open, outer = LAYERS.cover * open;
+    const place = (p, i, onWall) => {
+      const v = new THREE.Vector3(...p);
+      v.z += i < 5 || (i === 5 && onWall) ? inner : outer;     // exploded: the inside part moves with the wires
+      if (i < 6) return v.applyAxisAngle(X, tilt);             // these points move with the clock,
+      if (!onWall) v.y -= lift;                                // the others stay on the desk
+      return v;
+    };
+    const points = CABLE.desk.map((p, i) => place(p, i, false).lerp(place(CABLE.wall[i], i, true), wallness));
     cable.geometry.dispose();
-    cable.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 90, 0.023, 10);
+    const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
+    // Same number of segments between all points: fine where it bends, coarse where it is long and straight
+    curve.getPoint = (t, v) => {                               // never goes into the wall
+      const p = THREE.CatmullRomCurve3.prototype.getPoint.call(curve, t, v);
+      p.z = Math.max(p.z, behind + 0.025);
+      return p;
+    };
+    curve.getPointAt = curve.getPoint;
+    curve.getTangentAt = curve.getTangent;
+    cable.geometry = new THREE.TubeGeometry(curve, 200, 0.023, 10);
   }
 
   // The feet fold into the case: they shrink towards a point inside it
-  const feet = new THREE.Group(), FOLD = new THREE.Vector3(0, -0.70, -0.08);
-  clock.add(feet);
-  feet.attach(part('feet'));
+  const feet = new THREE.Group(), fold = new THREE.Group(), FOLD = new THREE.Vector3(0, -0.70, -0.08);
+  fold.add(part('feet'));
+  feet.add(fold);
+  scene.add(feet);
 
   // --- switches
   const { lerp, smoothstep } = THREE.MathUtils;
+  const layers = Object.entries(LAYERS).map(([name, offset]) => ({ node: part(name), offset, z: part(name).position.z }));
+  const plugY = part('plug').position.y;
   let look = null, fade = null, travel = null, dirty = true;
-  let onWall = 0;    // 0 = on the desk, 1 = on the wall, between = on the way
+  const now = { wall: 0, open: 0 };    // where the clock is: 0 = desk / closed, 1 = wall / exploded
+  const goal = { wall: 0, open: 0 };   // where it goes
 
-  function pose(k) {
-    onWall = k;
-    const y = lerp(y0, WALL.height, k);
-    clock.position.y = cable.position.y = y;
-    clock.rotation.x = TILT * (1 - k);
-    const out = 1 - smoothstep(k, 0.06, 0.5);
+  function pose(wallness, open) {
+    now.wall = wallness;
+    now.open = open;
+    const stand = lerp(y0, WALL.height, wallness);              // height without the exploded view
+    const y = stand + LIFT * open * (1 - wallness);             // exploded on the desk: floats above its feet
+    const z = -LAYERS.cover * open * wallness;                  // exploded on the wall: the cover stays there
+    clock.position.set(0, y, z);
+    clock.rotation.x = TILT * (1 - wallness) * (1 - open);
+    for (const l of layers) l.node.position.z = l.z + l.offset * open;
+    cover.material.opacity = lerp(0.22, 0.42, open);      // easier to see on its own
+    part('plug').position.y = plugY - 0.3 * open;
+    part('plug').visible = wallness < 0.5;
+
+    const out = 1 - smoothstep(wallness, 0.06, 0.5);
     feet.visible = out > 0;
-    feet.scale.set(1, Math.max(out, 0.001), Math.max(out, 0.001));
-    feet.position.copy(FOLD).multiplyScalar(1 - out).setX(0);
-    part('plug').visible = k < 0.5;
-    shapeCable(k);
+    feet.position.y = stand;
+    feet.rotation.x = TILT * (1 - wallness);
+    fold.scale.set(1, Math.max(out, 0.001), Math.max(out, 0.001));
+    fold.position.copy(FOLD).multiplyScalar(1 - out).setX(0);
 
-    desk.visible = k < 1;
-    wall.visible = k > 0;
-    wall.position.set(0, y, lerp(WALL.far, WALL.near, k));
-    wallPaint.opacity = smoothstep(k, 0, 0.2);
+    cable.position.set(0, y, z);
+
+    desk.visible = wallness < 1;
+    wall.visible = wallness > 0;
+    wall.position.set(0, y, lerp(WALL.far, WALL.near, wallness));
+    shapeCable(wallness, open, y - stand, clock.rotation.x, wall.position.z - z);
+    wallPaint.opacity = smoothstep(wallness, 0, 0.2);
     const clear = wallPaint.opacity < 1;
     if (wallPaint.transparent !== clear) { wallPaint.transparent = clear; wallPaint.needsUpdate = true; }
 
-    controls.target.set(0, y, 0);
-    key.position.set(-3.4, y + 5, lerp(3.6, 5.2, k));
+    controls.target.set(0, y, z);
+    key.position.set(-3.4, y + 5, z + lerp(3.6, 5.2, wallness));
     key.target.position.copy(controls.target);
-    fill.position.set(4, y + 2, 3);
-    glow.position.set(0, y + 0.7, 1.5);
+    const reach = lerp(3.2, 4.6, open);
+    Object.assign(key.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach });
+    key.shadow.camera.updateProjectionMatrix();
+    fill.position.set(4, y + 2, z + 3);
+    glow.position.set(0, y + 0.7, z + 1.5 + LAYERS.enclosure * open);
     renderer.shadowMap.needsUpdate = true;
     dirty = true;
   }
 
-  // Where the camera looks from, seen from the clock
-  const START = { desk: [Math.PI / 2 - 0.24, 0.33], wall: [Math.PI / 2 - 0.08, 0.33] };
   function lookFrom(radius, phi, theta) {
     camera.position.setFromSphericalCoords(radius, phi, theta).add(controls.target);
     camera.lookAt(controls.target);
   }
 
-  function setPlace(name, now = performance.now(), duration = TRAVEL_MS) {
+  // Moves the clock to the goal and the camera to a good place for it
+  function go(change, start, duration) {
+    Object.assign(goal, change);
     // Forget what is left of the last drag, else it turns the clock after the travel
     const eye = camera.position.clone();
     controls.enableDamping = false;
     controls.update();
     controls.enableDamping = !calm;
     camera.position.copy(eye);
-    const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-    travel = { name, start: now, duration, from: onWall, to: name === 'wall' ? 1 : 0, camera: [s.radius, s.phi, s.theta] };
+
+    const s = new THREE.Spherical().setFromVector3(eye.sub(controls.target));
+    let phi = Math.PI / 2 - (goal.wall ? 0.08 : 0.24), theta = 0.33;
+    if (goal.open) {
+      phi = Math.PI / 2 - 0.3;
+      // On the desk from behind: that is where the components are. On the wall only the front can be seen.
+      theta = goal.wall ? 0.9 : (s.theta < 0 ? -1 : 1) * (Math.PI - 0.9);
+    }
+    travel = { start, duration, from: { ...now }, camera: [s.radius, s.phi, s.theta], to: [phi, theta] };
     controls.enabled = false;
+    labels.hide();
   }
-  function stepTravel(now) {
-    const t = travel.duration > 0 ? Math.min(1, Math.max(0, (now - travel.start) / travel.duration)) : 1;
-    const u = easeInOut(t), [radius, phi, theta] = travel.camera, [toPhi, toTheta] = START[travel.name];
-    pose(lerp(travel.from, travel.to, u));
-    lookFrom(lerp(radius, distance(), u), lerp(phi, toPhi, u), lerp(theta, toTheta, u));
+  function stepTravel(time) {
+    const t = travel.duration > 0 ? Math.min(1, Math.max(0, (time - travel.start) / travel.duration)) : 1;
+    const u = easeInOut(t), [radius, phi, theta] = travel.camera;
+    pose(lerp(travel.from.wall, goal.wall, u), lerp(travel.from.open, goal.open, u));
+    lookFrom(lerp(radius, distance(goal.open), u), lerp(phi, travel.to[0], u), lerp(theta, travel.to[1], u));
     if (t < 1) return;
-    const free = travel.name === 'desk';
-    controls.minAzimuthAngle = free ? -Infinity : -1.05;
-    controls.maxAzimuthAngle = free ? Infinity : 1.05;
-    controls.minPolarAngle = free ? 0.35 : 0.5;
-    controls.maxPolarAngle = free ? Math.PI / 2 - 0.03 : 2.4;
+    controls.minAzimuthAngle = goal.wall ? -1.05 : -Infinity;
+    controls.maxAzimuthAngle = goal.wall ? 1.05 : Infinity;
+    controls.minPolarAngle = goal.wall ? 0.5 : 0.35;
+    controls.maxPolarAngle = goal.wall ? 2.4 : Math.PI / 2 - 0.03;
     controls.enabled = true;
     travel = null;
+    if (goal.open) labels.show();
   }
 
+  // --- names of the parts in the exploded view: a line goes up from each part
+  // to the start of its name. From right to left: a name that reaches over the
+  // line of another one goes one row higher. So no line ever crosses a name.
+  const labels = (() => {
+    const box = document.getElementById('labels'), v = new THREE.Vector3();
+    const items = LABELS.map(([layer, text, ...at]) => {
+      const el = document.createElement('div'), name = document.createElement('span');
+      name.textContent = text;
+      el.append(name);
+      box.append(el);
+      return { el, name, layer, at, width: 0 };
+    });
+    return {
+      hide() { box.classList.remove('on'); },
+      show() {
+        for (const i of items) i.width = i.name.offsetWidth;
+        box.classList.add('on');
+        this.place();
+      },
+      place() {
+        if (!box.classList.contains('on')) return;
+        const project = (x, y, z, layer) => {
+          clock.localToWorld(v.set(x, y, z + LAYERS[layer] * now.open)).project(camera);
+          return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight];
+        };
+        const seen = items.filter(i => i.layer !== 'wires' || !goal.wall);    // hidden behind the boards
+        for (const i of items) i.el.hidden = !seen.includes(i);
+        for (const i of seen) [i.x, i.y] = project(...i.at, i.layer);
+        // All names above the highest corner of the clock
+        let highest = innerHeight;
+        for (const layer of ['enclosure', 'cover']) for (const x of [-1.75, 1.75])
+          highest = Math.min(highest, project(x, 0.73, -0.16, layer)[1]);
+        const done = [];
+        for (const i of [...seen].sort((a, b) => b.x - a.x)) {
+          i.left = Math.min(i.x, innerWidth - i.width - 8);
+          i.row = Math.max(-1, ...done.filter(d => d.x < i.left + i.width + 10).map(d => d.row)) + 1;
+          done.push(i);
+          const top = Math.max(highest - 14 - i.row * 21, 110);
+          i.el.style.transform = `translate(${i.x.toFixed(1)}px, ${top.toFixed(1)}px)`;
+          i.el.style.height = `${Math.max(0, i.y - top).toFixed(1)}px`;
+          i.name.style.left = `${(i.left - i.x).toFixed(1)}px`;
+        }
+      },
+    };
+  })();
+
   // Far enough that the whole clock fits, also on a phone held upright
-  function distance() {
+  function distance(open) {
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    return Math.max(2.0 / (half * camera.aspect), 1.5 / half);
+    return Math.max((open ? 2.9 : 2.0) / (half * camera.aspect), (open ? 2.0 : 1.5) / half);
   }
 
   const values = name => {
@@ -239,29 +345,34 @@ async function start() {
 
   // --- start
   function resize() {
-    const w = innerWidth, h = innerHeight, before = distance();
+    const w = innerWidth, h = innerHeight, before = distance(goal.open);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const offset = camera.position.clone().sub(controls.target).multiplyScalar(distance() / before);
+    const offset = camera.position.clone().sub(controls.target).multiplyScalar(distance(goal.open) / before);
     camera.position.copy(controls.target).add(offset);
     controls.minDistance = 2;
-    controls.maxDistance = Math.min(distance() * 1.5, 30);
+    controls.maxDistance = Math.min(distance(1) * 1.3, 27);
     dirty = true;
   }
   const hour = new Date().getHours();
   form.place.value = query.get('place') ?? 'desk';
   form.light.value = query.get('light') ?? (hour >= DAY[0] && hour < DAY[1] ? 'day' : 'night');
   camera.aspect = innerWidth / innerHeight;
-  setPlace(form.place.value, 0, 0);
+  go({ wall: +(form.place.value === 'wall'), open: 0 }, 0, 0);
   stepTravel(0);
   setLight(form.light.value);
   resize();
   addEventListener('resize', resize);
   controls.addEventListener('change', () => { dirty = true; });
   form.addEventListener('change', e => {
-    if (e.target.name === 'place') setPlace(e.target.value, performance.now(), calm ? 0 : TRAVEL_MS);
+    if (e.target.name === 'place') go({ wall: +(e.target.value === 'wall') }, performance.now(), calm ? 0 : TRAVEL_MS);
     else setLight(e.target.value);
+  });
+  const openButton = document.getElementById('open');
+  openButton.addEventListener('click', () => {
+    go({ open: 1 - goal.open }, performance.now(), calm ? 0 : TRAVEL_MS);
+    openButton.textContent = goal.open ? 'Assemble' : 'Explode';
   });
   document.getElementById('turn').addEventListener('click', () => {
     if (!hands.moving) hands.moveTo(hands.to, performance.now(), MOVE_MS, 1);
@@ -277,6 +388,7 @@ async function start() {
     if (!dirty) return;
     dirty = false;
     renderer.render(scene, camera);
+    labels.place();
   });
 }
 

@@ -14,6 +14,12 @@ body {
 .loading #scene { opacity: 0; }
 #fallback { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
+#labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
+#labels.on { visibility: visible; opacity: 1; transition-duration: .5s; }
+#labels div { position: absolute; left: 0; top: 0; width: 1px; background: var(--ink); box-shadow: 0 0 0 .5px var(--back); }
+#labels div::after { content: ""; position: absolute; left: -2.5px; bottom: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--back); }
+#labels span { position: absolute; bottom: 100%; font-size: 13px; line-height: 20px; white-space: nowrap; }
+
 header {
   position: fixed; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
   padding: max(28px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) 0 max(32px, env(safe-area-inset-left));
@@ -33,6 +39,7 @@ fieldset, button {
   background: color-mix(in srgb, var(--back) 82%, transparent); transition: border-color .8s, background .8s;
 }
 fieldset { padding: 3px; display: flex; }
+#open { min-width: 108px; }
 button { padding: 11px 20px; font: inherit; color: inherit; cursor: pointer; }
 button:hover { border-color: currentColor; }
 button:active { background: var(--back); }
