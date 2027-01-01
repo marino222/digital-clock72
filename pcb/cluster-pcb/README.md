@@ -8,15 +8,15 @@ Three nodes on one board. Each node is one RP2040 driving one round display. The
   <img src="../../docs/images/cluster-pcb-render-top.png" alt="Render of the cluster PCB, top side" width="800">
 </p>
 
-## Reference design: node PCB v1
+## Why three nodes on one board
 
-The cluster is based on the [node PCB v1](../node-pcb/README.md). It puts three v1 nodes on one board to lower the production cost. The three nodes can share some parts: one RS485 transceiver instead of three, and two bus connectors instead of six.
+The main reason for clustering was that single-node PCBs are very expensive. The clustering is mainly a cost reduction measure, although the PCBs are still on the expensive side, which is why I opted not to pursue the 72-node version. I think with a bit of clever engineering the cost could be brought down even more, but I'm fine with the current state.
 
-However, the design choices made in [node-pcb](../node-pcb/README.md) are still valid.
+The cluster is based on the [node PCB v1](../node-pcb/README.md), and the design choices explained there are still valid. Three nodes now share one RS485 transceiver instead of three, and two bus connectors instead of six. USB-C is gone, so a blank board is flashed over SWD.
 
 <p align="center">
   <img src="../../docs/images/pcb-render-top.png" alt="3D render of the node PCB, top view" /><br>
-  <sub>Node PCB v1</sub>
+  <sub>Node PCB v1, the predecessor with one node</sub>
 </p>
 
 ## What the board contains
@@ -26,22 +26,6 @@ However, the design choices made in [node-pcb](../node-pcb/README.md) are still 
 - Bus connectors in and out (J3, J2), one on each short edge
 - Trunk connectors in and out (J6, J7), the T-junction for the start of a row
 - Power terminals in and out (J8, J9) and a fuse (F1) for the row
-
-## Changes from v1
-
-Per cluster, compared with three v1 boards:
-
-| Block | 3 × v1 | Cluster | Why |
-| --- | --- | --- | --- |
-| RP2040, crystal, D1, LDO, backlight | 3 | 3 | Unchanged |
-| Flash | 3 × 4 MB | 3 × 2 MB | Same package. The slave firmware uses a 2 MB layout |
-| Display connector | Vertical ZIF | Right-angle ZIF | Lower profile. Same pin mapping |
-| RS485 transceiver | 3 | 1, receive only | Nodes never transmit. One receiver output feeds the RX pin of all three nodes |
-| Bus connectors | 6 × JST GH | 2 × FPC ZIF | Copper between the nodes instead of cables. Fewer connectors, lower cost |
-| Trunk connectors | 0 | 2 × FPC ZIF | The trunk plugs into the board. No separate connector needed |
-| Power terminals and fuse | 0 | 2 × push-in terminal + 1 PTC | Power feed for the row on the board |
-| Termination (120 Ω + jumper) | 3 | 1 | Only the end of the bus needs one. JP1 picks the cluster |
-| USB-C, D2, USB resistors, BOOTSEL | 3 | 0 | Saves cost. Flashing goes over SWD |
 
 ## List of components
 
@@ -61,11 +45,11 @@ Resistors and capacitors are not listed. They are all JLC Basic parts.
 | Push-in terminal, 2 poles | HDGC4001SMD-S-2P | C5197184 | Extended | 2 | ✅ |
 | PTC fuse, 1.1 A hold | Brightking SMD1206B110TFT | C269119 | Extended | 1 | ✅ |
 
-**Crystal:** JLC had no stock of C20625731 on 2026-12-30. Check the stock before you order. If it is out, order the ABM8-272-T3 through JLC Global Sourcing. It then gets its own JLC number. Select that number for Y1, Y101 and Y201 in the PCB order.
-
 Every part on the board can be assembled with JLC's Economic and Standard PCBA. Keep it that way when a part changes, see [Ordering at JLC](../README.md#ordering-at-jlc).
 
 ## Schematic
+
+The full schematic: [`schematic.pdf`](schematic.pdf).
 
 The schematic has a root sheet and one node sheet. The root sheet holds the shared parts like connectors, power and RS485. The node sheet is used three times.
 
@@ -75,18 +59,11 @@ The schematic has a root sheet and one node sheet. The root sheet holds the shar
   <img src="../../docs/images/cluster-sch-power.png" alt="Schematic of the row power: push-in terminals J8 and J9 on +5V_TRUNK, F1 from +5V_TRUNK to +5V_BUS" width="480">
 </p>
 
-The power trunk enters at J8 and leaves at J9. Both are HDGC4001SMD-S-2P push-in terminals for AWG 18 to 24, rated for 9 A. They have the same footprint as the WAGO 2060-452. Don't swap in the WAGO: JLC assembles it only with Standard PCBA. With 72 nodes, the first cluster after the PSU carries the current of the whole array, up to 6 A. See [power](../power.md).
+The power trunk enters at J8 and leaves at J9. F1 separates the nodes of this row (+5V_BUS) from the power trunk (+5V_TRUNK). If one row draws too much current, F1 trips and protects the rest of the clock.
 
-| Net | Path | Current |
-| --- | --- | --- |
-| +5V_TRUNK | J8 → J9, on to the next row | Up to 6 A with 72 nodes |
-| +5V_BUS | F1 → the three nodes, and over J2 to the next cluster of the row | Up to about 500 mA |
+With 72 nodes, J8 and J9 of the second cluster in a row stay empty. It gets its power from the first cluster over J3.
 
-F1, a PTC fuse, separates +5V_BUS from +5V_TRUNK. +5V_BUS feeds only one row: two clusters with 72 nodes, one cluster with 24 nodes. F1 has a hold current of 1.1 A. It protects the rest of the array, if one row draws too much current and the FPC connectors of this row, rated for 1 A.
-
-In normal operation a row draws at most 500 mA, see [power](../power.md). F1 never trips then.
-
-With 72 nodes, J8 and J9 of the second cluster in a row stay empty. That cluster gets +5V_BUS over J3, from F1 of the first cluster.
+Currents and ratings: [power](../power.md#currents-and-ratings).
 
 ### Bus and trunk
 
@@ -94,18 +71,14 @@ With 72 nodes, J8 and J9 of the second cluster in a row stay empty. That cluster
   <img src="../../docs/images/cluster-sch-bus-trunk.png" alt="Schematic of the bus connectors J2 and J3 and the trunk connectors J7 and J6" width="100%">
 </p>
 
-Both use the [shared pinout](../README.md#bus-pinout). The trunk connects to the bus copper: same RS485 pair, same GND, same `ADDR_IN`.
-
-`ADDR_IN` of node 0 comes from J3 pin 2 or J6 pin 2. Which one is plugged depends on the position of the cluster:
+Both use the [shared pinout](../README.md#bus-pinout) and connect to the same copper. Which connector is used depends on the position of the cluster:
 
 | Position of the cluster | J6, J7 | J3 |
 | --- | --- | --- |
 | First cluster of a row | Trunk in and out | Empty |
 | Further cluster of a row | Empty | From J2 of the cluster before it |
 
-The `ADDR` chain then runs node 0 → 1 → 2 → J2 pin 7 in copper. Only node 0 connects to the trunk, so a row can only start at node 0. Every row length is a multiple of 3.
-
-Only node 0 sends on `ADDR_BACK`. Its `ADDR_BACK_OUT` goes to J7 pin 7. The `ADDR_BACK` pins of nodes 1 and 2, J3 pin 1 and J2 pin 8 stay unconnected.
+The `ADDR` chain runs through node 0 → 1 → 2 and leaves at J2. Only node 0 connects to the trunk, so a row always starts at node 0 and its length is a multiple of 3.
 
 ### RS485
 
@@ -113,29 +86,17 @@ Only node 0 sends on `ADDR_BACK`. Its `ADDR_BACK_OUT` goes to J7 pin 7. The `ADD
   <img src="../../docs/images/cluster-sch-rs485.png" alt="Schematic of the RS485 transceiver U4, receive only, with termination R8 and JP1" width="590">
 </p>
 
-U4 only receives. R9 and R10 pull `RE` and `DE` low, so the receiver is always on and the driver always off. `RO` drives `RS485_RX`, the RX pin (GPIO13) of all three nodes. U4 runs from node 0's 3.3 V (`+3V3_RS485`).
+One transceiver (U4) serves all three nodes. It only receives: R9 and R10 keep the receiver on and the driver off, so no node can transmit. U4 runs from node 0's 3.3 V.
 
-GPIO12 (TX), GPIO14 (DE) and GPIO15 (RE) stay unconnected. No node can transmit on this board. 
-
-R8 (120 Ω) terminates the bus. It is only in circuit when JP1 is bridged. Which clusters get JP1 bridged is still open, see [Open points](#open-points).
+R8 (120 Ω) terminates the bus. It is only in circuit when JP1 is bridged. Which clusters get JP1 bridged is decided by a test once the boards arrive.
 
 ### Node sheet
 
-The node sheet is the [node-pcb schematic](../node-pcb/README.md#adjusting-schematic) with these changes:
+The node sheet is the [node-pcb schematic](../node-pcb/README.md#adjusting-schematic) without USB-C, and with the transceiver and the bus connectors moved to the root sheet. The display connector is now a right-angle type with the same pin mapping, and the flash has 2 MB instead of 4 MB.
 
-| v1 block | On the cluster |
-| --- | --- |
-| [Power supply](../node-pcb/README.md#power-supply) | USB-C and D2 removed. D1 and the LDO stay |
-| [RS485 communication](../node-pcb/README.md#rs485-communication) | Moved to the root sheet. One transceiver for three nodes |
-| [Daisy chain connector](../node-pcb/README.md#daisy-chain-connector) | Moved to the root sheet as the bus connector |
-| [SPI display](../node-pcb/README.md#spi-display) | Right-angle Hirose FH34SRJ instead of the vertical ZIF. Pins mapped 1:1. R11 stays 47 Ω |
-| [SWD Debug](../node-pcb/README.md#swd-debug) | Unchanged. It is now the only way to flash a blank RP2040. Then the [bus update](/software/slave/README.md#firmware-update) takes over |
-| Flash | 2 MB instead of 4 MB. Same package and pinout |
-| Crystal, decoupling | Unchanged |
-
-D1 no longer separates two sources, but it stays. Its drop is part of the backlight current: the 47 Ω of R11 and the measured 39 mA at 5.09 V include D1. Without D1 the LEDs would draw about 43 mA at 5.0 V, above their 40 mA rating.
-
-Test points per node: TP1 on `5V_LOCAL` (after D1), TP2 on +3V3, TP3 on +1V1.
+- **Flashing:** a blank RP2040 needs SWD once. After that, the [bus update](/software/slave/README.md#firmware-update) takes over.
+- **D1 must stay:** it lowers the voltage for the backlight a little. Without it, the LEDs would get more current than they are rated for.
+- **Test points per node:** TP1 on `5V_LOCAL` (after D1), TP2 on +3V3, TP3 on +1V1.
 
 ## PCB layout
 
@@ -194,7 +155,6 @@ All four copper layers, seen from the top:
     </tr>
 </table>
 
-
 ## Design verification
 
 | Check | Result |
@@ -219,12 +179,3 @@ Order settings that differ from the defaults:
 - **Solder mask:** black for 24 nodes, for looks. It matches the black enclosure, and the transparent back cover shows the boards
 - **Surface finish:** HASL
 - **PCB assembly:** yes, top side, **Standard**. Economic makes 4-layer boards only in green
-
-Green with Economic PCBA needs no design change and saves about $50 on 10 clusters. Which setup gets which: [Ordering at JLC](../README.md#ordering-at-jlc).
-
-## Open points
-
-| Item | Note |
-| --- | --- |
-| RS485 termination | Which clusters get JP1 bridged. Decided by a test once the boards arrive |
-

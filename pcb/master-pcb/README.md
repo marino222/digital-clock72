@@ -44,21 +44,11 @@ The full schematic: [`schematic.pdf`](schematic.pdf).
   <img src="../../docs/images/master-sch-power.png" alt="Schematic of the power path: J1, Q1 with R1, bulk capacitors C1, C4, C5, C6, J2" width="700">
 </p>
 
-| Net | Path | Current at 72 nodes |
-| --- | --- | --- |
-| +5V_IN | J1 → Q1 | All of it, 6.4 A |
-| +5V_TRUNK | Q1 → J2, on to the first row | 6.1 A |
-| +5V_TRUNK | Q1 → D1 → XIAO | 0.35 A |
+- **Reverse polarity:** the P-MOSFET Q1 only turns on with the right polarity. This protects J1 only. **Connect the PSU to J1, never to J2.**
+- **No fuse:** the short-circuit protection of the PSU guards the power trunk. Each row has its own fuse on its cluster.
+- **Bulk capacitors:** C1, C4, C5 and C6 are ceramics, which ring when a live supply is plugged in. **Connect all wires first, then plug the PSU into the wall.**
 
-Currents and ratings for the whole array: [power](../power.md#currents-and-ratings).
-
-**Reverse polarity.** Q1 is a P-MOSFET in the plus line. R1 pulls its gate to GND. With the right polarity, the body diode conducts first, then the gate sees −5 V and Q1 turns fully on. With reversed polarity, the gate is positive and Q1 stays off. Drop at 6.4 A: 6.4 A × 8.2 mΩ = 52 mV.
-
-Only J1 is protected. J2 connects straight to +5V_TRUNK. Connect the PSU to J1, never to J2.
-
-**No fuse.** The PSU's short-circuit protection guards the power trunk. Each row has its own fuse, F1 on its cluster.
-
-**Bulk capacitors.** C1, C4, C5 and C6 are 47 µF ceramics next to J2. Ceramics ring when a live supply is plugged in. Connect all wires first, then plug the PSU into the wall.
+Currents and ratings: [power](../power.md#currents-and-ratings).
 
 ### Master
 
@@ -66,9 +56,7 @@ Only J1 is protected. J2 connects straight to +5V_TRUNK. Connect the PSU to J1, 
   <img src="../../docs/images/master-sch-xiao.png" alt="Schematic of the XIAO ESP32-S3 U1 with D1 and C2 on its 5V pin, and R3 on ADDR" width="560">
 </p>
 
-The XIAO's 5V pin is its USB VBUS. D1 feeds it from +5V_TRUNK and stops USB from feeding the trunk. C2 buffers XIAO_5V.
-
-Keep the PSU at 5.0 V at the master, see [power](../power.md#brightness). Then USB and the PSU can be plugged at the same time. Above about 5.0 V, D1 could feed current into the USB host.
+D1 feeds the XIAO from the power trunk and stops USB from feeding the trunk. USB and the PSU can be plugged in at the same time, as long as the PSU stays at 5.0 V or below at the master. Above that, D1 could feed current into the USB host. See [power](../power.md#brightness).
 
 | XIAO pin | GPIO | Net | Use |
 | --- | --- | --- | --- |
@@ -85,15 +73,12 @@ Keep the PSU at 5.0 V at the master, see [power](../power.md#brightness). Then U
   <img src="../../docs/images/master-sch-rs485.png" alt="Schematic of the RS485 transceiver U2 with termination R4 and JP1, and the trunk connector J3" width="700">
 </p>
 
-The master is the only sender on the trunk. U2 runs from the XIAO's 3.3 V.
+The master is the only sender on the trunk.
 
-- DE and RE are tied together on one pin. High sends, low receives.
-- R2 pulls DE low. The driver stays off while the ESP32 boots.
-- RO floats while U2 sends. If the firmware reads RX, enable the internal pull-up.
-
-**Termination.** R4 (120 Ω) is only in circuit when JP1 is bridged. JP1 is open on delivery. The master is one end of the trunk, so bridge JP1 on every master.
-
-**J3** uses the trunk out pinout of the cluster's J7, see [trunk pinout](../README.md#trunk-pinout). It carries no power: the power goes over J2.
+- **Direction:** DE and RE share one pin. High sends, low receives. R2 pulls it low, so the driver stays off while the ESP32 boots.
+- **Reading RX:** RO floats while U2 sends. Enable the internal pull-up if the firmware reads RX.
+- **Termination:** the master is one end of the trunk, so bridge JP1 on every master. It is open on delivery.
+- **J3** uses the [trunk pinout](../README.md#trunk-pinout) and carries data only.
 
 ## PCB layout
 
@@ -109,6 +94,8 @@ The master is the only sender on the trunk. U2 runs from the XIAO's 3.3 V.
 </table>
 
 82 × 20 mm, 2 layers, 1 oz copper, 1.0 mm thick.
+
+Making the board look good is just black solder mask and some silkscreen art. I decided to feature my cat, because she's helped me a lot during development.
 
 Snap-in lips in the back cover hold the board. Its bottom side faces outside, recessed about 1 mm. See [mechanical design](/mechanical/README.md).
 

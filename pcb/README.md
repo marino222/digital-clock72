@@ -52,28 +52,14 @@ The wiring, the voltage drop and all calculations are in [power](power.md).
 
 ## Ordering at JLC
 
-JLCPCB makes and assembles both boards. Each board README lists its order settings under "Manufacturing". JLC has two assembly tiers (from the JLC docs, 2026-12-14):
-
-| | Economic | Standard |
-| --- | --- | --- |
-| Setup and stencil | about $10 | about $34 |
-| Fee per part type | $3 per Extended part. Basic parts are free | $1.50 per part type, Basic or Extended |
-| Solder mask | 2 layers: all colors. 4 layers: green only | All colors |
-| Surface finish | HASL. OSP blocks Economic | All |
-| Assembled sides | Top only | Top and bottom |
-
-Rules for parts:
-
-- Every part must be Economic-capable. Then a board can change tier and color without a design change.
-- Prefer Basic parts. On Economic, every Extended part type costs a fee.
-- Don't swap a working part only to save a fee. A swap means checking its ratings again, for a few dollars per order.
-
-Color and tier per setup:
+JLCPCB makes and assembles both boards. Each board README lists its order settings under "Manufacturing".
 
 | Board | 24 nodes | 72 nodes |
 | --- | --- | --- |
-| Cluster, 4 layers | Black, Standard. Matches the black enclosure, and the transparent back cover shows the boards | Green, Economic. The boards are hidden |
-| Master, 2 layers | Black, Economic | Black, Economic |
+| Cluster, 4 layers | Black, Standard assembly | Green, Economic assembly |
+| Master, 2 layers | Black, Economic assembly | Black, Economic assembly |
+
+The 24-node clusters are black because the transparent back cover shows them. JLC assembles black 4-layer boards only with the more expensive Standard tier. With 72 nodes the boards are hidden, so green is enough.
 
 ## Bus pinout
 
