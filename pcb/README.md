@@ -33,9 +33,22 @@ Every node keeps the GPIO pinout of v1. One [slave firmware](/software/slave/REA
 
 Trunk and bus use the same cable: JUSHUO [JS05A-08P-040-3-4](/docs/datasheets/JS05A-08P-040-3-4-ffc-cable.pdf) (LCSC C53190733), 8 pins, 0.5 mm pitch, 40 mm, contacts on the same side at both ends. The 24-node version needs 8: one from the master to the first cluster and 7 between the clusters.
 
-Data and power need separate trunks. The power trunk carries the current of all rows, up to 6 A. The FPC can carry 1 A at most. The bus carries the current of one row only, so it can share the FPC with the data. See [power](/power/README.md).
+Data and power need separate trunks. The power trunk carries the current of all rows, up to 6 A. The FPC can carry 1 A at most. The bus carries the current of one row only, so it can share the FPC with the data. See [power](/pcb/power.md).
 
 The FPC carries enough current. One contact is rated 0.5 A. The bus uses two contacts for 5 V, so 1 A. The highest bus current is 0.25 A: the second cluster of a row, 3 nodes × 84 mA worst case. With 24 nodes the bus carries no current, because every row has only one cluster.
+
+## Power
+
+The 24-node clock draws 12 W at most.
+
+| Part | Choice |
+| --- | --- |
+| PSU | Mean Well [GST25E05-P1J](/docs/datasheets/GST25E-spec.pdf), 5 V, 4 A |
+| Cable from the PSU to the master | AWG 18, at most 2 m, with a 5.5 × 2.1 mm socket |
+| Wires between the boards | AWG 18 |
+| Protection | One fuse per row. The PSU protects the rest |
+
+The wiring, the voltage drop and all calculations are in [power](power.md).
 
 ## Ordering at JLC
 

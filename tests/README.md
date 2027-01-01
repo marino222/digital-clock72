@@ -781,7 +781,7 @@ M3 confirms that the backlight current follows the supply voltage. H4 measured 1
 
 The worst case uses 84 mA per node from L7, not the lower chain value: at full supply voltage the backlight draws its full current again.
 
-The conclusions from L and M for the whole clock are in the [power supply README](/power/README.md).
+The conclusions from L and M for the whole clock are in the [power supply README](/pcb/power.md).
 
 ### Results
 

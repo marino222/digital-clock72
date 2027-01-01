@@ -7,18 +7,23 @@
 
 A clock made of 24 round displays. Each display shows a small clock face with two hands. Together, the hands form the digits of the time.
 
-It is the digital successor to my [ClockClock24 replica](https://github.com/marino222/clockclock24-replica), based on the kinetic art piece by [Humans Since 1982](https://www.humanssince1982.com/en-int). The original moves physical hands with stepper motors. Here every hand is drawn on a screen, so each spot can also show other content, like a widget.
+It is the digital successor to my [ClockClock24 replica](https://github.com/marino222/clockclock24-replica), based on the kinetic art piece by [Humans Since 1982](https://www.humanssince1982.com/en-int). The original moves physical hands with stepper motors. Here every hand is drawn on a screen.
 
 The repository is called `digital-clock72` because the project started as a clock with 72 displays. The current version has 24. A [72-node version](#72-node-version) can be built later.
 
 ## Table of contents
 
+- [Why displays?](#why-displays)
 - [The clock](#the-clock)
 - [How it works](#how-it-works)
 - [Repository](#repository)
 - [Cost](#cost)
 - [Roadmap](#roadmap)
 - [72-node version](#72-node-version)
+
+## Why displays?
+
+First of all, the replica is physically huge, because the stepper motors require a lot of space. Also, they aren't completely quiet, which can be annoying. Another annoying fact is that the motors move out of sync with time, which makes the hands not line up perfectly. All of these are issues that can be solved with displays. It also enables much more design freedom with what is shown, albeit it takes away some of the charm of a mechanical clock.
 
 ## The clock
 
@@ -45,7 +50,7 @@ The repository is called `digital-clock72` because the project started as a cloc
 
 One master decides what is shown and sends it to all displays. Each display draws its own part.
 
-A game like Snake is a possible later idea.
+A mechanical hand can only point somewhere. A display can show anything. Some of the displays could show the weather or a calendar while the others keep showing the time. All 24 together could form one large pattern, or even a game of Snake that crawls from display to display. These are ideas for later, and most of them only need new software.
 
 ## How it works
 
@@ -60,38 +65,24 @@ flowchart TB
   C["… 8 cluster PCBs<br>24 nodes"]
 ```
 
-The nodes draw their own pixels because the bus can't carry them:
-
-- **One frame is 112.5 KiB:** 240 × 240 pixels at 16-bit color.
-- **Streaming the pixels would need ≈ 1.3 Gbit/s** for 24 displays at 60 FPS. The bus carries 1 Mbit/s.
-- **One state packet is at most 296 bytes.** At 60 Hz it uses about 18 % of the bus. The packet always has room for 72 nodes, so its size doesn't depend on the clock.
+Each node draws its own pixels, because the RS485 bus has nowhere near enough bandwidth to stream full images to 24 displays. At 60 FPS, that would need about 1.3 Gbit/s, and the bus carries only 1 Mbit/s. The state packets are at most 296 bytes each.
 
 Every node hears the same packet at the same time. This keeps the displays in step.
 
-The packet format is defined in [`protocol.h`](software/shared/protocol.h).
-
-| Aspect | Choice | Why |
-| --- | --- | --- |
-| Architecture | The master calculates, the nodes draw | Drawing pixels in real time and global logic need different hardware |
-| Master | ESP32-S3 in C++ | Exact timing, boots instantly, shares the protocol code with the nodes |
-| Node | RP2040 and a round GC9A01 display | One identical circuit for every display |
-| Boards | [Cluster PCB](pcb/cluster-pcb/README.md) with three nodes, [master PCB](pcb/master-pcb/README.md) | One cluster drives a column of three displays. Fewer connectors and cables than one board per node |
-| Bus | RS485 at 1 Mbaud, one line through all boards | Carries small state packets instead of pixels |
-| Mechanics | 3D printed enclosure, displays in pockets | No screws per node |
+More details: [circuit boards](pcb/README.md) and [software](software/README.md).
 
 ## Repository
 
-| Path | Content | Status |
-| --- | --- | --- |
-| [`mechanical/`](mechanical/README.md) | Enclosure, mounting, CAD links | Designed, not built yet |
-| [`pcb/`](pcb/README.md) | Circuit boards in KiCad, connectors, pinouts | Cluster and master PCB designed, not built yet. Node PCB v1 runs in the 2×2 prototype |
-| [`power/`](power/README.md) | Power supply, wiring, voltage drop, brightness | Calculated from measured values |
-| [`software/`](software/README.md) | Principles for both firmwares, shared protocol | In use |
-| [`software/master/`](software/master/README.md) | Master firmware | v1 runs on a classic ESP32, controlled over USB. Clock digits, time sync, Wi-Fi and web UI are not started |
-| [`software/slave/`](software/slave/README.md) | Node firmware | Runs on the 2×2: addressing, clock hands, text widget, firmware update over the bus |
-| [`tests/`](tests/README.md) | Test procedures and results of every phase | Ongoing |
-| [`tools/`](tools/README.md) | [Mockup](tools/clock-grid-mockup.html) of the front, light PCB export for CAD | In use |
-| `docs/` | Datasheets and images | – |
+| Path | Content |
+| --- | --- |
+| [`mechanical/`](mechanical/README.md) | Enclosure, mounting, CAD links |
+| [`pcb/`](pcb/README.md) | Circuit boards in KiCad, connectors, pinouts, [power supply](pcb/power.md) |
+| [`software/`](software/README.md) | Principles for both firmwares, shared protocol |
+| [`software/master/`](software/master/README.md) | Master firmware |
+| [`software/slave/`](software/slave/README.md) | Node firmware |
+| [`tests/`](tests/README.md) | Test procedures and results of every phase |
+| [`tools/`](tools/README.md) | [Mockup](tools/clock-grid-mockup.html) of the front, light PCB export for CAD |
+| `docs/` | Datasheets and images |
 
 ## Cost
 
@@ -131,8 +122,6 @@ Risky parts are tested first and as cheaply as possible. The 2×2 prototype with
 
 ## 72-node version
 
-A separate, larger clock with 12 × 6 = 72 displays for the wall. It is optional and comes later. It reuses the cluster PCB, the master PCB and the software. The front plate, the mounting and the power wiring are new.
+In theory, the clock can be expanded to 12 × 6 = 72 displays. This was originally the main goal of this repository, but I scaled it down because such a large clock would be ridiculously expensive. It can still be built with the same PCBs and the same software. Parts of the mechanical design are already finished, but some additional engineering is needed.
 
-The data runs over a single RS485 line, as with 24 nodes. This still has to be tested at that size.
-
-Details: [mechanical design](mechanical/README.md) and [power for 72 nodes](power/README.md#72-nodes).
+Details: [mechanical design](mechanical/README.md) and [power for 72 nodes](pcb/power.md#72-nodes).

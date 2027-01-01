@@ -56,7 +56,7 @@ Applies to all docs, READMEs, code comments and replies.
 - No serial output when the test runs without a monitor.
 
 ## Where docs go
-- System power (PSU, rows, wiring, brightness): power/README.md.
+- System power (PSU, rows, wiring, brightness): pcb/power.md. pcb/README.md only has the results.
 - Power path and backlight on one board: that board's README (pcb/<board>/README.md).
 - Bus connector pinout, shared by all boards: pcb/README.md.
 - Raw measurements and test results: tests/README.md.

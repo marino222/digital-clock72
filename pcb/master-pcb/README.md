@@ -2,7 +2,7 @@
 
 > **Design finished, not ordered yet (phase 5.3).** Ordered together with the [cluster PCB](../cluster-pcb/README.md). All boards and the shared connector pinouts: [PCB overview](../README.md). Firmware: [master](/software/master/README.md). Enclosure: [mechanical design](/mechanical/README.md).
 
-The single entry point of the array. The power cable is wired to J1. It leaves the enclosure and ends in a 5.5 × 2.1 mm socket for the PSU, see [power](../../power/README.md#feed). The board starts the power trunk and the data trunk. It carries the master, a Seeed Studio XIAO ESP32-S3.
+The single entry point of the array. The power cable is wired to J1. It leaves the enclosure and ends in a 5.5 × 2.1 mm socket for the PSU, see [power](../power.md#feed). The board starts the power trunk and the data trunk. It carries the master, a Seeed Studio XIAO ESP32-S3.
 
 <p align="center">
   <img src="../../docs/images/master-pcb-render-top.png" alt="Render of the master PCB, top side" width="800">
@@ -50,7 +50,7 @@ The full schematic: [`schematic.pdf`](schematic.pdf).
 | +5V_TRUNK | Q1 → J2, on to the first row | 6.1 A |
 | +5V_TRUNK | Q1 → D1 → XIAO | 0.35 A |
 
-Currents and ratings for the whole array: [power](../../power/README.md#currents-and-ratings).
+Currents and ratings for the whole array: [power](../power.md#currents-and-ratings).
 
 **Reverse polarity.** Q1 is a P-MOSFET in the plus line. R1 pulls its gate to GND. With the right polarity, the body diode conducts first, then the gate sees −5 V and Q1 turns fully on. With reversed polarity, the gate is positive and Q1 stays off. Drop at 6.4 A: 6.4 A × 8.2 mΩ = 52 mV.
 
@@ -68,7 +68,7 @@ Only J1 is protected. J2 connects straight to +5V_TRUNK. Connect the PSU to J1, 
 
 The XIAO's 5V pin is its USB VBUS. D1 feeds it from +5V_TRUNK and stops USB from feeding the trunk. C2 buffers XIAO_5V.
 
-Keep the PSU at 5.0 V at the master, see the [power open points](../../power/README.md#open-points). Then USB and the PSU can be plugged at the same time. Above about 5.0 V, D1 could feed current into the USB host.
+Keep the PSU at 5.0 V at the master, see [power](../power.md#brightness). Then USB and the PSU can be plugged at the same time. Above about 5.0 V, D1 could feed current into the USB host.
 
 | XIAO pin | GPIO | Net | Use |
 | --- | --- | --- | --- |
@@ -150,6 +150,7 @@ Both copper layers, seen from the top:
 | Check | Result |
 | --- | --- |
 | KiCad DRC against [`master-pcb.kicad_dru`](master-pcb.kicad_dru) (JLCPCB 1–2 layer, 1 oz), with schematic parity | 0 violations, 0 unconnected, 0 parity errors (2026-12-30) |
+| JLCPCB DFM analysis | Passed |
 
 ## Manufacturing
 

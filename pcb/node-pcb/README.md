@@ -131,7 +131,7 @@ So the +5 V on the bus connector must never drop below **≈3.7 V**, anywhere in
 
 #### How much is left at the last board?
 
-How the boards are chained, how much voltage is left at the last board of a row, and how to size the PSU is described in the [power supply README](/power/README.md). In short: with the measured values, the last board of a row still gets more than 4.5 V, well above the 3.7 V minimum.
+How the boards are chained, how much voltage is left at the last board of a row, and how to size the PSU is described in the [power supply README](/pcb/power.md). In short: with the measured values, the last board of a row still gets more than 4.5 V, well above the 3.7 V minimum.
 
 
 ### Flash storage
@@ -225,7 +225,7 @@ The 0.2 V is Q1's saturation voltage. The result sits just under the 40 mA ratin
 - R11 = 56 Ω keeps the LEDs below 40 mA up to 5.25 V.
 - A constant-current LED driver would also make the brightness independent of the supply voltage.
 
-What this means for the whole clock is described in the [power supply README](/power/README.md#brightness).
+What this means for the whole clock is described in the [power supply README](/pcb/power.md#brightness).
 
 ## PCB Layout
 
@@ -320,7 +320,7 @@ Everything still to do on the PCB, collected until the next order. Test numbers 
 
 | Item | Source |
 | --- | --- |
-| R11 → 56 Ω, so the backlight stays below 40 mA up to 5.25 V. Or a constant-current LED driver, which also makes the brightness independent of the supply voltage | H4, M3, [power](/power/README.md#brightness) |
+| R11 → 56 Ω, so the backlight stays below 40 mA up to 5.25 V. Or a constant-current LED driver, which also makes the brightness independent of the supply voltage | H4, M3, [power](/pcb/power.md#brightness) |
 | Silkscreen border of the test-point table on the bottom is clipped | A3 |
 | Flash → W25Q16 (16 Mbit = 2 MB), as in the reference design. The W25Q32JVS in the part list is 32 Mbit = 4 MB, twice the reference, not less. The note under the part list mixes up bits and bytes. The slave binary is 175 KB today, about 300 KB with more fonts and elements, and needs roughly double that for a firmware update over the bus. 2 MB covers all of it. 1 MB only works without smoothed fonts | [slave](/software/slave/README.md) binary size |
 

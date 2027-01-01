@@ -75,7 +75,7 @@ The schematic has a root sheet and one node sheet. The root sheet holds the shar
   <img src="../../docs/images/cluster-sch-power.png" alt="Schematic of the row power: push-in terminals J8 and J9 on +5V_TRUNK, F1 from +5V_TRUNK to +5V_BUS" width="480">
 </p>
 
-The power trunk enters at J8 and leaves at J9. Both are HDGC4001SMD-S-2P push-in terminals for AWG 18 to 24, rated for 9 A. They have the same footprint as the WAGO 2060-452. Don't swap in the WAGO: JLC assembles it only with Standard PCBA. With 72 nodes, the first cluster after the PSU carries the current of the whole array, up to 6 A. See [power](../../power/README.md).
+The power trunk enters at J8 and leaves at J9. Both are HDGC4001SMD-S-2P push-in terminals for AWG 18 to 24, rated for 9 A. They have the same footprint as the WAGO 2060-452. Don't swap in the WAGO: JLC assembles it only with Standard PCBA. With 72 nodes, the first cluster after the PSU carries the current of the whole array, up to 6 A. See [power](../power.md).
 
 | Net | Path | Current |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ The power trunk enters at J8 and leaves at J9. Both are HDGC4001SMD-S-2P push-in
 
 F1, a PTC fuse, separates +5V_BUS from +5V_TRUNK. +5V_BUS feeds only one row: two clusters with 72 nodes, one cluster with 24 nodes. F1 has a hold current of 1.1 A. It protects the rest of the array, if one row draws too much current and the FPC connectors of this row, rated for 1 A.
 
-In normal operation a row draws at most 500 mA, see [power](../../power/README.md). F1 never trips then.
+In normal operation a row draws at most 500 mA, see [power](../power.md). F1 never trips then.
 
 With 72 nodes, J8 and J9 of the second cluster in a row stay empty. That cluster gets +5V_BUS over J3, from F1 of the first cluster.
 
