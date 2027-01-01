@@ -187,7 +187,7 @@ On the other end, the plan is to drive it from a second Raspberry Pi Pico runnin
 
 ![Schematic SPI](/docs/images/schematic-spi.png)
 
-The display's flex cable plugs into J5, a 12-pin ZIF connector, so the panel can be swapped without soldering. The pinout follows the panel [datasheet](/docs/datasheets/HZ0128QVPHGWS01N-AA).
+The display's flex cable plugs into J5, a 12-pin ZIF connector, so the panel can be swapped without soldering. The pinout follows the panel [datasheet](/docs/datasheets/HZ0128QVPHGWS01N-AA.pdf).
 
 | Pin | Net | Purpose |
 | --- | --- | --- |

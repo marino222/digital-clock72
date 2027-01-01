@@ -59,5 +59,7 @@ Applies to all docs, READMEs, code comments and replies.
 - System power (PSU, rows, wiring, brightness): pcb/power.md. pcb/README.md only has the results.
 - Power path and backlight on one board: that board's README (pcb/<board>/README.md).
 - Bus connector pinout, shared by all boards: pcb/README.md.
-- Raw measurements and test results: tests/README.md.
+- Test results and key measurements: tests/README.md, kept to one page. The full log up to
+  phase 5.2b is under the tag `test-log`.
+- Reasons and lessons learned: docs/design-notes.md, in the user's words.
 - Ideas for the next PCB revision: the current board's README, "Known issues".

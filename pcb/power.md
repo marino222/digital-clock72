@@ -128,7 +128,7 @@ The table starts with 5.0 V at the output of the master. The losses before it, i
 
 All calculations on this page use these values. They are listed here so the results can be checked.
 
-- **Measured:** measured on the node PCB v1. Details in [tests](/tests/README.md).
+- **Measured:** measured on the node PCB v1. Details in [tests](/tests/README.md#measurements-on-the-node-pcb-v1).
 - **Datasheet:** given by the manufacturer.
 - **Assumed:** estimated values.
 

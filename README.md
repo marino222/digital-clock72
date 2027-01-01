@@ -69,7 +69,7 @@ Each node draws its own pixels, because the RS485 bus has nowhere near enough ba
 
 Every node hears the same packet at the same time. This keeps the displays in step.
 
-More details: [circuit boards](pcb/README.md) and [software](software/README.md).
+More details: [circuit boards](pcb/README.md), [software](software/README.md) and the [design notes](docs/design-notes.md).
 
 ## Repository
 
@@ -80,9 +80,9 @@ More details: [circuit boards](pcb/README.md) and [software](software/README.md)
 | [`software/`](software/README.md) | Principles for both firmwares, shared protocol |
 | [`software/master/`](software/master/README.md) | Master firmware |
 | [`software/slave/`](software/slave/README.md) | Node firmware |
-| [`tests/`](tests/README.md) | Test procedures and results of every phase |
+| [`tests/`](tests/README.md) | Test results and the code of the test projects |
 | [`tools/`](tools/README.md) | [Mockup](tools/clock-grid-mockup.html) of the front, light PCB export for CAD |
-| `docs/` | Datasheets and images |
+| [`docs/`](docs/design-notes.md) | Design notes: why things are the way they are. Datasheets and images |
 
 ## Cost
 
