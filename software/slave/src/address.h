@@ -10,6 +10,11 @@
 //   no address       NONE on ADDR_OUT (and on ADDR_ROW_OUT if it was driven)
 // ADDR_ROW_OUT stays an input until the first TRUNK arrives.
 //
+// "No address" also when the protocol version differs, or the address does not
+// fit the layout (row, pos, slot, or more than 72 nodes). A frame with a bad
+// checksum is noise: it is dropped and the address stays.
+//
+// The address is not stored in flash, it is found again at every boot.
 // On silence the address is kept. Every change goes to mailbox::setAddress().
 
 namespace address {

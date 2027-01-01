@@ -10,7 +10,6 @@ This page holds the base principles that the master and the slave firmware both 
 - [Concurrency](#concurrency)
 - [Protocol compatibility](#protocol-compatibility)
 - [Scope](#scope)
-- [Known limitations](#known-limitations)
 
 ## Layout
 
@@ -23,6 +22,8 @@ This page holds the base principles that the master and the slave firmware both 
 Both projects use the Arduino framework (arduino-esp32 on the master, the earlephilhower arduino-pico core on the slave).
 
 ## Responsibilities
+
+Global logic and drawing pixels in real time need different hardware. The master is an ESP32-S3, because it has Wi-Fi, exact timing and can share the protocol code with the nodes. Every display has its own RP2040, so all nodes are the same simple circuit.
 
 - **The master decides what is shown, the slave decides how to draw it.** A slave has no animation logic, no time and no knowledge of the grid. It renders the latest state it received for its own address. New animations therefore only need a master update, never a reflash of all nodes.
 - **The master sets the pace.** It broadcasts at a fixed rate (target 60 Hz). A slave draws when new state arrives and has no timer of its own for content. This keeps all displays stepping at the same moment.
@@ -56,7 +57,3 @@ The master will be flashed far more often than the slaves, so the two sides can 
 ## Scope
 
 - **Clock and simple widgets.** For now the software covers the clock (digits and clock faces, with animated transitions) and simple widgets controlled from the master's web UI.
-
-## Known limitations
-
-- **A frozen display can mean two things.** A crashed slave and a silent bus look the same, since both keep the last frame on screen.

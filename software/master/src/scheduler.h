@@ -19,6 +19,15 @@
 // widget node back, and the slave cannot tell a repeat from a switch.
 // The slave ignores what equals its state, so repeats cause no redraw.
 // CMD_DISPLAY goes out as a broadcast, once per P.
+//
+// Why repeats: the slave never transmits, so a node that reboots only gets its
+// state back from a repeat.
+//
+// Timing: 1 Mbaud carries 1,667 B per 16.7 ms frame. CLOCK_UPDATE takes 296 B,
+// this module at most 1,000 B, so ~25 % of the frame stays free.
+//   Repeats for 72 nodes                   ~100 B per frame
+//   72 nodes switch to the clock           2 frames
+//   72 nodes switch to widgets (~410 B)    ~30 frames, 0.5 s
 
 namespace scheduler {
 

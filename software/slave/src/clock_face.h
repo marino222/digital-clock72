@@ -12,6 +12,10 @@ using LGFX_Sprite = lgfx::v1::LGFX_Sprite;
 // Each hand is drawn once into a small image. Every frame that image is turned
 // to its angle in a full-screen buffer, and only the boxes around the hands
 // (old and new position) are sent to the display. That keeps 60 FPS.
+// A full push takes ~25 ms, longer than one frame.
+//
+// The buffer (115 KB) is allocated once at boot and shared with widget_view:
+// a new allocation per mode switch could fail on split-up RAM.
 
 namespace clock_face {
 

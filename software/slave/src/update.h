@@ -18,7 +18,12 @@
 //   Normal frame (abort())         The update is over: drops the file, normal screens
 //
 // While LittleFS writes, the interrupts are off and core 1 stands still, so
-// bus bytes are lost. The master pauses after every 16 chunks (4 KB) for this.
+// bus bytes are lost: up to 119 ms per 4 KB on PCB v1. The master pauses after
+// every 16 chunks (4 KB) for this.
+//
+// An image larger than LittleFS is ignored, the screen shows "too big".
+// A freshly updated node ignores UPDATE_INSTALL: the master still sends it
+// while the nodes reboot, and "failed" would be wrong there.
 // The state goes to the mailbox, the renderer shows it.
 
 namespace update {

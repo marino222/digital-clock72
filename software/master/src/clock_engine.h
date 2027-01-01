@@ -9,7 +9,7 @@
 //
 // v1 has two motions:
 //   wave   test pattern: shows ramps, sync and orientation in one movement.
-//          Not part of the real clock (see README, Motion)
+//          Not part of the real clock (a motion: mailbox.h, MOTION)
 //   move   all hands to fixed angles
 // The real clock (digits at every minute) comes later, built the same way.
 
